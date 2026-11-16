@@ -197,8 +197,14 @@ Et sans compromis sur l'exactitude :
 
 ## Reproduire
 
-Le harnais n'est pas encore publié dans le dépôt. Pour refaire les mesures :
+Le harnais est versionné dans le dépôt, dossier [`bench/ecosystem`](https://github.com/ritoon/factur-x/tree/main/bench/ecosystem). Son [README](https://github.com/ritoon/factur-x/blob/main/bench/ecosystem/README.md) détaille l'organisation, l'appel de chaque librairie et les particularités connues.
 
-1. Cloner le [corpus ZUGFeRD](https://github.com/ZUGFeRD/corpus) (dossiers `ZUGFeRDv1/correct`, `ZUGFeRDv2/correct` et `XML-Rechnung`).
-2. Créer un module Go par librairie, qui dépend d'un module commun via une directive `replace`.
-3. Lancer `GOFLAGS=-mod=mod GOTOOLCHAIN=auto go test -run xxx -bench . -benchmem -count 3 -benchtime 1s` dans chaque module.
+```bash
+cd bench/ecosystem
+./run.sh setup     # corpus ZUGFeRD (sparse), clone de solarpush/fX, PDF hôtes
+./run.sh survey    # exactitude sur tout le corpus
+./run.sh bench     # benchmarks (COUNT=3, BENCHTIME=1s par défaut)
+./run.sh report    # tableaux Markdown dans results/<date>/tables.md
+```
+
+Prérequis : Go 1.26 ou plus récent (le script positionne `GOTOOLCHAIN=auto`, qui télécharge Go 1.27 pour les modules qui l'exigent), git et un accès réseau. Les sorties brutes de la campagne du 16 novembre 2026 sont dans `results/2026-11-16/`.
