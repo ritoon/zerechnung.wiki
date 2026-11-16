@@ -1,0 +1,380 @@
+> État au 16 novembre 2026. Cette page liste les exigences de la norme Factur-X et des règles nationales associées, puis indique ce que chaque librairie Go existante couvre. Les mesures de performance sont sur la page [[Benchmarks]], la motivation du projet sur [[Pourquoi ce projet|Pourquoi-ce-projet]].
+
+## Sommaire
+
+1. [Versions de référence](#1-versions-de-référence)
+2. [Les librairies Go recensées](#2-les-librairies-go-recensées)
+3. [La grille de la norme](#3-la-grille-de-la-norme)
+4. [Matrice : qui couvre quoi](#4-matrice--qui-couvre-quoi)
+5. [Résultats mesurés sur le corpus officiel](#5-résultats-mesurés-sur-le-corpus-officiel)
+6. [Fonctionnalités en plus](#6-fonctionnalités-en-plus)
+7. [Points ouverts](#7-points-ouverts)
+8. [Méthode et sources](#8-méthode-et-sources)
+
+## 1. Versions de référence
+
+| Artefact | Version en vigueur | Date |
+|---|---|---|
+| Factur-X / ZUGFeRD | **Factur-X 1.09.2 = ZUGFeRD 2.5.2** | publiée le 04/08/2026, applicable au 01/09/2026 |
+| Syntaxe CII | UN/CEFACT **D22B** (Factur-X ≥ 1.0.07) ; instances D16B acceptées | — |
+| EN 16931-1 | 2017+A1:2019 (référence légale) ; édition 2026 approuvée, non rétrocompatible | 18/03/2026 |
+| Artefacts de validation CEN | **v1.3.17** | 12/10/2026 |
+| Schematrons FNFE (réforme FR) | **France_RFE v1.4.0.04** (fatal à partir du 01/10/2026) | 04/09/2026 |
+| AFNOR XP Z12-012 | v1.4 | 30/06/2026 |
+| Spécifications externes DGFiP | v3.2 | 30/04/2026 |
+| XRechnung | **3.0.2** (4.0.0 en pré-version) | 31/08/2026 |
+| KoSIT | schematron 2.6.0, validator 1.6.3, configuration 2026-08-31 | août 2026 |
+| Peppol BIS Billing | 3.0.21 (UBL) | — |
+| Mustang (référence Java) | 2.26.0 | 25/08/2026 |
+
+### Les profils
+
+| Profil | Identifiant BT-24 | `fx:ConformanceLevel` | Fichier | Statut FR | Statut DE |
+|---|---|---|---|---|---|
+| MINIMUM | `urn:factur-x.eu:1p0:minimum` | `MINIMUM` | `factur-x.xml` | exclu | pas une facture |
+| BASIC WL | `urn:factur-x.eu:1p0:basicwl` | `BASIC WL` | `factur-x.xml` | admis aujourd'hui | pas une facture |
+| BASIC | `urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic` | `BASIC` | `factur-x.xml` | non listé | facture |
+| EN 16931 | `urn:cen.eu:en16931:2017` | `EN 16931` | `factur-x.xml` | socle | facture |
+| EXTENDED | `urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended` | `EXTENDED` | `factur-x.xml` | admis | facture |
+| EXTENDED-CTC-FR | `urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr` (CII et UBL purs) | non normé | `factur-x.xml` | socle | — |
+| XRECHNUNG | `urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0` | `XRECHNUNG` | `xrechnung.xml` | — | facture |
+
+## 2. Les librairies Go recensées
+
+Une soixantaine de dépôts ont été examinés (GitHub, pkg.go.dev, GitLab, Codeberg, awesome-go). Le code des dépôts importables a été lu ; les quatorze librairies du premier tableau ont en plus été compilées et mesurées sur le corpus officiel.
+
+### Librairies évaluées en détail
+
+| Abrév. | Dépôt | Licence | Version (date) | ★ | Périmètre |
+|---|---|---|---|---|---|
+| speedata | [speedata/einvoice](https://github.com/speedata/einvoice) | BSD-3 | v0.0.23 (19/10/2026) | 16 | Modèle CII/UBL, validation EN 16931 en Go, pas de PDF |
+| andee | [andeedotnet/go-xinvoice](https://github.com/andeedotnet/go-xinvoice) + [go-xinvoice-pdf](https://github.com/andeedotnet/go-xinvoice-pdf) | MIT | v0.1.4 (02/07/2026) | 0 | Modèle, ~254 règles, injection PDF via pdfcpu ; orienté XRechnung |
+| dotwave | [dotwavehq/go-einvoice](https://github.com/dotwavehq/go-einvoice) | AGPL-3.0 | v0.7.1 (14/11/2026) | 10 | Modèle, injection PDF via pdfcpu, pas de validation intégrée |
+| gobl.de | [invopop/gobl.de.xinvoice](https://github.com/invopop/gobl.de.xinvoice) | Apache-2.0 | v0.0.10 (11/11/2026) | 1 | Conversion GOBL ↔ CII (ZUGFeRD, XRechnung), pas de PDF |
+| angelo | [angelodlfrtr/go-invoice-generator](https://github.com/angelodlfrtr/go-invoice-generator) (`facturx`) | Apache-2.0 | v0.8.0 (06/11/2026) | 149 | Générateur de factures + Factur-X 5 profils, 26 règles BR-FR |
+| papierl. | [papierleicht/go-e-rechnung-validator](https://github.com/papierleicht/go-e-rechnung-validator) | MPL-2.0 | v0.1.0 (15/11/2026) | 1 | Validateur : XSD et schematrons officiels exécutés en XSLT pur Go |
+| DCNWS | [DCNWS/invoicekit.go](https://github.com/DCNWS/invoicekit.go) | MIT | v0.2.13 (10/11/2026) | 0 | Boîte à outils complète, zéro dépendance, Go 1.27 |
+| pdf0 | [mgilbir/pdf0](https://github.com/mgilbir/pdf0) + [formalis](https://github.com/mgilbir/formalis) | MIT | v0.9.1 / v0.3.1 (08/11/2026) | 0 | Moteur PDF avec validateur PDF/A natif, validation Factur-X, Go 1.27 |
+| litho | [gotenberg/litho](https://github.com/gotenberg/litho) | AGPL-3.0 + CLA | v0.0.12 (14/11/2026) | 10 | Moteur PDF/A complet, remédiation, validation Factur-X, Go 1.27.3 |
+| kanjo | [cyprienbrisset/kanjo](https://github.com/cyprienbrisset/kanjo) | BSL 1.1 | v0.3.2 (17/09/2026) | 0 | Boîte à outils multi-formats (CII, UBL, FatturaPA, EDIFACT) |
+| taha | [tahayassine/facturx-go](https://github.com/tahayassine/facturx-go) | MIT | v0.1.0 (08/05/2026) | 0 | Modèle riche (168 BT/BG), génère un PDF neuf |
+| fX | [solarpush/fX](https://github.com/solarpush/fX) | AGPL-3.0 | v1.4.0 (04/07/2026) | 12 | Application (CLI, serveur) générant des PDF via Typst |
+| gopdfatt. | [MarlinKuhn/gopdfattach](https://github.com/MarlinKuhn/gopdfattach) | Apache-2.0 | v0.0.3 (17/02/2026) | 1 | Attache un XML opaque à un PDF (pdfcpu + go-xmp) |
+| pdfcpu | [pdfcpu/pdfcpu](https://github.com/pdfcpu/pdfcpu) | Apache-2.0 | v0.16.4 (27/10/2026) | 8 908 | Bibliothèque PDF générale, base de la plupart des libs ci-dessus |
+
+### Autres dépôts pertinents
+
+- **[invopop/gobl.fr.ctc](https://github.com/invopop/gobl.fr.ctc)** (Apache-2.0, v0.0.18) : addons GOBL pour la réforme française (flux 2, 6 et 10, CDAR). C'est le seul dépôt qui connaît l'identifiant EXTENDED-CTC-FR (en CII et UBL purs) et celui qui référence le plus de règles BR-FR (28 sur 59). Pas de PDF.
+- **[invopop/gobl.xinvoice](https://github.com/invopop/gobl.xinvoice)** (Apache-2.0, v0.10.0) : ancien convertisseur GOBL ↔ Factur-X, figé sur gobl.cii v0.9.0. Déclare toujours l'URN EXTENDED, même sans champ EXTENDED.
+- **[jxsl13/einvoice](https://github.com/jxsl13/einvoice)** (BSD-3, v0.2.0) : fork de speedata/einvoice avec un jeu de règles XRechnung 3.0.2 en Go, comparé à KoSIT.
+- **[knieriem/xinv](https://github.com/knieriem/xinv)** (MIT) : dépend de forks via `replace`, ne compile pas importé ailleurs.
+- **[audrenbdb/facturx](https://github.com/audrenbdb/facturx)** (MIT, v0.2.1) : générateur BASIC zéro dépendance ; écrit un SIRET de 14 chiffres sous le schéma 0002 (SIREN).
+- **[surfeur5/facturx-go](https://github.com/surfeur5/facturx-go)** (MIT, v0.3.1) : URN BASIC fausse, `/Subtype` doublement échappé, lecture non implémentée.
+- **[kOlapsis/gofact](https://github.com/kOlapsis/gofact)** (AGPL) : application (MCP, SIRENE, dépôt PDP), non importable.
+- **Générateurs PDF avec option Factur-X** (ils créent le PDF, ils n'en ingèrent pas) : [boxesandglue/bagme](https://github.com/boxesandglue/bagme), [boxesandglue/boxesandglue](https://github.com/boxesandglue/boxesandglue), [speedata/xts](https://github.com/speedata/xts), [tim-riep/pdx](https://github.com/tim-riep/pdx), [ungerik/go-mx](https://github.com/ungerik/go-mx), [edragoev1/pdfjet](https://github.com/edragoev1/pdfjet), [carlos7ags/folio](https://github.com/carlos7ags/folio) (URN BASIC fausse), [speedata/publisher](https://github.com/speedata/publisher) (XMP ZUGFeRD 1.0), [avdoseferovic/paper](https://github.com/avdoseferovic/paper), [Kiefer-Networks/invoice-generator](https://github.com/Kiefer-Networks/invoice-generator) (sans XMP ni OutputIntent).
+- **PDF/A en Go** : [voidrab/gopdfrab](https://github.com/voidrab/gopdfrab) (AGPL, PDF/A-1b et 2b), [wudi/pdfkit](https://github.com/wudi/pdfkit), [seehuhn/go-pdf](https://github.com/seehuhn/go-pdf).
+
+### Écartés
+
+Abandonnés, non compilables, sans licence, ou qui délèguent à Java, LibreOffice, qpdf ou un service distant : jankstar/xrechnung-go (dernier commit en janvier 2024), SamyRai/invoiceformats (pas de `go.mod`, XML inatteignable), ganeshdipdumbare/facturx (sans licence), mmuyakwa/ZUGFeRD-XML-Extractor (archivé), sysrqio/zuginbox (Mustang en `java -jar`), tiny-frameworks/nexfact (LibreOffice + Mustang), johnnybravo-xyz/suchi (binaire qpdf), LennardGeissler/xinvo (CLI `internal`), apayne185/en16931-toolkit (sans licence), les SDK de services distants (factpulse, xingen, eleata, d0, Elyonar, go-choruspro…) et les applications (billingcat/crm, papierleicht/E-Rechnung-Studio).
+
+## 3. La grille de la norme
+
+Chaque critère cite sa source. Abréviations : **FX** = spécification Factur-X (1.07.2 lue, 1.09.2 en vigueur) ; **CEN** = artefacts EN 16931 v1.3.17 ; **FNFE** = schematrons France_RFE v1.4.0.04 ; **DGFiP** = tableau des données « MAJ août 2026 » ; **KoSIT** = xrechnung-schematron 2.6.0.
+
+### X — Données XML (CII, EN 16931)
+
+| ID | Exigence | Référence |
+|---|---|---|
+| X1 | Syntaxe UN/CEFACT CII D22B, avec acceptation des instances D16B | FX ; KoSIT |
+| X2 | Profil MINIMUM (~20 BT, sans lignes) | FX, XSD et schematron MINIMUM |
+| X3 | Profil BASIC WL (en-tête seul, sans lignes) | FX |
+| X4 | Profil BASIC (lignes simples, sous-ensemble EN 16931) | FX |
+| X5 | Profil EN 16931 (~160 BT/BG) | EN 16931-1 ; CEN |
+| X6 | Profil EXTENDED, avec les ajouts 1.08 (sous-lignes), 1.09 (BG-34, BT-215/216, prix négatifs) et 1.09.2 (BR-FXEXT-*) | FX ; FeRD 2.5.2 |
+| X7 | Profil EXTENDED-CTC-FR (sous-ensemble d'EXTENDED défini par XP Z12-012) | XP Z12-012 ; FNFE |
+| X8 | Profil XRECHNUNG, fichier `xrechnung.xml`, variantes extension et CVD | FX ; xeinkauf |
+| X9 | BT-24 correct à l'écriture ; détection du profil à la lecture (y compris variantes et futur `urn:cen.eu:en16931:2026`) | FX §6.6 |
+| X10 | Validation XSD par profil (Factur-X 1.09.2, D16B pour XRechnung, D22B FNFE) | paquet FX ; FNFE |
+| X11 | Règles métier EN 16931 : BR-*, BR-CO-*, BR-S/Z/E/AE/K/G/O/L/M-*, CII-SR-*, CII-DT-*, BR-FXEXT-* | CEN ; FX 1.09.2 |
+| X12 | Restrictions par profil (éléments autorisés ou interdits, cardinalités) | XSD et schematrons par profil |
+| X13 | Listes de codes versionnées (UNTDID, ISO 4217, ISO 3166, Rec 20/21, EAS/ICD, VATEX), mises à jour les 15/05 et 15/11 | registre CE |
+| X14 | Arithmétique : BR-CO-10 à 16, ventilation TVA, précision décimale (BR-DEC-*, BR-FR-DEC-01 à 04) | CEN ; FNFE |
+| X15 | Types de document autorisés (BR-FR-04 : 16 codes ; BR-DE-17 : 8 codes ; 751 réservé à MINIMUM/BASIC WL) | FNFE ; KoSIT |
+| X16 | Syntaxe UBL 2.1 en lecture et écriture | CEN/TS 16931-3-2 ; Peppol |
+| X17 | Pièces jointes BG-24 (BT-122 à 125), codes BT-123 en France, noms uniques en Allemagne | EN 16931 ; FNFE ; KoSIT |
+| X18 | Sous-lignes EXTENDED (GROUP, DETAIL, INFORMATION), requises pour le multi-vendeurs FR | FeRD 2.4 ; BR-FR-MV-* |
+| X19 | Veille EN 16931-1:2026, XRechnung 4.0, Peppol BIS 4.0 | CE ; xeinkauf |
+
+### P — Conteneur PDF (PDF/A-3 hybride)
+
+| ID | Exigence | Référence |
+|---|---|---|
+| P1 | Injecter le XML dans un PDF existant déjà PDF/A-3, sans générer de visuel | FX §6 |
+| P2 | Un seul fichier de facture : `factur-x.xml` (ou `xrechnung.xml`) ; lecture des noms hérités `zugferd-invoice.xml` et `ZUGFeRD-invoice.xml` | FX §6 |
+| P3 | `/AFRelationship` selon profil et pays (Data pour MINIMUM et BASIC WL, Alternative seule en DE) ; tableau `/AF` dans le Catalog | FX §6.2.2 ; ISO 19005-3 |
+| P4 | FileSpec : `/Subtype /text#2Fxml`, `/Params` avec `ModDate`, `/F` et `/UF`, entrée dans `/Names /EmbeddedFiles` | FX §6 ; veraPDF 6.8 |
+| P5 | XMP `fx:` (DocumentType, DocumentFileName, Version, ConformanceLevel) et schéma d'extension PDF/A complet | FX §6.6 |
+| P6 | `pdfaid:part=3` (A, B ou U) ; PDF/A-4 admis | FX §6 |
+| P7 | Autres prérequis PDF/A-3 : OutputIntent ICC, `/ID`, polices incorporées, pas de chiffrement ni JavaScript, cohérence Info/XMP | ISO 19005-3 |
+| P8 | Conversion d'un PDF quelconque en PDF/A-3, ou détection et rejet explicite | FX §6 |
+| P9 | Validation PDF/A de l'entrée et de la sortie (équivalent veraPDF) | veraPDF |
+| P10 | Préservation du PDF d'origine (mise à jour incrémentale, signatures) | ISO 32000 |
+| P11 | Pièces jointes additionnelles (formats admis, AFRelationship Supplement) | FX |
+
+### R — Lecture et extraction
+
+| ID | Exigence | Référence |
+|---|---|---|
+| R1 | Extraire le XML embarqué d'un PDF Factur-X ou ZUGFeRD | FX §6 |
+| R2 | Recherche via `/AF` et via l'arbre `/EmbeddedFiles` avec `/Kids` ; tolérer les noms hérités et la casse | FX §6 ; Mustang |
+| R3 | Lire le XMP `fx:` et les espaces de noms ZUGFeRD 1 et 2.0 ; contrôler la cohérence avec BT-24 et `/F` | FX §6.6 |
+| R4 | Modèle typé couvrant les BT/BG d'EN 16931, EXTENDED et CTC-FR | EN 16931-1 ; XP Z12-012 |
+| R5 | Lecture ZUGFeRD 1.0 (`CrossIndustryDocument`) | Mustang |
+| R6 | Lecture du XML seul (sans PDF) | CEN/TS 16931-3-3 |
+| R7 | Lecture UBL 2.1 | CEN/TS 16931-3-2 |
+| R8 | Robustesse : PDF/A-4, PDF non PDF/A (avec avertissement), `xrechnung.xml` en hybride | FX |
+
+### W — Écriture
+
+| ID | Exigence | Référence |
+|---|---|---|
+| W1 | Construire une facture via un modèle typé ou un builder | — |
+| W2 | Sérialiser en CII D22B selon le profil (éléments interdits supprimés, ordre XSD, BT-24) | XSD FX |
+| W3 | Produire un Factur-X complet : PDF entrant → PDF/A-3 sortant avec XML, XMP et `/AF` | FX §6 |
+| W4 | Cohérence automatique profil ↔ nom de fichier ↔ ConformanceLevel ↔ AFRelationship, contrôle du pays | FX §6.2.2 |
+| W5 | Calcul automatique des totaux et de la ventilation TVA conforme aux BR-CO et BR-FR-DEC | CEN ; FNFE |
+| W6 | Sérialisation UBL 2.1 (socle FR, XRechnung UBL, Peppol BIS) | Peppol BIS 3.0 |
+
+### FR — Réforme française
+
+| ID | Exigence | Référence |
+|---|---|---|
+| FR1 | SIREN vendeur BT-30 (schéma 0002, 9 chiffres) et acheteur BT-47 ; cohérence SIRET/SIREN (BR-FR-09, 10, 11, 32) | FNFE ; DGFiP |
+| FR2 | BT-23 cadre de facturation obligatoire, 20 codes (B1 S1 M1 B2 S2 M2 S3 B4 S4 M4 S5 S6 B7 S7 B8 S8 M8 B9 S9 M9) ; BR-FR-08 | FNFE |
+| FR3 | La catégorie de l'opération (biens, services, mixte) est la lettre B, S ou M de BT-23, pas un champ séparé | DGFiP |
+| FR4 | Option pour la TVA sur les débits portée par BT-8 | DGFiP |
+| FR5 | Date de livraison BT-72 (2026) ; adresse de livraison BT-75 à 80 si différente (01/09/2027) | DGFiP |
+| FR6 | Les 59 règles BR-FR du schematron FNFE CII (29 BR-FR, 10 BR-FR-CO, 4 BR-FR-DEC, 13 BR-FR-MV, 3 BR-FR-BD), fatales au 01/10/2026 | FNFE |
+| FR7 | Profils admis : socle EN16931 et EXTENDED-CTC-FR ; BASIC WL admis aujourd'hui ; MINIMUM exclu | FNFE ; FX |
+| FR8 | B2G Chorus Pro : BT-10 code service, BT-13 engagement, SIRET acheteur ; 751 refusé | FX ; XP Z12-012 |
+| FR9 | Notes obligatoires PMT, PMD, AAB (BR-FR-05/06), TXD, BAR (BR-FR-20/31) | FNFE |
+| FR10 | Adresses électroniques BT-34 et BT-49 en schéma 0225 commençant par le SIREN (BR-FR-12, 13, 21 à 26) | FNFE |
+| FR11 | Identifiants ≤ 35 caractères, jeu de caractères restreint, années 2000 à 2099 (BR-FR-01 à 03) | FNFE |
+| FR12 | TVA française : catégories et taux, VATEX, autoliquidation, représentant fiscal, devise étrangère (BR-FR-15/16, BR-FR-CO-12/15) | FNFE |
+| FR13 | Codes de pièces jointes BT-123, un seul LISIBLE (BR-FR-17/18) | FNFE |
+| FR14 | Références et cas d'usage : avoirs, rectificatives, échéance, multi-vendeurs (BR-FR-MV-*), autofacturation (BR-FR-BD-*) | FNFE |
+| FR15 | Statuts de cycle de vie CDAR et e-reporting (concerne les plateformes, hors périmètre d'une librairie Factur-X) | France_RFE |
+
+### DE — Allemagne
+
+| ID | Exigence | Référence |
+|---|---|---|
+| DE1 | XRechnung 3.0.2 : BR-DE-* (dont BR-DE-15 Leitweg-ID, BR-DE-21), BR-DEX-*, BR-TMP-* ; CII validée contre le XSD D16B | KoSIT |
+| DE2 | ZUGFeRD 2.4, 2.5 et 2.5.2 ; le BMF accepte ≥ 2.0.1 sauf MINIMUM et BASIC WL ; le XML fait foi | FeRD ; BMF |
+| DE3 | Parité de résultats avec KoSIT 1.6.3 (configuration 2026-08-31) et Mustang 2.26.0 | KoSIT ; Mustang |
+| DE4 | Format et chiffre de contrôle de la Leitweg-ID | Formatspezifikation v2.0.2 |
+| DE5 | Adressage GEBA (ICD 0246), optionnel | GEBA v1.0.1 |
+| DE6 | Veille XRechnung 4.0 | xeinkauf |
+
+### UK — Royaume-Uni
+
+| ID | Exigence | Référence |
+|---|---|---|
+| UK1 | Peppol BIS Billing 3.0 (UBL, 3.0.21) ; mandat B2B/B2G au 01/04/2029 ; Factur-X sans statut | gov.uk ; Peppol |
+| UK2 | Veille sur la syntaxe et la CIUS britanniques (normes finales entre octobre 2027 et avril 2028) | gov.uk |
+
+### N — Non fonctionnel
+
+| ID | Exigence |
+|---|---|
+| N1 | Pur Go : pas de CGO, de Java, de binaire externe ni de service distant |
+| N2 | Licence de la librairie et des artefacts embarqués (Factur-X Apache-2.0, FNFE EUPL, KoSIT Apache-2.0) |
+| N3 | Tests sur le corpus officiel, cas négatifs compris |
+| N4 | Maintenance au rythme des publications (Factur-X, listes de codes, FNFE, KoSIT) |
+| N5 | Performance : streaming, allocations, dépendances |
+| N6 | Stratégie de validation : règles réimplémentées en Go ou moteur XSLT 2.0 |
+
+## 4. Matrice : qui couvre quoi
+
+Légende : ✅ complet · 🟡 partiel · ❌ absent · `·` hors périmètre de la librairie · `?` non évalué. Les abréviations des colonnes renvoient au [tableau des librairies](#librairies-évaluées-en-détail). Les critères ajoutés en dernier (X18, X19, P11, R8, W4 à W6, FR9 à FR15, DE4 à DE6, UK2) ne sont pas notés librairie par librairie ; la section 5 donne le décompte des règles BR-FR, qui les recouvre en grande partie.
+
+### Données XML
+
+| | speedata | andee | dotwave | gobl.de | angelo | papierl. | DCNWS | pdf0 | litho | kanjo | taha | fX |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| X1 CII D22B/D16B | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | 🟡 | ✅ |
+| X2 MINIMUM | ✅ | ❌ | ❌ | ? | ✅ | ❌ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ❌ |
+| X3 BASIC WL | ✅ | ❌ | ❌ | ? | ✅ | ❌ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ❌ |
+| X4 BASIC | ✅ | ❌ | ❌ | 🟡 | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ❌ |
+| X5 EN 16931 | ✅ | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| X6 EXTENDED | 🟡 | ❌ | ❌ | 🟡 | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | 🟡 |
+| X7 EXTENDED-CTC-FR | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| X8 XRECHNUNG | 🟡 | ✅ | 🟡 | 🟡 | ? | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ? | ❌ |
+| X9 BT-24 et détection | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 |
+| X10 XSD par profil | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | 🟡 | ❌ | ✅ | ❌ | ❌ | ❌ |
+| X11 Règles EN 16931 | 🟡 182/200 | 🟡 ~254 | ❌ | 🟡 28 | 🟡 | ✅ officiel | ✅ CEN | ✅ | ✅ officiel | 🟡 | 🟡 60 | 🟡 |
+| X12 Restrictions par profil | 🟡 | ❌ | ❌ | ? | ? | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ? |
+| X13 Listes de codes | ❌ | ✅ | 🟡 | ? | ? | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 |
+| X14 Arithmétique | ✅ | 🟡 | ✅ | ✅ | 🟡 | ✅ | 🟡 float64 | ✅ | ✅ | ✅ | 🟡 | 🟡 float64 |
+| X15 Types de document | ✅ | ✅ | 🟡 | ? | ? | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 |
+| X16 UBL 2.1 | ✅ | ✅ | 🟡 | ✅ | ? | 🟡 | ✅ | ? | ❌ | ✅ | 🟡 | ❌ |
+| X17 Pièces jointes BG-24 | ✅ | ✅ | ❌ | ✅ | ? | ? | 🟡 | ? | 🟡 | ✅ | ✅ | ❌ |
+
+gopdfattach et pdfcpu traitent le XML comme un fichier opaque : critères X hors périmètre.
+
+### Conteneur PDF
+
+| | speedata | andee | dotwave | angelo | DCNWS | pdf0 | litho | kanjo | taha | fX | gopdfatt. | pdfcpu |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| P1 Injection dans un PDF existant | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ PDF neuf | ❌ PDF neuf | ✅ | 🟡 bas niveau |
+| P2 Nom du fichier | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ? | ? | 🟡 | 🟡 |
+| P3 AFRelationship et `/AF` | ❌ | ✅ | 🟡 `/AF` écrasé | 🟡 `/AF` remplacé | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 |
+| P4 FileSpec | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 CheckSum faux | 🟡 |
+| P5 XMP `fx:` | ❌ | 🟡 | 🟡 | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | 🟡 | ✅ | 🟡 manuel |
+| P6 `pdfaid` | ❌ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | 🟡 | ❌ |
+| P7 Autres prérequis PDF/A-3 | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ❌ | ❌ | 🟡 | ❌ | ❌ |
+| P8 Conversion ou rejet | ❌ | 🟡 | ❌ | ? | 🟡 | 🟡 | ✅ | ? | ❌ | ? | ❌ | ❌ |
+| P9 Validation PDF/A | ❌ | ❌ | ❌ | ? | 🟡 | ✅ | ✅ | 🟡 veraPDF externe | ❌ | ? | ❌ | ❌ |
+| P10 Mise à jour incrémentale | ❌ | 🟡 perd les flux d'objets | 🟡 | ❌ | ❌ réécrit, écrase `/Names` | ✅ | ✅ | 🟡 perd les flux d'objets | · | · | 🟡 | 🟡 |
+
+gobl.de (pas de PDF) et papierleicht (validateur) sont hors périmètre pour P1 à P8. papierleicht ne valide pas le PDF/A (P9 ❌).
+
+### Lecture et écriture
+
+| | speedata | andee | dotwave | gobl.de | angelo | papierl. | DCNWS | pdf0 | litho | kanjo | taha | fX | gopdfatt. | pdfcpu |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| R1 Extraction | 🟡 via pdfdisassembler | ✅ | ✅ | · | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 regex | ✅ | 🟡 | ✅ |
+| R2 `/AF` et arbre | 🟡 | 🟡 | 🟡 | · | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 |
+| R3 XMP et cohérence | ❌ | ❌ | ❌ | · | ? | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ? | 🟡 | ❌ |
+| R4 Modèle typé | ✅ ~150 BT | ✅ | 🟡 ~45 BT | 🟡 GOBL | ? | ❌ | ✅ ~150 BT | ❌ | ❌ | ✅ | ✅ 168 BT | 🟡 | · | · |
+| R5 ZUGFeRD 1.0 | ❌ | ❌ | ❌ | ? | ? | ❌ | 🟡 | 🟡 | 🟡 | ✅ | ? | ? | · | · |
+| R6 XML seul | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ❌ | ✅ | ✅ | ✅ | · | · |
+| R7 Lecture UBL | ✅ | ✅ | ✅ | ✅ | ? | 🟡 | ✅ | ? | ❌ | ✅ | 🟡 | ? | · | · |
+| W1 Modèle ou builder | ✅ | ✅ | ✅ | ✅ | ✅ | · | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | · | · |
+| W2 CII selon le profil | 🟡 | ❌ | ❌ | ? | ? | · | 🟡 | ❌ | ❌ | 🟡 | ? | ? | · | · |
+| W3 Factur-X complet | ❌ | 🟡 | 🟡 | ❌ | 🟡 | · | ✅ | 🟡 | ✅ | 🟡 | ❌ | ? | 🟡 | ❌ |
+
+### Règles nationales
+
+| | speedata | andee | dotwave | gobl.de | angelo | papierl. | DCNWS | pdf0 | litho | kanjo | taha | fX |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| FR1 SIREN | 🟡 | 🟡 | ❌ | · | ✅ | ❌ | ✅ | ❌ | ❌ | ✅ | 🟡 | ✅ |
+| FR2/FR3 BT-23 cadre de facturation | 🟡 | 🟡 | ❌ forcé Peppol | · | ✅ | ❌ | 🟡 | ❌ | ❌ | ❌ | 🟡 | ✅ |
+| FR4 TVA sur les débits | 🟡 | 🟡 | ? | · | ? | ❌ | ❌ | ❌ | ❌ | 🟡 | ? | ? |
+| FR5 Livraison | ✅ | ✅ | 🟡 | · | ? | ❌ | ✅ | ❌ | ❌ | ✅ | ✅ | 🟡 BT-72 faux |
+| FR6 Règles BR-FR (sur 59) | 0 | 0 | 0 | · | 26 | 0 | 0 | 0 | 0 | 1 | 3 | 4 |
+| FR7 Profils admis en France | ❌ | ❌ | ❌ | · | 🟡 | ❌ | ❌ | ❌ | ❌ | ? | ? | 🟡 |
+| FR8 Chorus Pro | 🟡 | ? | ? | · | ? | ❌ | 🟡 | ❌ | ❌ | ? | 🟡 | 🟡 |
+| DE1 XRechnung 3.0.2 (BR-DE) | 🟡 26/49 | 🟡 23/37 | 🟡 | 🟡 ~22 | ? | ✅ 31 | ✅ | 🟡 31 | ✅ | ❌ | ? | ? |
+| DE2 ZUGFeRD 2.4 à 2.5.2 | 🟡 | ? | ? | 🟡 | ? | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ? | ? |
+| DE3 Parité KoSIT et Mustang | 🟡 | 🟡 | ❌ | 🟡 | ❌ | ✅ prouvée en CI | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ❌ |
+| UK1 Peppol BIS 3.0 | 🟡 9/84 | 🟡 15/23 | ? | ? | ? | ❌ | ✅ | ? | 🟡 | 🟡 | ? | ? |
+
+### Non fonctionnel
+
+| | speedata | andee | dotwave | gobl.de | angelo | papierl. | DCNWS | pdf0 | litho | kanjo | taha | fX | gopdfatt. | pdfcpu |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| N1 Pur Go | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 veraPDF optionnel | ✅ | ❌ Typst | ✅ | ✅ |
+| N2 Licence | BSD-3 | MIT | AGPL-3.0 | Apache-2.0 | Apache-2.0 | MPL-2.0 | MIT | MIT | AGPL-3.0 + CLA | BSL 1.1 | MIT | AGPL-3.0 | Apache-2.0 | Apache-2.0 |
+| N3 Tests sur corpus officiel | ✅ | ✅ | ? | ? | ? | ✅ | ✅ | ✅ | ✅ | ✅ | ? | ? | ✅ | ? |
+| N6 Stratégie de validation | règles Go générées des `.sch` | règles Go | aucune (script externe) | addons GOBL | Go à la main | XSLT officiel en pur Go | schematron interprété (XPath maison) | modèle généré des schematrons | schematron compilé + XSD natif | Go à la main | Go à la main | Go à la main | · | · |
+
+## 5. Résultats mesurés sur le corpus officiel
+
+Corpus : [ZUGFeRD/corpus](https://github.com/ZUGFeRD/corpus) (Apache-2.0). 26 XML CII officiels valides (dossier XML-Rechnung, EN 16931 et XRECHNUNG) et 104 PDF hybrides valides (ZUGFeRD 1, ZUGFeRD 2, Factur-X, exemples FNFE). Le harnais est décrit sur la page [[Benchmarks]].
+
+### Validation : factures valides signalées en erreur
+
+La référence est papierleicht, qui exécute les XSD et schematrons officiels et dont la parité avec KoSIT et Mustang est vérifiée en intégration continue. Il signale lui-même 6 des 26 exemples, vraisemblablement parce que ces exemples sont plus anciens que les artefacts actuels : FX-SCH-A-000571 sur 2 factures (adresse électronique) et CII-SR-465 sur les 4 XRECHNUNG.
+
+| Librairie | Signalées | Règles en cause | Lecture |
+|---|---|---|---|
+| speedata | 0/26 | — | Ne contrôle pas les listes de codes, donc ne voit pas les 2 adresses périmées |
+| DCNWS | 2/26 | BR-CL-25 | Les 2 mêmes factures que la référence |
+| papierleicht (référence) | 6/26 | FX-SCH-A-000571, CII-SR-465 | — |
+| pdf0 / formalis | 6/26 | BR-CL-25, FX-DM-EN16931-0020/0094 | Exactement les mêmes factures que la référence |
+| angelo | 4/26 | totaux recalculés, acompte négatif | Faux positifs |
+| kanjo (jeu `en16931`) | 9/26 | règles maison | Faux positifs ; avec le jeu par défaut (qui inclut la France), 26/26 |
+| taha | 15/26 | BR-CO-13, BR-4, BR-31 | Montants en centimes entiers : un écart d'un centime suffit (5687 contre 5686) |
+| gobl.de | 20/26 | GOBL-DE-TAX-IDENTITY-01 | Rejette les numéros de TVA des exemples |
+| andee | 22/26 | BR-DE-1/2/15, PEPPOL-EN16931-R*, BR-CL-25 | Règles allemandes et Peppol appliquées sans condition |
+| fX | 26/26 | ventilation TVA absente, identifiants requis | Le parseur perd la ventilation TVA (BG-23) |
+
+dotwave, litho, gopdfattach et pdfcpu n'exposent pas de validation XML seule.
+
+### Parsing : XML CII acceptés
+
+Toutes les librairies qui ont un parseur lisent les 26 XML (speedata, andee, dotwave, gobl.de, angelo, DCNWS, kanjo, taha, fX). Lire n'est pas comprendre : fX perd la ventilation TVA, taha arrondit les montants.
+
+### Extraction : PDF dont le XML est extrait
+
+| Librairie | PDF extraits | Échecs |
+|---|---|---|
+| speedata (via pdfdisassembler), papierleicht, DCNWS, pdf0, litho | **104/104** | — |
+| gopdfattach | 97/104 | Les 7 exemples FNFE en MINIMUM, BASIC WL et BASIC : `invalid date ModDate` |
+| pdfcpu, andee, dotwave, angelo, kanjo, fX | 75/104 | Les 29 PDF ZUGFeRD 2.0 d'intarsys : `AFRelationship unsupported in version 1.3` |
+| taha | 48/104 | Recherche par expression régulière sur les octets bruts : échoue dès que le XML est compressé |
+
+### Injection : PDF produit relisible
+
+Hôte : `EN16931_Einfach.pdf` dont la pièce jointe a été retirée, en deux variantes valides pour pdfcpu en mode strict (flux xref compressés, et table xref classique).
+
+| Librairie | Hôte à flux xref | Hôte à xref classique |
+|---|---|---|
+| pdfcpu (recette bas niveau), dotwave, DCNWS, pdf0, litho, gopdfattach | ✅ | ✅ |
+| andee | ❌ `no entry for obj#20` | ✅ |
+| kanjo | ❌ `missing xref entry for obj#20` | ✅ |
+
+andee et kanjo réécrivent l'hôte et perdent les objets rangés dans des flux d'objets : le fichier passe de 144 Ko à 25 Ko et référence des objets absents.
+
+## 6. Fonctionnalités en plus
+
+Ce que les librairies proposent au-delà de la norme :
+
+| Librairie | Fonctionnalités additionnelles |
+|---|---|
+| speedata | CLI `validate` et `info` en JSON ; avoirs UBL ; détection Peppol ; contrôle IBAN ; règles utilisateur (BR-USER) ; générateurs de règles à partir des `.sch` officiels |
+| andee | Test qui vérifie la couverture des règles ; tests de fuzzing ; options d'embarquement configurables (AFRelationship, profil) |
+| dotwave | Sérialiseur CII réutilisable ; lecture UBL |
+| gobl.de / gobl.fr.ctc | Modèle pivot GOBL (multi-pays) ; addons XRechnung, VESID ; statuts de cycle de vie CDAR ; flux 2, 6 et 10 de la réforme française |
+| angelo | Générateur de factures PDF complet ; tampon visuel « FX » |
+| papierleicht | CLI avec sortie JSON ; helpers de test `validatortest.AssertValid`/`AssertInvalid` ; artefacts officiels figés par SHA-256 ; badges de parité KoSIT et Mustang |
+| DCNWS | CLI `einv` ; build WebAssembly ; GitHub Action ; audit Factur-X (`facturx.Audit`) ; Peppol BIS 3.0.21 |
+| pdf0 / formalis | PDF/UA, PDF/X, PDF/VT ; signatures PAdES ; chiffrement ; HTML → PDF/A ; Order-X ; réparation de PDF |
+| litho | Signatures PAdES (TSA, OCSP, CRL, LTV) ; PDF/UA ; formulaires AcroForm ; réparation Factur-X ; remédiation PDF/A agressive |
+| kanjo | Conversion CII ↔ UBL avec rapport de pertes ; FatturaPA ; EDIFACT ; Order-X ; CSV ; diff ; anonymisation ; stockage SQLite ; interface TUI et Studio ; export HTML |
+| taha | Génération UBL ; génération d'un PDF de facture (non PDF/A) |
+| fX | CLI ; serveur HTTP avec JWT et websocket ; stockage S3 ; client OpenAI ; interface Angular ; rendu Typst |
+| gopdfattach | Fusion avec le XMP existant (go-xmp) |
+| pdfcpu | Toutes les opérations PDF classiques (fusion, découpe, filigrane, chiffrement, formulaires…) |
+
+À noter côté sécurité et effets de bord : pdfcpu écrit par défaut un fichier `config.yml` dans le répertoire de configuration de l'utilisateur : gopdfattach le désactive dans un `init()` qui modifie une variable globale de pdfcpu pour tout le programme, et avec dotwave c'est à l'appelant de le faire ; litho appelle le réseau pour les horodatages et OCSP et exécute du JavaScript AcroForm (hors chemin Factur-X) ; fX ajoute au PDF une pièce jointe `license.txt` « Powered by fX » et écrit dans `./tmp`.
+
+## 7. Points ouverts
+
+1. **XMP d'un Factur-X EXTENDED-CTC-FR** : la valeur de `fx:ConformanceLevel` n'est pas normée. Mustang écrit « EXTENDED-CTC-FR », le paquet FNFE valide l'URN EXTENDED.
+2. **BASIC dans la réforme française** : absent du paquet FNFE et des capacités SMP.
+3. **`fx:Version` pour XRECHNUNG** : « 1.0 » ou « 2p1 ».
+4. **Valeurs de BT-8** pour l'option TVA sur les débits.
+5. **Suffixes 3, 5, 6 et 7 de BT-23** : définis seulement par des sources secondaires.
+6. **Listes de codes du 15/11/2026** : publication non confirmée.
+7. **Version CII de CEN/TS 16931-3-3:2026** : non indiquée.
+8. **Obligation de BT-34 et BT-49 en XRechnung 3.0** : non vérifiée.
+9. **Prochaine version Factur-X** annoncée pour l'automne 2026 : non publiée au 16/11/2026.
+10. **Sources inaccessibles** : FAQ BMF (erreur 503), spécification 1.09.2 (formulaire e-mail), contenu normatif de XP Z12-012 (AFNOR s'oppose à la fouille de texte et à l'IA ; seuls la couverture et le sommaire ont été lus).
+
+## 8. Méthode et sources
+
+- **Recensement** : recherche GitHub par mots-clés (factur-x, facturx, zugferd, xrechnung, einvoice, en16931, cii, pdfa), pkg.go.dev, GitLab, Codeberg, awesome-go, et dépendances inverses de pdfcpu.
+- **Évaluation** : lecture statique du code de chaque dépôt à la version indiquée, en relevant pour chaque note le fichier ou la fonction qui la justifie. Les quatorze librairies du tableau principal ont été compilées dans un module Go par librairie et exécutées sur le corpus.
+- **Sources normatives** :
+  - [FNFE-MPE, Factur-X](https://fnfe-mpe.org/factur-x/factur-x_en/) et [FeRD, ZUGFeRD 2.5.2](https://www.ferd-net.de/en/downloads/publications/details/zugferd-252-english)
+  - [fnfempe/France_RFE](https://github.com/fnfempe/France_RFE) (schematrons de la réforme)
+  - [DGFiP, spécifications externes](https://www.impots.gouv.fr/specifications-externes-b2b) et [données de facture](https://www.impots.gouv.fr/facturation-electronique-donnees-de-facture-et-correspondance-des-flux-de-donnees)
+  - [ConnectingEurope/eInvoicing-EN16931](https://github.com/ConnectingEurope/eInvoicing-EN16931/releases) (artefacts CEN)
+  - [itplr-kosit/xrechnung-schematron](https://github.com/itplr-kosit/xrechnung-schematron/releases) et [validator-configuration-xrechnung](https://github.com/itplr-kosit/validator-configuration-xrechnung/releases)
+  - [xeinkauf.de, versions XRechnung](https://xeinkauf.de/xrechnung/versionen-und-bundles/)
+  - [gov.uk, feuille de route e-invoicing](https://www.gov.uk/government/publications/e-invoicing-implementation-roadmap/roadmap-for-e-invoicing-implementation) et [Peppol BIS Billing 3.0](https://docs.peppol.eu/poacc/billing/3.0/)
+  - [veraPDF, règles PDF/A-3](https://verapdf.org) et [Mustang](https://www.mustangproject.org)
+  - [ZUGFeRD/corpus](https://github.com/ZUGFeRD/corpus) (exemples officiels)
