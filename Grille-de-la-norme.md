@@ -198,7 +198,7 @@ Chaque critère cite sa source. Abréviations : **FX** = spécification Factur-X
 
 ## 4. factur-x face à la grille
 
-État du dépôt au commit [`d3c69e8`](https://github.com/ritoon/factur-x/commit/d3c69e8c3a5d94aad08b0a88be8b7eb7ad9d5b4b) du 16/11/2026, noté sur les 73 critères avec la légende de la [section 5](#5-matrice--qui-couvre-quoi). Chaque écart renvoie à une issue étiquetée [`conformité`](https://github.com/ritoon/factur-x/issues?q=is%3Aissue+label%3Aconformit%C3%A9).
+État du dépôt au commit [`976fb9e`](https://github.com/ritoon/factur-x/commit/976fb9e64e0b575e51ce50c496b3bc3dae735137) du 16/11/2026, noté sur les 73 critères avec la légende de la [section 5](#5-matrice--qui-couvre-quoi). Chaque écart renvoie à une issue étiquetée [`conformité`](https://github.com/ritoon/factur-x/issues?q=is%3Aissue+label%3Aconformit%C3%A9).
 
 | Famille | ✅ | 🟡 | ❌ | · |
 |---|---|---|---|---|
@@ -206,15 +206,15 @@ Chaque critère cite sa source. Abréviations : **FX** = spécification Factur-X
 | P — Conteneur PDF (11) | 6 | 4 | 1 | |
 | R — Lecture et extraction (8) | 5 | 2 | 1 | |
 | W — Écriture (6) | 4 | 1 | 1 | |
-| FR — Réforme française (15) | 13 | 0 | 1 | 1 |
+| FR — Réforme française (15) | 14 | 0 | 0 | 1 |
 | DE — Allemagne (6) | 0 | 5 | 1 | |
 | UK — Royaume-Uni (2) | 0 | 1 | 1 | |
 | N — Non fonctionnel (6) | 4 | 2 | 0 | |
-| **Total (73)** | **45** | **20** | **7** | **1** |
+| **Total (73)** | **46** | **20** | **6** | **1** |
 
 ### Reste à faire
 
-Deux issues passent avant les autres : la version 1.09.2 est applicable depuis le 01/09/2026 ([#4](https://github.com/ritoon/factur-x/issues/4)), et une facture EXTENDED relue puis réécrite perd des données sans que rien ne le signale ([#5](https://github.com/ritoon/factur-x/issues/5)). Sont faits : PDF/A-4 ([#6](https://github.com/ritoon/factur-x/issues/6)), les profils admis par pays ([#14](https://github.com/ritoon/factur-x/issues/14)) et l'option pour la TVA sur les débits ([#16](https://github.com/ritoon/factur-x/issues/16)).
+Deux issues passent avant les autres : la version 1.09.2 est applicable depuis le 01/09/2026 ([#4](https://github.com/ritoon/factur-x/issues/4)), et une facture EXTENDED relue puis réécrite perd des données sans que rien ne le signale ([#5](https://github.com/ritoon/factur-x/issues/5)). Sont faits : PDF/A-4 ([#6](https://github.com/ritoon/factur-x/issues/6)), les profils admis par pays ([#14](https://github.com/ritoon/factur-x/issues/14)), les contrôles Chorus Pro ([#15](https://github.com/ritoon/factur-x/issues/15)) et l'option pour la TVA sur les débits ([#16](https://github.com/ritoon/factur-x/issues/16)) : la famille FR est entièrement couverte.
 
 | Thème | Issue | Critères |
 |---|---|---|
@@ -225,8 +225,7 @@ Deux issues passent avant les autres : la version 1.09.2 est applicable depuis l
 | | [#8](https://github.com/ritoon/factur-x/issues/8) Choisir le périmètre PDF/A : rejet explicite, validation ou conversion | P8, P9 |
 | | [#9](https://github.com/ritoon/factur-x/issues/9) Ajouter des pièces jointes complémentaires (AFRelationship Supplement) | P11 |
 | | [#10](https://github.com/ritoon/factur-x/issues/10) Appliquer les règles nationales du conteneur (Alternative en Allemagne) | P3, W4 |
-| Règles nationales | [#15](https://github.com/ritoon/factur-x/issues/15) Ajouter les contrôles B2G Chorus Pro | FR8 |
-| | [#17](https://github.com/ritoon/factur-x/issues/17) Contrôler la Leitweg-ID (format, clé) et l'adressage GEBA | DE4, DE5 |
+| Règles nationales | [#17](https://github.com/ritoon/factur-x/issues/17) Contrôler la Leitweg-ID (format, clé) et l'adressage GEBA | DE4, DE5 |
 | Autres syntaxes | [#11](https://github.com/ritoon/factur-x/issues/11) Prendre en charge la syntaxe UBL 2.1 (lecture, écriture, validation) | X16, R7, W6 |
 | | [#12](https://github.com/ritoon/factur-x/issues/12) Ajouter les règles Peppol BIS Billing 3.0 (dépend de #11) | UK1 |
 | | [#13](https://github.com/ritoon/factur-x/issues/13) Lire le XML ZUGFeRD 1.0 (CrossIndustryDocument) | R5 |
@@ -310,7 +309,7 @@ Deux issues passent avant les autres : la version 1.09.2 est applicable depuis l
 | FR5 | ✅ | BT-72 et adresse de livraison BG-15 | |
 | FR6 | ✅ | 59/59 règles, 170 assertions | |
 | FR7 | ✅ | FR-PROFILE-01 (MINIMUM, erreur), FR-PROFILE-02 (BASIC, avertissement), FR-PROFILE-03 (BASIC WL, erreur sur option `RejectBasicWL` tant qu'aucune date de fin n'est publiée) | [#14](https://github.com/ritoon/factur-x/issues/14) (fermée) |
-| FR8 | ❌ | Aucun contrôle B2G propre à Chorus Pro | [#15](https://github.com/ritoon/factur-x/issues/15) |
+| FR8 | ✅ | Jeu `ChorusPro` (CPRO-01 à 08) : SIRET de la structure publique en BT-46 ou BT-47 avec clé de Luhn, code service et numéro d'engagement selon le paramétrage de l'annuaire (`PublicBuyer`), longueurs et caractères admis, type 751 refusé, numéro de facture de 20 caractères au plus ; l'existence du SIRET et du code service dans l'annuaire ne se contrôle pas hors ligne | [#15](https://github.com/ritoon/factur-x/issues/15) (fermée) |
 | FR9 | ✅ | BR-FR-05, 06, 20, 31 | |
 | FR10 | ✅ | BR-FR-12, 13, 21 à 26 | |
 | FR11 | ✅ | BR-FR-01 à 03 | |
@@ -418,7 +417,7 @@ gobl.de (pas de PDF) et papierleicht (validateur) sont hors périmètre pour P1 
 | FR5 Livraison | ✅ | ✅ | ✅ | 🟡 | · | ? | ❌ | ✅ | ❌ | ❌ | ✅ | ✅ | 🟡 BT-72 faux |
 | FR6 Règles BR-FR (sur 59) | 59 | 0 | 0 | 0 | · | 26 | 0 | 0 | 0 | 0 | 1 | 3 | 4 |
 | FR7 Profils admis en France | ✅ | ❌ | ❌ | ❌ | · | 🟡 | ❌ | ❌ | ❌ | ❌ | ? | ? | 🟡 |
-| FR8 Chorus Pro | ❌ | 🟡 | ? | ? | · | ? | ❌ | 🟡 | ❌ | ❌ | ? | 🟡 | 🟡 |
+| FR8 Chorus Pro | ✅ | 🟡 | ? | ? | · | ? | ❌ | 🟡 | ❌ | ❌ | ? | 🟡 | 🟡 |
 | DE1 XRechnung 3.0.2 (BR-DE) | 🟡 52, sans XSD D16B | 🟡 26/49 | 🟡 23/37 | 🟡 | 🟡 ~22 | ? | ✅ 31 | ✅ | 🟡 31 | ✅ | ❌ | ? | ? |
 | DE2 ZUGFeRD 2.4 à 2.5.2 | 🟡 2.4 | 🟡 | ? | ? | 🟡 | ? | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ? | ? |
 | DE3 Parité KoSIT et Mustang | 🟡 local | 🟡 | 🟡 | ❌ | 🟡 | ❌ | ✅ prouvée en CI | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ❌ |
@@ -516,7 +515,8 @@ Ce que les librairies proposent au-delà de la norme :
 7. **Version CII de CEN/TS 16931-3-3:2026** : non indiquée.
 8. **Obligation de BT-34 et BT-49 en XRechnung 3.0** : non vérifiée.
 9. **Prochaine version Factur-X** annoncée pour l'automne 2026 : non publiée au 16/11/2026.
-10. **Sources inaccessibles** : FAQ BMF (erreur 503), spécification 1.09.2 (formulaire e-mail), contenu normatif de XP Z12-012 (AFNOR s'oppose à la fouille de texte et à l'IA ; seuls la couverture et le sommaire ont été lus).
+10. **Identification de l'acheteur public après la réforme** : l'annexe EDI de Chorus Pro (V4.23) place le SIRET de la structure publique en BT-47 (schéma 0002 ou sans schéma) ; la réforme met le SIREN en BT-47 et le SIRET en BT-46 (schéma 0009). Le circuit B2G via plateforme agréée relève de XP Z12-012, non lue ; factur-x accepte les deux formes.
+11. **Sources inaccessibles** : FAQ BMF (erreur 503), spécification 1.09.2 (formulaire e-mail), contenu normatif de XP Z12-012 (AFNOR s'oppose à la fouille de texte et à l'IA ; seuls la couverture et le sommaire ont été lus).
 
 Ces points sont suivis dans l'issue [#20](https://github.com/ritoon/factur-x/issues/20).
 
