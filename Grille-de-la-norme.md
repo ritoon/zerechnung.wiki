@@ -1,15 +1,16 @@
-> État au 16 novembre 2026. Cette page liste les exigences de la norme Factur-X et des règles nationales associées, puis indique ce que chaque librairie Go existante couvre. Les mesures de performance sont sur la page [[Benchmarks]], la motivation du projet sur [[Pourquoi ce projet|Pourquoi-ce-projet]].
+> État au 16 novembre 2026. Cette page liste les exigences de la norme Factur-X et des règles nationales associées, puis indique ce que factur-x couvre et ce qui lui reste à faire (avec les issues correspondantes), et enfin ce que couvre chaque librairie Go existante. Les mesures de performance sont sur la page [[Benchmarks]], la motivation du projet sur [[Pourquoi ce projet|Pourquoi-ce-projet]].
 
 ## Sommaire
 
 1. [Versions de référence](#1-versions-de-référence)
 2. [Les librairies Go recensées](#2-les-librairies-go-recensées)
 3. [La grille de la norme](#3-la-grille-de-la-norme)
-4. [Matrice : qui couvre quoi](#4-matrice--qui-couvre-quoi)
-5. [Résultats mesurés sur le corpus officiel](#5-résultats-mesurés-sur-le-corpus-officiel)
-6. [Fonctionnalités en plus](#6-fonctionnalités-en-plus)
-7. [Points ouverts](#7-points-ouverts)
-8. [Méthode et sources](#8-méthode-et-sources)
+4. [factur-x face à la grille](#4-factur-x-face-à-la-grille)
+5. [Matrice : qui couvre quoi](#5-matrice--qui-couvre-quoi)
+6. [Résultats mesurés sur le corpus officiel](#6-résultats-mesurés-sur-le-corpus-officiel)
+7. [Fonctionnalités en plus](#7-fonctionnalités-en-plus)
+8. [Points ouverts](#8-points-ouverts)
+9. [Méthode et sources](#9-méthode-et-sources)
 
 ## 1. Versions de référence
 
@@ -195,92 +196,247 @@ Chaque critère cite sa source. Abréviations : **FX** = spécification Factur-X
 | N5 | Performance : streaming, allocations, dépendances |
 | N6 | Stratégie de validation : règles réimplémentées en Go ou moteur XSLT 2.0 |
 
-## 4. Matrice : qui couvre quoi
+## 4. factur-x face à la grille
 
-Légende : ✅ complet · 🟡 partiel · ❌ absent · `·` hors périmètre de la librairie · `?` non évalué. Les abréviations des colonnes renvoient au [tableau des librairies](#librairies-évaluées-en-détail). Les critères ajoutés en dernier (X18, X19, P11, R8, W4 à W6, FR9 à FR15, DE4 à DE6, UK2) ne sont pas notés librairie par librairie ; la section 5 donne le décompte des règles BR-FR, qui les recouvre en grande partie.
+État du dépôt au commit [`e0bd552`](https://github.com/ritoon/factur-x/commit/e0bd5525a5a1d81eaeedad201d8121aeeec71975) du 16/11/2026, noté sur les 73 critères avec la légende de la [section 5](#5-matrice--qui-couvre-quoi). Chaque écart renvoie à une issue étiquetée [`conformité`](https://github.com/ritoon/factur-x/issues?q=is%3Aissue+label%3Aconformit%C3%A9).
+
+| Famille | ✅ | 🟡 | ❌ | · |
+|---|---|---|---|---|
+| X — Données XML (19) | 13 | 5 | 1 | |
+| P — Conteneur PDF (11) | 5 | 5 | 1 | |
+| R — Lecture et extraction (8) | 4 | 3 | 1 | |
+| W — Écriture (6) | 4 | 1 | 1 | |
+| FR — Réforme française (15) | 11 | 1 | 2 | 1 |
+| DE — Allemagne (6) | 0 | 5 | 1 | |
+| UK — Royaume-Uni (2) | 0 | 1 | 1 | |
+| N — Non fonctionnel (6) | 4 | 2 | 0 | |
+| **Total (73)** | **41** | **23** | **8** | **1** |
+
+### Reste à faire
+
+Trois issues passent avant les autres : la version 1.09.2 est applicable depuis le 01/09/2026 ([#4](https://github.com/ritoon/factur-x/issues/4)), une facture EXTENDED relue puis réécrite perd des données sans que rien ne le signale ([#5](https://github.com/ritoon/factur-x/issues/5)), et `Embed` redéclare un hôte PDF/A-4 en PDF/A-3 ([#6](https://github.com/ritoon/factur-x/issues/6)).
+
+| Thème | Issue | Critères |
+|---|---|---|
+| Version et données | [#4](https://github.com/ritoon/factur-x/issues/4) Passer à Factur-X 1.09.2 / ZUGFeRD 2.5.2 (XSD, EXTENDED 1.09, BR-FXEXT) | X6, X10, X11, DE2 |
+| | [#5](https://github.com/ritoon/factur-x/issues/5) Lire et écrire tout le jeu de données EXTENDED sans perte silencieuse | R4, X6 |
+| | [#18](https://github.com/ritoon/factur-x/issues/18) Valider XRechnung contre le XSD CII D16B et EXTENDED-CTC-FR contre le XSD FNFE | X10, DE1, X7 |
+| Conteneur PDF | [#6](https://github.com/ritoon/factur-x/issues/6) Accepter les PDF/A-4 et ne plus les redéclarer en PDF/A-3 | P6, R8 |
+| | [#7](https://github.com/ritoon/factur-x/issues/7) Compléter les contrôles PDF/A-3 du conteneur (polices, JavaScript, /Info) | P7 |
+| | [#8](https://github.com/ritoon/factur-x/issues/8) Choisir le périmètre PDF/A : rejet explicite, validation ou conversion | P8, P9 |
+| | [#9](https://github.com/ritoon/factur-x/issues/9) Ajouter des pièces jointes complémentaires (AFRelationship Supplement) | P11 |
+| | [#10](https://github.com/ritoon/factur-x/issues/10) Appliquer les règles nationales du conteneur (Alternative en Allemagne) | P3, W4 |
+| Règles nationales | [#14](https://github.com/ritoon/factur-x/issues/14) Signaler les profils non admis par pays (réforme française, BMF) | FR7, DE2 |
+| | [#15](https://github.com/ritoon/factur-x/issues/15) Ajouter les contrôles B2G Chorus Pro | FR8 |
+| | [#16](https://github.com/ritoon/factur-x/issues/16) Établir et documenter l'option TVA sur les débits (BT-8) | FR4 |
+| | [#17](https://github.com/ritoon/factur-x/issues/17) Contrôler la Leitweg-ID (format, clé) et l'adressage GEBA | DE4, DE5 |
+| Autres syntaxes | [#11](https://github.com/ritoon/factur-x/issues/11) Prendre en charge la syntaxe UBL 2.1 (lecture, écriture, validation) | X16, R7, W6 |
+| | [#12](https://github.com/ritoon/factur-x/issues/12) Ajouter les règles Peppol BIS Billing 3.0 (dépend de #11) | UK1 |
+| | [#13](https://github.com/ritoon/factur-x/issues/13) Lire le XML ZUGFeRD 1.0 (CrossIndustryDocument) | R5 |
+| Qualité et veille | [#19](https://github.com/ritoon/factur-x/issues/19) Prouver la parité avec KoSIT et Mustang en CI | DE3, N3 |
+| | [#20](https://github.com/ritoon/factur-x/issues/20) Veille réglementaire et points ouverts de la norme | X9, X13, X19, DE6, UK2, N4 |
+
+### Détail par critère
+
+**X — Données XML**
+
+| ID | État | Constat | Issue |
+|---|---|---|---|
+| X1 | ✅ | Écriture CII selon les schémas Factur-X (D22B) ; lecture des instances D16B et des variantes ZUGFeRD 2.0 et 2.1 | |
+| X2 | ✅ | Lecture, écriture, XSD et schematron MINIMUM 1.08 | |
+| X3 | ✅ | Lecture, écriture, XSD et schematron BASIC WL 1.08 | |
+| X4 | ✅ | Lecture, écriture, XSD | |
+| X5 | ✅ | Lecture, écriture, XSD, 793 assertions CEN | |
+| X6 | 🟡 | Sous-lignes 1.08 et règles CEN retenues par FeRD 1.09.2 ; ajouts 1.09 (BG-34, BT-215/216) et BR-FXEXT-* absents ; une partie des éléments EXTENDED n'est pas lue | [#4](https://github.com/ritoon/factur-x/issues/4), [#5](https://github.com/ritoon/factur-x/issues/5) |
+| X7 | ✅ | Deux graphies de l'identifiant, schéma EXTENDED, BR-FR sur option | [#18](https://github.com/ritoon/factur-x/issues/18) pour le XSD FNFE |
+| X8 | ✅ | `xrechnung.xml`, BR-DE appliquées d'office, niveaux KoSIT des scénarios extension et CVD | |
+| X9 | 🟡 | BT-24 écrit selon le profil, détection tolérante des variantes ; `urn:cen.eu:en16931:2026` est lu comme EN 16931:2017 | [#20](https://github.com/ritoon/factur-x/issues/20) |
+| X10 | 🟡 | XSD Factur-X 1.08 compilés pour les cinq profils ; ni 1.09.2, ni D16B pour XRECHNUNG, ni XSD FNFE pour EXTENDED-CTC-FR | [#4](https://github.com/ritoon/factur-x/issues/4), [#18](https://github.com/ritoon/factur-x/issues/18) |
+| X11 | 🟡 | 793 assertions CEN v1.3.17 et 162 assertions Factur-X ; aucune règle BR-FXEXT-* | [#4](https://github.com/ritoon/factur-x/issues/4) |
+| X12 | ✅ | XSD par profil et éléments « not used » ; `cii.Marshal` n'écrit que ce que le profil autorise | |
+| X13 | ✅ | Listes CEN v1.3.17 générées par `go generate` ; mise à jour du 15/11/2026 à suivre | [#20](https://github.com/ritoon/factur-x/issues/20) |
+| X14 | ✅ | Décimaux exacts, BR-CO, BR-DEC, BR-FR-DEC | |
+| X15 | ✅ | BR-CL-01, BR-FR-04, BR-DE-17 | |
+| X16 | ❌ | CII seulement | [#11](https://github.com/ritoon/factur-x/issues/11) |
+| X17 | ✅ | BG-24 lu et écrit (base64), BR-FR-17/18, BR-DE-22 | |
+| X18 | ✅ | `ParentLineID`, `LineStatusReasonCode`, totaux qui ignorent GROUP et INFORMATION, BR-FR-MV-* | |
+| X19 | 🟡 | Suivi, rien à implémenter tant que les textes ne sont pas publiés | [#20](https://github.com/ritoon/factur-x/issues/20) |
+
+**P — Conteneur PDF**
+
+| ID | État | Constat | Issue |
+|---|---|---|---|
+| P1 | ✅ | `Embed` et `Create` sur un PDF existant, sans visuel généré | |
+| P2 | ✅ | PDF-10, PDF-11, PDF-28 ; noms hérités acceptés en lecture | |
+| P3 | 🟡 | `/AF` et `/AFRelationship` selon le profil ; « Alternative seule » en Allemagne non contrôlée | [#10](https://github.com/ritoon/factur-x/issues/10) |
+| P4 | ✅ | PDF-16 à PDF-20 | |
+| P5 | ✅ | XMP fusionné avec l'existant, schéma d'extension ; PDF-21 à PDF-27 | |
+| P6 | 🟡 | `pdfaid:part=3` (A, B, U) ; PDF/A-4 refusé par PDF-04 et redéclaré PDF/A-3 par `Embed` | [#6](https://github.com/ritoon/factur-x/issues/6) |
+| P7 | 🟡 | Chiffrement, output intent et profil ICC, `/ID` ; polices, JavaScript et cohérence Info/XMP non contrôlés | [#7](https://github.com/ritoon/factur-x/issues/7) |
+| P8 | 🟡 | Pas de conversion ; un hôte non PDF/A n'est pas refusé à l'écriture, `Check` le signale après coup | [#8](https://github.com/ritoon/factur-x/issues/8) |
+| P9 | ❌ | Contrôles déclaratifs seulement (voir P7) | [#8](https://github.com/ritoon/factur-x/issues/8) |
+| P10 | ✅ | Mise à jour incrémentale, signatures conservées, flux d'objets et flux xref gérés | |
+| P11 | 🟡 | Les pièces jointes de l'hôte sont conservées ; pas d'API pour en ajouter | [#9](https://github.com/ritoon/factur-x/issues/9) |
+
+**R — Lecture et extraction**
+
+| ID | État | Constat | Issue |
+|---|---|---|---|
+| R1 | ✅ | 104/104 PDF du corpus | |
+| R2 | ✅ | `/AF`, arbre `/EmbeddedFiles` avec `/Kids`, noms hérités | |
+| R3 | ✅ | XMP Factur-X, ZUGFeRD 2.0 et 1.0 ; cohérence avec BT-24 et le nom du fichier (PDF-23, PDF-24) | |
+| R4 | 🟡 | Jeu EN 16931 complet ; EXTENDED partiel, éléments non modélisés ignorés sans signalement | [#5](https://github.com/ritoon/factur-x/issues/5) |
+| R5 | 🟡 | XMP reconnu, XML extrait mais pas lu (`ErrNotCII`) | [#13](https://github.com/ritoon/factur-x/issues/13) |
+| R6 | ✅ | `cii.Parse`, `validate.XML` | |
+| R7 | ❌ | — | [#11](https://github.com/ritoon/factur-x/issues/11) |
+| R8 | 🟡 | `xrechnung.xml` en hybride et PDF non PDF/A lus ; PDF/A-4 signalé en erreur | [#6](https://github.com/ritoon/factur-x/issues/6) |
+
+**W — Écriture**
+
+| ID | État | Constat | Issue |
+|---|---|---|---|
+| W1 | ✅ | Modèle typé `invoice` | |
+| W2 | ✅ | Ordre du XSD, éléments filtrés par profil, option `Strict` qui liste les données perdues | |
+| W3 | ✅ | `Create` (l'hôte doit déjà être PDF/A-2 ou PDF/A-3) | |
+| W4 | 🟡 | Nom du fichier, `ConformanceLevel` et `AFRelationship` déduits du profil ; pas de contrôle du pays | [#10](https://github.com/ritoon/factur-x/issues/10) |
+| W5 | ✅ | `Calculate` : BT-131, BT-106 à BT-115, ventilation BG-23, arrondis à deux décimales | |
+| W6 | ❌ | — | [#11](https://github.com/ritoon/factur-x/issues/11) |
+
+**FR — Réforme française**
+
+| ID | État | Constat | Issue |
+|---|---|---|---|
+| FR1 | ✅ | BR-FR-09, 10, 11, 32 | |
+| FR2 | ✅ | BR-FR-08 | |
+| FR3 | ✅ | BT-23 (`BusinessProcess`), pas de champ séparé | |
+| FR4 | 🟡 | Champ BT-8 présent ; valeur pour la TVA sur les débits non établie, non contrôlée | [#16](https://github.com/ritoon/factur-x/issues/16) |
+| FR5 | ✅ | BT-72 et adresse de livraison BG-15 | |
+| FR6 | ✅ | 59/59 règles, 170 assertions | |
+| FR7 | ❌ | Les règles BR-FR s'appliquent quel que soit le profil ; MINIMUM n'est pas signalé | [#14](https://github.com/ritoon/factur-x/issues/14) |
+| FR8 | ❌ | Aucun contrôle B2G propre à Chorus Pro | [#15](https://github.com/ritoon/factur-x/issues/15) |
+| FR9 | ✅ | BR-FR-05, 06, 20, 31 | |
+| FR10 | ✅ | BR-FR-12, 13, 21 à 26 | |
+| FR11 | ✅ | BR-FR-01 à 03 | |
+| FR12 | ✅ | BR-FR-15, 16, BR-FR-CO-12, 15 | |
+| FR13 | ✅ | BR-FR-17, 18 | |
+| FR14 | ✅ | BR-FR-CO-*, BR-FR-MV-*, BR-FR-BD-* | |
+| FR15 | · | Concerne les plateformes | |
+
+**DE — Allemagne**
+
+| ID | État | Constat | Issue |
+|---|---|---|---|
+| DE1 | 🟡 | 52 assertions BR-DE, BR-DEX, BR-TMP ; toutes les factures CII de la suite KoSIT passent les règles BR-DE ; CII contrôlée contre le schéma Factur-X EN 16931, pas contre le XSD D16B | [#18](https://github.com/ritoon/factur-x/issues/18) |
+| DE2 | 🟡 | Aligné sur ZUGFeRD 2.4 (= Factur-X 1.08), 2.0 et 2.1 lus ; 2.5 et 2.5.2 non ; MINIMUM et BASIC WL non signalés pour un vendeur allemand | [#4](https://github.com/ritoon/factur-x/issues/4), [#14](https://github.com/ritoon/factur-x/issues/14) |
+| DE3 | 🟡 | Mêmes résultats que la référence sur le corpus, mesurés en local ; pas de comparaison KoSIT ni Mustang en CI | [#19](https://github.com/ritoon/factur-x/issues/19) |
+| DE4 | ❌ | BR-DE-15 exige BT-10 sans en contrôler le format ni la clé | [#17](https://github.com/ritoon/factur-x/issues/17) |
+| DE5 | 🟡 | Schéma 0246 accepté, format non contrôlé | [#17](https://github.com/ritoon/factur-x/issues/17) |
+| DE6 | 🟡 | Suivi | [#20](https://github.com/ritoon/factur-x/issues/20) |
+
+**UK — Royaume-Uni**
+
+| ID | État | Constat | Issue |
+|---|---|---|---|
+| UK1 | ❌ | Ni UBL ni règles Peppol | [#11](https://github.com/ritoon/factur-x/issues/11), [#12](https://github.com/ritoon/factur-x/issues/12) |
+| UK2 | 🟡 | Suivi | [#20](https://github.com/ritoon/factur-x/issues/20) |
+
+**N — Non fonctionnel**
+
+| ID | État | Constat | Issue |
+|---|---|---|---|
+| N1 | ✅ | Bibliothèque standard uniquement | |
+| N2 | ✅ | MIT ; artefacts officiels non embarqués, provenance et licences dans le README | |
+| N3 | 🟡 | Corpus officiel, suite KoSIT et cas négatifs écrits à la main, mais les tests sur artefacts ne tournent pas en CI | [#19](https://github.com/ritoon/factur-x/issues/19) |
+| N4 | 🟡 | Catalogue EN 16931 et listes de codes générés ; règles FR, DE et Factur-X à la main ; schémas en retard d'une version | [#4](https://github.com/ritoon/factur-x/issues/4), [#20](https://github.com/ritoon/factur-x/issues/20) |
+| N5 | ✅ | Voir [[Benchmarks]] | |
+| N6 | ✅ | Règles réécrites en Go, catalogue CEN généré, alignement vérifié par les tests | |
+
+## 5. Matrice : qui couvre quoi
+
+Légende : ✅ complet · 🟡 partiel · ❌ absent · `·` hors périmètre de la librairie · `?` non évalué. Les abréviations des colonnes renvoient au [tableau des librairies](#librairies-évaluées-en-détail) ; la colonne **factur-x** est ce projet, noté sur les 73 critères à la [section 4](#4-factur-x-face-à-la-grille). Les critères ajoutés en dernier (X18, X19, P11, R8, W4 à W6, FR9 à FR15, DE4 à DE6, UK2) ne sont pas notés librairie par librairie ; la ligne FR6 donne le décompte des règles BR-FR, qui les recouvre en grande partie.
 
 ### Données XML
 
-| | speedata | andee | dotwave | gobl.de | angelo | papierl. | DCNWS | pdf0 | litho | kanjo | taha | fX |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| X1 CII D22B/D16B | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | 🟡 | ✅ |
-| X2 MINIMUM | ✅ | ❌ | ❌ | ? | ✅ | ❌ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ❌ |
-| X3 BASIC WL | ✅ | ❌ | ❌ | ? | ✅ | ❌ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ❌ |
-| X4 BASIC | ✅ | ❌ | ❌ | 🟡 | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ❌ |
-| X5 EN 16931 | ✅ | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| X6 EXTENDED | 🟡 | ❌ | ❌ | 🟡 | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | 🟡 |
-| X7 EXTENDED-CTC-FR | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| X8 XRECHNUNG | 🟡 | ✅ | 🟡 | 🟡 | ? | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ? | ❌ |
-| X9 BT-24 et détection | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 |
-| X10 XSD par profil | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | 🟡 | ❌ | ✅ | ❌ | ❌ | ❌ |
-| X11 Règles EN 16931 | 🟡 182/200 | 🟡 ~254 | ❌ | 🟡 28 | 🟡 | ✅ officiel | ✅ CEN | ✅ | ✅ officiel | 🟡 | 🟡 60 | 🟡 |
-| X12 Restrictions par profil | 🟡 | ❌ | ❌ | ? | ? | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ? |
-| X13 Listes de codes | ❌ | ✅ | 🟡 | ? | ? | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 |
-| X14 Arithmétique | ✅ | 🟡 | ✅ | ✅ | 🟡 | ✅ | 🟡 float64 | ✅ | ✅ | ✅ | 🟡 | 🟡 float64 |
-| X15 Types de document | ✅ | ✅ | 🟡 | ? | ? | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 |
-| X16 UBL 2.1 | ✅ | ✅ | 🟡 | ✅ | ? | 🟡 | ✅ | ? | ❌ | ✅ | 🟡 | ❌ |
-| X17 Pièces jointes BG-24 | ✅ | ✅ | ❌ | ✅ | ? | ? | 🟡 | ? | 🟡 | ✅ | ✅ | ❌ |
+| | factur-x | speedata | andee | dotwave | gobl.de | angelo | papierl. | DCNWS | pdf0 | litho | kanjo | taha | fX |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| X1 CII D22B/D16B | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | 🟡 | ✅ |
+| X2 MINIMUM | ✅ | ✅ | ❌ | ❌ | ? | ✅ | ❌ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ❌ |
+| X3 BASIC WL | ✅ | ✅ | ❌ | ❌ | ? | ✅ | ❌ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ❌ |
+| X4 BASIC | ✅ | ✅ | ❌ | ❌ | 🟡 | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ❌ |
+| X5 EN 16931 | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| X6 EXTENDED | 🟡 1.08 | 🟡 | ❌ | ❌ | 🟡 | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | 🟡 |
+| X7 EXTENDED-CTC-FR | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| X8 XRECHNUNG | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ? | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ? | ❌ |
+| X9 BT-24 et détection | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 |
+| X10 XSD par profil | 🟡 1.08 | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | 🟡 | ❌ | ✅ | ❌ | ❌ | ❌ |
+| X11 Règles EN 16931 | 🟡 sans BR-FXEXT | 🟡 182/200 | 🟡 ~254 | ❌ | 🟡 28 | 🟡 | ✅ officiel | ✅ CEN | ✅ | ✅ officiel | 🟡 | 🟡 60 | 🟡 |
+| X12 Restrictions par profil | ✅ | 🟡 | ❌ | ❌ | ? | ? | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ? |
+| X13 Listes de codes | ✅ | ❌ | ✅ | 🟡 | ? | ? | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 |
+| X14 Arithmétique | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | ✅ | 🟡 float64 | ✅ | ✅ | ✅ | 🟡 | 🟡 float64 |
+| X15 Types de document | ✅ | ✅ | ✅ | 🟡 | ? | ? | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 |
+| X16 UBL 2.1 | ❌ | ✅ | ✅ | 🟡 | ✅ | ? | 🟡 | ✅ | ? | ❌ | ✅ | 🟡 | ❌ |
+| X17 Pièces jointes BG-24 | ✅ | ✅ | ✅ | ❌ | ✅ | ? | ? | 🟡 | ? | 🟡 | ✅ | ✅ | ❌ |
 
 gopdfattach et pdfcpu traitent le XML comme un fichier opaque : critères X hors périmètre.
 
 ### Conteneur PDF
 
-| | speedata | andee | dotwave | angelo | DCNWS | pdf0 | litho | kanjo | taha | fX | gopdfatt. | pdfcpu |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| P1 Injection dans un PDF existant | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ PDF neuf | ❌ PDF neuf | ✅ | 🟡 bas niveau |
-| P2 Nom du fichier | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ? | ? | 🟡 | 🟡 |
-| P3 AFRelationship et `/AF` | ❌ | ✅ | 🟡 `/AF` écrasé | 🟡 `/AF` remplacé | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 |
-| P4 FileSpec | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 CheckSum faux | 🟡 |
-| P5 XMP `fx:` | ❌ | 🟡 | 🟡 | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | 🟡 | ✅ | 🟡 manuel |
-| P6 `pdfaid` | ❌ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | 🟡 | ❌ |
-| P7 Autres prérequis PDF/A-3 | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ❌ | ❌ | 🟡 | ❌ | ❌ |
-| P8 Conversion ou rejet | ❌ | 🟡 | ❌ | ? | 🟡 | 🟡 | ✅ | ? | ❌ | ? | ❌ | ❌ |
-| P9 Validation PDF/A | ❌ | ❌ | ❌ | ? | 🟡 | ✅ | ✅ | 🟡 veraPDF externe | ❌ | ? | ❌ | ❌ |
-| P10 Mise à jour incrémentale | ❌ | 🟡 perd les flux d'objets | 🟡 | ❌ | ❌ réécrit, écrase `/Names` | ✅ | ✅ | 🟡 perd les flux d'objets | · | · | 🟡 | 🟡 |
+| | factur-x | speedata | andee | dotwave | angelo | DCNWS | pdf0 | litho | kanjo | taha | fX | gopdfatt. | pdfcpu |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| P1 Injection dans un PDF existant | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ PDF neuf | ❌ PDF neuf | ✅ | 🟡 bas niveau |
+| P2 Nom du fichier | ✅ | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ? | ? | 🟡 | 🟡 |
+| P3 AFRelationship et `/AF` | 🟡 | ❌ | ✅ | 🟡 `/AF` écrasé | 🟡 `/AF` remplacé | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 |
+| P4 FileSpec | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 CheckSum faux | 🟡 |
+| P5 XMP `fx:` | ✅ | ❌ | 🟡 | 🟡 | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | 🟡 | ✅ | 🟡 manuel |
+| P6 `pdfaid` | 🟡 PDF/A-4 refusé | ❌ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | 🟡 | ❌ |
+| P7 Autres prérequis PDF/A-3 | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ❌ | ❌ | 🟡 | ❌ | ❌ |
+| P8 Conversion ou rejet | 🟡 signalé | ❌ | 🟡 | ❌ | ? | 🟡 | 🟡 | ✅ | ? | ❌ | ? | ❌ | ❌ |
+| P9 Validation PDF/A | ❌ | ❌ | ❌ | ❌ | ? | 🟡 | ✅ | ✅ | 🟡 veraPDF externe | ❌ | ? | ❌ | ❌ |
+| P10 Mise à jour incrémentale | ✅ | ❌ | 🟡 perd les flux d'objets | 🟡 | ❌ | ❌ réécrit, écrase `/Names` | ✅ | ✅ | 🟡 perd les flux d'objets | · | · | 🟡 | 🟡 |
 
 gobl.de (pas de PDF) et papierleicht (validateur) sont hors périmètre pour P1 à P8. papierleicht ne valide pas le PDF/A (P9 ❌).
 
 ### Lecture et écriture
 
-| | speedata | andee | dotwave | gobl.de | angelo | papierl. | DCNWS | pdf0 | litho | kanjo | taha | fX | gopdfatt. | pdfcpu |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| R1 Extraction | 🟡 via pdfdisassembler | ✅ | ✅ | · | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 regex | ✅ | 🟡 | ✅ |
-| R2 `/AF` et arbre | 🟡 | 🟡 | 🟡 | · | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 |
-| R3 XMP et cohérence | ❌ | ❌ | ❌ | · | ? | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ? | 🟡 | ❌ |
-| R4 Modèle typé | ✅ ~150 BT | ✅ | 🟡 ~45 BT | 🟡 GOBL | ? | ❌ | ✅ ~150 BT | ❌ | ❌ | ✅ | ✅ 168 BT | 🟡 | · | · |
-| R5 ZUGFeRD 1.0 | ❌ | ❌ | ❌ | ? | ? | ❌ | 🟡 | 🟡 | 🟡 | ✅ | ? | ? | · | · |
-| R6 XML seul | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ❌ | ✅ | ✅ | ✅ | · | · |
-| R7 Lecture UBL | ✅ | ✅ | ✅ | ✅ | ? | 🟡 | ✅ | ? | ❌ | ✅ | 🟡 | ? | · | · |
-| W1 Modèle ou builder | ✅ | ✅ | ✅ | ✅ | ✅ | · | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | · | · |
-| W2 CII selon le profil | 🟡 | ❌ | ❌ | ? | ? | · | 🟡 | ❌ | ❌ | 🟡 | ? | ? | · | · |
-| W3 Factur-X complet | ❌ | 🟡 | 🟡 | ❌ | 🟡 | · | ✅ | 🟡 | ✅ | 🟡 | ❌ | ? | 🟡 | ❌ |
+| | factur-x | speedata | andee | dotwave | gobl.de | angelo | papierl. | DCNWS | pdf0 | litho | kanjo | taha | fX | gopdfatt. | pdfcpu |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| R1 Extraction | ✅ | 🟡 via pdfdisassembler | ✅ | ✅ | · | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 regex | ✅ | 🟡 | ✅ |
+| R2 `/AF` et arbre | ✅ | 🟡 | 🟡 | 🟡 | · | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 |
+| R3 XMP et cohérence | ✅ | ❌ | ❌ | ❌ | · | ? | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ? | 🟡 | ❌ |
+| R4 Modèle typé | 🟡 EXTENDED partiel | ✅ ~150 BT | ✅ | 🟡 ~45 BT | 🟡 GOBL | ? | ❌ | ✅ ~150 BT | ❌ | ❌ | ✅ | ✅ 168 BT | 🟡 | · | · |
+| R5 ZUGFeRD 1.0 | 🟡 XMP seul | ❌ | ❌ | ❌ | ? | ? | ❌ | 🟡 | 🟡 | 🟡 | ✅ | ? | ? | · | · |
+| R6 XML seul | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ❌ | ✅ | ✅ | ✅ | · | · |
+| R7 Lecture UBL | ❌ | ✅ | ✅ | ✅ | ✅ | ? | 🟡 | ✅ | ? | ❌ | ✅ | 🟡 | ? | · | · |
+| W1 Modèle ou builder | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | · | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | · | · |
+| W2 CII selon le profil | ✅ | 🟡 | ❌ | ❌ | ? | ? | · | 🟡 | ❌ | ❌ | 🟡 | ? | ? | · | · |
+| W3 Factur-X complet | ✅ | ❌ | 🟡 | 🟡 | ❌ | 🟡 | · | ✅ | 🟡 | ✅ | 🟡 | ❌ | ? | 🟡 | ❌ |
 
 ### Règles nationales
 
-| | speedata | andee | dotwave | gobl.de | angelo | papierl. | DCNWS | pdf0 | litho | kanjo | taha | fX |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| FR1 SIREN | 🟡 | 🟡 | ❌ | · | ✅ | ❌ | ✅ | ❌ | ❌ | ✅ | 🟡 | ✅ |
-| FR2/FR3 BT-23 cadre de facturation | 🟡 | 🟡 | ❌ forcé Peppol | · | ✅ | ❌ | 🟡 | ❌ | ❌ | ❌ | 🟡 | ✅ |
-| FR4 TVA sur les débits | 🟡 | 🟡 | ? | · | ? | ❌ | ❌ | ❌ | ❌ | 🟡 | ? | ? |
-| FR5 Livraison | ✅ | ✅ | 🟡 | · | ? | ❌ | ✅ | ❌ | ❌ | ✅ | ✅ | 🟡 BT-72 faux |
-| FR6 Règles BR-FR (sur 59) | 0 | 0 | 0 | · | 26 | 0 | 0 | 0 | 0 | 1 | 3 | 4 |
-| FR7 Profils admis en France | ❌ | ❌ | ❌ | · | 🟡 | ❌ | ❌ | ❌ | ❌ | ? | ? | 🟡 |
-| FR8 Chorus Pro | 🟡 | ? | ? | · | ? | ❌ | 🟡 | ❌ | ❌ | ? | 🟡 | 🟡 |
-| DE1 XRechnung 3.0.2 (BR-DE) | 🟡 26/49 | 🟡 23/37 | 🟡 | 🟡 ~22 | ? | ✅ 31 | ✅ | 🟡 31 | ✅ | ❌ | ? | ? |
-| DE2 ZUGFeRD 2.4 à 2.5.2 | 🟡 | ? | ? | 🟡 | ? | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ? | ? |
-| DE3 Parité KoSIT et Mustang | 🟡 | 🟡 | ❌ | 🟡 | ❌ | ✅ prouvée en CI | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ❌ |
-| UK1 Peppol BIS 3.0 | 🟡 9/84 | 🟡 15/23 | ? | ? | ? | ❌ | ✅ | ? | 🟡 | 🟡 | ? | ? |
+| | factur-x | speedata | andee | dotwave | gobl.de | angelo | papierl. | DCNWS | pdf0 | litho | kanjo | taha | fX |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| FR1 SIREN | ✅ | 🟡 | 🟡 | ❌ | · | ✅ | ❌ | ✅ | ❌ | ❌ | ✅ | 🟡 | ✅ |
+| FR2/FR3 BT-23 cadre de facturation | ✅ | 🟡 | 🟡 | ❌ forcé Peppol | · | ✅ | ❌ | 🟡 | ❌ | ❌ | ❌ | 🟡 | ✅ |
+| FR4 TVA sur les débits | 🟡 | 🟡 | 🟡 | ? | · | ? | ❌ | ❌ | ❌ | ❌ | 🟡 | ? | ? |
+| FR5 Livraison | ✅ | ✅ | ✅ | 🟡 | · | ? | ❌ | ✅ | ❌ | ❌ | ✅ | ✅ | 🟡 BT-72 faux |
+| FR6 Règles BR-FR (sur 59) | 59 | 0 | 0 | 0 | · | 26 | 0 | 0 | 0 | 0 | 1 | 3 | 4 |
+| FR7 Profils admis en France | ❌ | ❌ | ❌ | ❌ | · | 🟡 | ❌ | ❌ | ❌ | ❌ | ? | ? | 🟡 |
+| FR8 Chorus Pro | ❌ | 🟡 | ? | ? | · | ? | ❌ | 🟡 | ❌ | ❌ | ? | 🟡 | 🟡 |
+| DE1 XRechnung 3.0.2 (BR-DE) | 🟡 52, sans XSD D16B | 🟡 26/49 | 🟡 23/37 | 🟡 | 🟡 ~22 | ? | ✅ 31 | ✅ | 🟡 31 | ✅ | ❌ | ? | ? |
+| DE2 ZUGFeRD 2.4 à 2.5.2 | 🟡 2.4 | 🟡 | ? | ? | 🟡 | ? | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ? | ? |
+| DE3 Parité KoSIT et Mustang | 🟡 local | 🟡 | 🟡 | ❌ | 🟡 | ❌ | ✅ prouvée en CI | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ❌ |
+| UK1 Peppol BIS 3.0 | ❌ | 🟡 9/84 | 🟡 15/23 | ? | ? | ? | ❌ | ✅ | ? | 🟡 | 🟡 | ? | ? |
 
 ### Non fonctionnel
 
-| | speedata | andee | dotwave | gobl.de | angelo | papierl. | DCNWS | pdf0 | litho | kanjo | taha | fX | gopdfatt. | pdfcpu |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| N1 Pur Go | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 veraPDF optionnel | ✅ | ❌ Typst | ✅ | ✅ |
-| N2 Licence | BSD-3 | MIT | AGPL-3.0 | Apache-2.0 | Apache-2.0 | MPL-2.0 | MIT | MIT | AGPL-3.0 + CLA | BSL 1.1 | MIT | AGPL-3.0 | Apache-2.0 | Apache-2.0 |
-| N3 Tests sur corpus officiel | ✅ | ✅ | ? | ? | ? | ✅ | ✅ | ✅ | ✅ | ✅ | ? | ? | ✅ | ? |
-| N6 Stratégie de validation | règles Go générées des `.sch` | règles Go | aucune (script externe) | addons GOBL | Go à la main | XSLT officiel en pur Go | schematron interprété (XPath maison) | modèle généré des schematrons | schematron compilé + XSD natif | Go à la main | Go à la main | Go à la main | · | · |
+| | factur-x | speedata | andee | dotwave | gobl.de | angelo | papierl. | DCNWS | pdf0 | litho | kanjo | taha | fX | gopdfatt. | pdfcpu |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| N1 Pur Go | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 veraPDF optionnel | ✅ | ❌ Typst | ✅ | ✅ |
+| N2 Licence | MIT | BSD-3 | MIT | AGPL-3.0 | Apache-2.0 | Apache-2.0 | MPL-2.0 | MIT | MIT | AGPL-3.0 + CLA | BSL 1.1 | MIT | AGPL-3.0 | Apache-2.0 | Apache-2.0 |
+| N3 Tests sur corpus officiel | 🟡 hors CI | ✅ | ✅ | ? | ? | ? | ✅ | ✅ | ✅ | ✅ | ✅ | ? | ? | ✅ | ? |
+| N6 Stratégie de validation | règles Go, catalogue CEN généré | règles Go générées des `.sch` | règles Go | aucune (script externe) | addons GOBL | Go à la main | XSLT officiel en pur Go | schematron interprété (XPath maison) | modèle généré des schematrons | schematron compilé + XSD natif | Go à la main | Go à la main | Go à la main | · | · |
 
-## 5. Résultats mesurés sur le corpus officiel
+## 6. Résultats mesurés sur le corpus officiel
 
 Corpus : [ZUGFeRD/corpus](https://github.com/ZUGFeRD/corpus) (Apache-2.0). 26 XML CII officiels valides (dossier XML-Rechnung, EN 16931 et XRECHNUNG) et 104 PDF hybrides valides (ZUGFeRD 2.x, Factur-X et exemples FNFE, dossiers `ZUGFeRDv2/correct` et `XML-Rechnung/FX`). Le harnais est décrit sur la page [[Benchmarks]].
 
@@ -329,7 +485,7 @@ Hôte : `EN16931_Einfach.pdf` dont la pièce jointe a été retirée, en deux va
 
 andee et kanjo réécrivent l'hôte et perdent les objets rangés dans des flux d'objets : le fichier passe de 144 Ko à 25 Ko et référence des objets absents.
 
-## 6. Fonctionnalités en plus
+## 7. Fonctionnalités en plus
 
 Ce que les librairies proposent au-delà de la norme :
 
@@ -352,7 +508,7 @@ Ce que les librairies proposent au-delà de la norme :
 
 À noter côté sécurité et effets de bord : pdfcpu écrit par défaut un fichier `config.yml` et des certificats dans le répertoire de configuration de l'utilisateur, ce qui touche toutes les librairies qui l'utilisent (andee, dotwave, angelo, kanjo, fX, gopdfattach) : c'est à l'appelant de le désactiver par `model.ConfigPath = "disable"`. gopdfattach tente de le faire dans un `init()`, mais avec la valeur `"disabled"`, que pdfcpu ne reconnaît pas ; litho appelle le réseau pour les horodatages et OCSP et exécute du JavaScript AcroForm (hors chemin Factur-X) ; fX ajoute au PDF une pièce jointe `license.txt` « Powered by fX » et écrit dans `./tmp`.
 
-## 7. Points ouverts
+## 8. Points ouverts
 
 1. **XMP d'un Factur-X EXTENDED-CTC-FR** : la valeur de `fx:ConformanceLevel` n'est pas normée. Mustang écrit « EXTENDED-CTC-FR », le paquet FNFE valide l'URN EXTENDED.
 2. **BASIC dans la réforme française** : absent du paquet FNFE et des capacités SMP.
@@ -365,7 +521,9 @@ Ce que les librairies proposent au-delà de la norme :
 9. **Prochaine version Factur-X** annoncée pour l'automne 2026 : non publiée au 16/11/2026.
 10. **Sources inaccessibles** : FAQ BMF (erreur 503), spécification 1.09.2 (formulaire e-mail), contenu normatif de XP Z12-012 (AFNOR s'oppose à la fouille de texte et à l'IA ; seuls la couverture et le sommaire ont été lus).
 
-## 8. Méthode et sources
+Ces points sont suivis dans l'issue [#20](https://github.com/ritoon/factur-x/issues/20).
+
+## 9. Méthode et sources
 
 - **Recensement** : recherche GitHub par mots-clés (factur-x, facturx, zugferd, xrechnung, einvoice, en16931, cii, pdfa), pkg.go.dev, GitLab, Codeberg, awesome-go, et dépendances inverses de pdfcpu.
 - **Évaluation** : lecture statique du code de chaque dépôt à la version indiquée, en relevant pour chaque note le fichier ou la fonction qui la justifie. Les quatorze librairies du tableau principal ont été compilées dans un module Go par librairie et exécutées sur le corpus.
