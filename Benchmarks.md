@@ -62,7 +62,7 @@ Les validations n'ont pas toutes la même portée. pdf0/formalis, papierleicht e
 
 ### Versions mesurées
 
-speedata/einvoice v0.0.23 et speedata/pdfdisassembler v0.0.9 · andeedotnet/go-xinvoice et go-xinvoice-pdf v0.1.4 · dotwavehq/go-einvoice v0.7.1 (pdfcpu v0.11.1) · invopop/gobl.de.xinvoice v0.0.10 · angelodlfrtr/go-invoice-generator v0.8.0 · papierleicht/go-e-rechnung-validator v0.1.0 · DCNWS/invoicekit.go v0.2.13 · mgilbir/pdf0 v0.9.1 et formalis v0.3.1 · gotenberg/litho v0.0.12 · cyprienbrisset/kanjo v0.3.2 · tahayassine/facturx-go v0.1.0 · solarpush/fX v1.4.0 (commit `1314f3d`, compilé depuis un clone : l'archive du module est refusée par `go get` à cause d'un nom de fichier invalide) · MarlinKuhn/gopdfattach v0.0.3 · pdfcpu v0.16.4.
+speedata/einvoice v0.0.23 et speedata/pdfdisassembler v0.0.9 · andeedotnet/go-xinvoice et go-xinvoice-pdf v0.1.4 · dotwavehq/go-einvoice v0.7.1 (pdfcpu v0.11.1) · invopop/gobl.de.xinvoice v0.0.10 · angelodlfrtr/go-invoice-generator v0.8.0 · papierleicht/go-e-rechnung-validator v0.1.0 · DCNWS/invoicekit.go v0.2.13 · mgilbir/pdf0 v0.9.1 et formalis v0.3.1 · gotenberg/litho v0.0.12 · cyprienbrisset/kanjo v0.3.2 · tahayassine/facturx-go v0.1.0 · solarpush/fX v1.4.0 + 6 commits (`1314f3d`, compilé depuis un clone : l'archive du module est refusée par `go get` à cause d'un nom de fichier invalide) · MarlinKuhn/gopdfattach v0.0.3 · pdfcpu v0.16.4.
 
 ## Planchers de référence
 

@@ -282,7 +282,7 @@ gobl.de (pas de PDF) et papierleicht (validateur) sont hors périmètre pour P1 
 
 ## 5. Résultats mesurés sur le corpus officiel
 
-Corpus : [ZUGFeRD/corpus](https://github.com/ZUGFeRD/corpus) (Apache-2.0). 26 XML CII officiels valides (dossier XML-Rechnung, EN 16931 et XRECHNUNG) et 104 PDF hybrides valides (ZUGFeRD 1, ZUGFeRD 2, Factur-X, exemples FNFE). Le harnais est décrit sur la page [[Benchmarks]].
+Corpus : [ZUGFeRD/corpus](https://github.com/ZUGFeRD/corpus) (Apache-2.0). 26 XML CII officiels valides (dossier XML-Rechnung, EN 16931 et XRECHNUNG) et 104 PDF hybrides valides (ZUGFeRD 2.x, Factur-X et exemples FNFE, dossiers `ZUGFeRDv2/correct` et `XML-Rechnung/FX`). Le harnais est décrit sur la page [[Benchmarks]].
 
 ### Validation : factures valides signalées en erreur
 
@@ -349,7 +349,7 @@ Ce que les librairies proposent au-delà de la norme :
 | gopdfattach | Fusion avec le XMP existant (go-xmp) |
 | pdfcpu | Toutes les opérations PDF classiques (fusion, découpe, filigrane, chiffrement, formulaires…) |
 
-À noter côté sécurité et effets de bord : pdfcpu écrit par défaut un fichier `config.yml` dans le répertoire de configuration de l'utilisateur : gopdfattach le désactive dans un `init()` qui modifie une variable globale de pdfcpu pour tout le programme, et avec dotwave c'est à l'appelant de le faire ; litho appelle le réseau pour les horodatages et OCSP et exécute du JavaScript AcroForm (hors chemin Factur-X) ; fX ajoute au PDF une pièce jointe `license.txt` « Powered by fX » et écrit dans `./tmp`.
+À noter côté sécurité et effets de bord : pdfcpu écrit par défaut un fichier `config.yml` et des certificats dans le répertoire de configuration de l'utilisateur, ce qui touche toutes les librairies qui l'utilisent (andee, dotwave, angelo, kanjo, fX, gopdfattach) : c'est à l'appelant de le désactiver par `model.ConfigPath = "disable"`. gopdfattach tente de le faire dans un `init()`, mais avec la valeur `"disabled"`, que pdfcpu ne reconnaît pas ; litho appelle le réseau pour les horodatages et OCSP et exécute du JavaScript AcroForm (hors chemin Factur-X) ; fX ajoute au PDF une pièce jointe `license.txt` « Powered by fX » et écrit dans `./tmp`.
 
 ## 7. Points ouverts
 
