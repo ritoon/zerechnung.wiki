@@ -198,28 +198,27 @@ Chaque critère cite sa source. Abréviations : **FX** = spécification Factur-X
 
 ## 4. factur-x face à la grille
 
-État du dépôt au commit [`1910a98`](https://github.com/ritoon/factur-x/commit/1910a985ed0aa5c10696494c4f981267209ccc7d) du 16/11/2026, noté sur les 73 critères avec la légende de la [section 5](#5-matrice--qui-couvre-quoi). Chaque écart renvoie à une issue étiquetée [`conformité`](https://github.com/ritoon/factur-x/issues?q=is%3Aissue+label%3Aconformit%C3%A9).
+État du dépôt au commit [`4a066af`](https://github.com/ritoon/factur-x/commit/4a066afdd964fc1675a54a24c37283c68ce9d559) du 16/11/2026, noté sur les 73 critères avec la légende de la [section 5](#5-matrice--qui-couvre-quoi). Chaque écart renvoie à une issue étiquetée [`conformité`](https://github.com/ritoon/factur-x/issues?q=is%3Aissue+label%3Aconformit%C3%A9).
 
 | Famille | ✅ | 🟡 | ❌ | · |
 |---|---|---|---|---|
-| X — Données XML (19) | 14 | 4 | 1 | |
+| X — Données XML (19) | 15 | 3 | 1 | |
 | P — Conteneur PDF (11) | 6 | 4 | 1 | |
-| R — Lecture et extraction (8) | 5 | 2 | 1 | |
+| R — Lecture et extraction (8) | 6 | 1 | 1 | |
 | W — Écriture (6) | 4 | 1 | 1 | |
 | FR — Réforme française (15) | 14 | 0 | 0 | 1 |
 | DE — Allemagne (6) | 1 | 4 | 1 | |
 | UK — Royaume-Uni (2) | 0 | 1 | 1 | |
 | N — Non fonctionnel (6) | 4 | 2 | 0 | |
-| **Total (73)** | **48** | **18** | **6** | **1** |
+| **Total (73)** | **50** | **16** | **6** | **1** |
 
 ### Reste à faire
 
-Une issue passe avant les autres : une facture EXTENDED relue puis réécrite perd des données sans que rien ne le signale ([#5](https://github.com/ritoon/factur-x/issues/5)). Sont faits : le passage à Factur-X 1.09.2 / ZUGFeRD 2.5.2, avec les XSD 1.09.2, BG-34, BT-215/216 et les règles BR-FXEXT ([#4](https://github.com/ritoon/factur-x/issues/4), [PR #25](https://github.com/ritoon/factur-x/pull/25)), PDF/A-4 ([#6](https://github.com/ritoon/factur-x/issues/6)), les profils admis par pays ([#14](https://github.com/ritoon/factur-x/issues/14)), les contrôles Chorus Pro ([#15](https://github.com/ritoon/factur-x/issues/15)) et l'option pour la TVA sur les débits ([#16](https://github.com/ritoon/factur-x/issues/16)) : la famille FR est entièrement couverte.
+Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans perte silencieuse ([#5](https://github.com/ritoon/factur-x/issues/5), [PR #26](https://github.com/ritoon/factur-x/pull/26)), le passage à Factur-X 1.09.2 / ZUGFeRD 2.5.2, avec les XSD 1.09.2, BG-34, BT-215/216 et les règles BR-FXEXT ([#4](https://github.com/ritoon/factur-x/issues/4), [PR #25](https://github.com/ritoon/factur-x/pull/25)), PDF/A-4 ([#6](https://github.com/ritoon/factur-x/issues/6)), les profils admis par pays ([#14](https://github.com/ritoon/factur-x/issues/14)), les contrôles Chorus Pro ([#15](https://github.com/ritoon/factur-x/issues/15)) et l'option pour la TVA sur les débits ([#16](https://github.com/ritoon/factur-x/issues/16)) : la famille FR est entièrement couverte.
 
 | Thème | Issue | Critères |
 |---|---|---|
-| Version et données | [#5](https://github.com/ritoon/factur-x/issues/5) Lire et écrire tout le jeu de données EXTENDED sans perte silencieuse | R4, X6 |
-| | [#18](https://github.com/ritoon/factur-x/issues/18) Valider XRechnung contre le XSD CII D16B et EXTENDED-CTC-FR contre le XSD FNFE | X10, DE1, X7 |
+| Version et données | [#18](https://github.com/ritoon/factur-x/issues/18) Valider XRechnung contre le XSD CII D16B et EXTENDED-CTC-FR contre le XSD FNFE | X10, DE1, X7 |
 | Conteneur PDF | [#7](https://github.com/ritoon/factur-x/issues/7) Compléter les contrôles PDF/A-3 du conteneur (polices, JavaScript, /Info) | P7 |
 | | [#8](https://github.com/ritoon/factur-x/issues/8) Choisir le périmètre PDF/A : rejet explicite, validation ou conversion | P8, P9 |
 | | [#9](https://github.com/ritoon/factur-x/issues/9) Ajouter des pièces jointes complémentaires (AFRelationship Supplement) | P11 |
@@ -242,7 +241,7 @@ Une issue passe avant les autres : une facture EXTENDED relue puis réécrite pe
 | X3 | ✅ | Lecture, écriture, XSD et schematron BASIC WL 1.09 | |
 | X4 | ✅ | Lecture, écriture, XSD | |
 | X5 | ✅ | Lecture, écriture, XSD, 793 assertions CEN | |
-| X6 | 🟡 | Sous-lignes 1.08 ; ajouts 1.09 lus et écrits (BG-34, BT-215/216), prix négatifs acceptés ; règles CEN retenues et 61 règles BR-FXEXT-* de 1.09.2 ; une partie des éléments EXTENDED n'est pas lue | [#5](https://github.com/ritoon/factur-x/issues/5) |
+| X6 | ✅ | Sous-lignes 1.08 ; ajouts 1.09 lus et écrits (BG-34, BT-215/216), prix négatifs acceptés ; règles CEN retenues et 61 règles BR-FXEXT-* de 1.09.2 ; tout le jeu de données du XSD EXTENDED est lu et réécrit, en champs typés ou en extensions | [#5](https://github.com/ritoon/factur-x/issues/5) (fermée) |
 | X7 | ✅ | Deux graphies de l'identifiant, schéma EXTENDED, BR-FR sur option | [#18](https://github.com/ritoon/factur-x/issues/18) pour le XSD FNFE |
 | X8 | ✅ | `xrechnung.xml`, BR-DE appliquées d'office, niveaux KoSIT des scénarios extension et CVD | |
 | X9 | 🟡 | BT-24 écrit selon le profil, détection tolérante des variantes ; `urn:cen.eu:en16931:2026` est lu comme EN 16931:2017 | [#20](https://github.com/ritoon/factur-x/issues/20) |
@@ -280,7 +279,7 @@ Une issue passe avant les autres : une facture EXTENDED relue puis réécrite pe
 | R1 | ✅ | 104/104 PDF du corpus | |
 | R2 | ✅ | `/AF`, arbre `/EmbeddedFiles` avec `/Kids`, noms hérités | |
 | R3 | ✅ | XMP Factur-X, ZUGFeRD 2.0 et 1.0 ; cohérence avec BT-24 et le nom du fichier (PDF-23, PDF-24) | |
-| R4 | 🟡 | Jeu EN 16931 complet ; EXTENDED partiel, éléments non modélisés ignorés sans signalement | [#5](https://github.com/ritoon/factur-x/issues/5) |
+| R4 | ✅ | Jeu EN 16931 complet ; données métier EXTENDED en champs typés (parties, livraison, commandes, taux de change, frais logistiques, remises sur le prix, produits inclus) ; les 358 chemins du XSD EXTENDED sans champ (attributs de liste, contacts détaillés, conditions d'escompte…) sont conservés comme extensions, listés par `Unmodeled` et réécrits à leur place | [#5](https://github.com/ritoon/factur-x/issues/5) (fermée) |
 | R5 | 🟡 | XMP reconnu, XML extrait mais pas lu (`ErrNotCII`) | [#13](https://github.com/ritoon/factur-x/issues/13) |
 | R6 | ✅ | `cii.Parse`, `validate.XML` | |
 | R7 | ❌ | — | [#11](https://github.com/ritoon/factur-x/issues/11) |
@@ -291,7 +290,7 @@ Une issue passe avant les autres : une facture EXTENDED relue puis réécrite pe
 | ID | État | Constat | Issue |
 |---|---|---|---|
 | W1 | ✅ | Modèle typé `invoice` | |
-| W2 | ✅ | Ordre du XSD, éléments filtrés par profil, option `Strict` qui liste les données perdues | |
+| W2 | ✅ | Ordre du XSD, éléments filtrés par profil, option `Strict` qui liste les données perdues ; extensions remises à leur place quand le profil les admet | |
 | W3 | ✅ | `Create` (l'hôte doit déjà être PDF/A-2 ou PDF/A-3) | |
 | W4 | 🟡 | Nom du fichier, `ConformanceLevel` et `AFRelationship` déduits du profil ; pas de contrôle du pays | [#10](https://github.com/ritoon/factur-x/issues/10) |
 | W5 | ✅ | `Calculate` : BT-131, BT-106 à BT-115, ventilation BG-23, arrondis à deux décimales | |
@@ -359,7 +358,7 @@ Légende : ✅ complet · 🟡 partiel · ❌ absent · `·` hors périmètre de
 | X3 BASIC WL | ✅ | ✅ | ❌ | ❌ | ? | ✅ | ❌ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ❌ |
 | X4 BASIC | ✅ | ✅ | ❌ | ❌ | 🟡 | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ❌ |
 | X5 EN 16931 | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| X6 EXTENDED | 🟡 1.09.2 | 🟡 | ❌ | ❌ | 🟡 | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | 🟡 |
+| X6 EXTENDED | ✅ 1.09.2 | 🟡 | ❌ | ❌ | 🟡 | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | 🟡 |
 | X7 EXTENDED-CTC-FR | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | X8 XRECHNUNG | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ? | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ? | ❌ |
 | X9 BT-24 et détection | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 |
@@ -398,7 +397,7 @@ gobl.de (pas de PDF) et papierleicht (validateur) sont hors périmètre pour P1 
 | R1 Extraction | ✅ | 🟡 via pdfdisassembler | ✅ | ✅ | · | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 regex | ✅ | 🟡 | ✅ |
 | R2 `/AF` et arbre | ✅ | 🟡 | 🟡 | 🟡 | · | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 |
 | R3 XMP et cohérence | ✅ | ❌ | ❌ | ❌ | · | ? | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ? | 🟡 | ❌ |
-| R4 Modèle typé | 🟡 EXTENDED partiel | ✅ ~150 BT | ✅ | 🟡 ~45 BT | 🟡 GOBL | ? | ❌ | ✅ ~150 BT | ❌ | ❌ | ✅ | ✅ 168 BT | 🟡 | · | · |
+| R4 Modèle typé | ✅ EN 16931 et EXTENDED | ✅ ~150 BT | ✅ | 🟡 ~45 BT | 🟡 GOBL | ? | ❌ | ✅ ~150 BT | ❌ | ❌ | ✅ | ✅ 168 BT | 🟡 | · | · |
 | R5 ZUGFeRD 1.0 | 🟡 XMP seul | ❌ | ❌ | ❌ | ? | ? | ❌ | 🟡 | 🟡 | 🟡 | ✅ | ? | ? | · | · |
 | R6 XML seul | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ❌ | ✅ | ✅ | ✅ | · | · |
 | R7 Lecture UBL | ❌ | ✅ | ✅ | ✅ | ✅ | ? | 🟡 | ✅ | ? | ❌ | ✅ | 🟡 | ? | · | · |
@@ -457,7 +456,7 @@ dotwave, litho, gopdfattach et pdfcpu n'exposent pas de validation XML seule.
 
 ### Parsing : XML CII acceptés
 
-Toutes les librairies qui ont un parseur lisent les 26 XML (speedata, andee, dotwave, gobl.de, angelo, DCNWS, kanjo, taha, fX), factur-x aussi. Lire n'est pas comprendre : fX perd la ventilation TVA, taha arrondit les montants.
+Toutes les librairies qui ont un parseur lisent les 26 XML (speedata, andee, dotwave, gobl.de, angelo, DCNWS, kanjo, taha, fX), factur-x aussi. Lire n'est pas comprendre : fX perd la ventilation TVA, taha arrondit les montants. factur-x réécrit en EXTENDED l'arbre complet de 145 des 147 XML CII qu'il lit (XML du corpus, XML extraits de ses PDF hybrides, exemples du dépôt) ; les 2 autres contiennent des données qu'aucun profil Factur-X n'admet, et l'écriture le signale.
 
 ### Extraction : PDF dont le XML est extrait
 
