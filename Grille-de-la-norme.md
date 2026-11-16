@@ -294,6 +294,7 @@ La référence est papierleicht, qui exécute les XSD et schematrons officiels e
 | DCNWS | 2/26 | BR-CL-25 | Les 2 mêmes factures que la référence |
 | papierleicht (référence) | 6/26 | FX-SCH-A-000571, CII-SR-465 | — |
 | pdf0 / formalis | 6/26 | BR-CL-25, FX-DM-EN16931-0020/0094 | Exactement les mêmes factures que la référence |
+| factur-x (ce projet) | 6/26 | BR-CL-25, CII-SR-465 | Exactement les mêmes factures que la référence |
 | angelo | 4/26 | totaux recalculés, acompte négatif | Faux positifs |
 | kanjo (jeu `en16931`) | 9/26 | règles maison | Faux positifs ; avec le jeu par défaut (qui inclut la France), 26/26 |
 | taha | 15/26 | BR-CO-13, BR-4, BR-31 | Montants en centimes entiers : un écart d'un centime suffit (5687 contre 5686) |
@@ -305,13 +306,13 @@ dotwave, litho, gopdfattach et pdfcpu n'exposent pas de validation XML seule.
 
 ### Parsing : XML CII acceptés
 
-Toutes les librairies qui ont un parseur lisent les 26 XML (speedata, andee, dotwave, gobl.de, angelo, DCNWS, kanjo, taha, fX). Lire n'est pas comprendre : fX perd la ventilation TVA, taha arrondit les montants.
+Toutes les librairies qui ont un parseur lisent les 26 XML (speedata, andee, dotwave, gobl.de, angelo, DCNWS, kanjo, taha, fX), factur-x aussi. Lire n'est pas comprendre : fX perd la ventilation TVA, taha arrondit les montants.
 
 ### Extraction : PDF dont le XML est extrait
 
 | Librairie | PDF extraits | Échecs |
 |---|---|---|
-| speedata (via pdfdisassembler), papierleicht, DCNWS, pdf0, litho | **104/104** | — |
+| factur-x (ce projet), speedata (via pdfdisassembler), papierleicht, DCNWS, pdf0, litho | **104/104** | — |
 | gopdfattach | 97/104 | Les 7 exemples FNFE en MINIMUM, BASIC WL et BASIC : `invalid date ModDate` |
 | pdfcpu, andee, dotwave, angelo, kanjo, fX | 75/104 | Les 29 PDF ZUGFeRD 2.0 d'intarsys : `AFRelationship unsupported in version 1.3` |
 | taha | 48/104 | Recherche par expression régulière sur les octets bruts : échoue dès que le XML est compressé |
@@ -322,7 +323,7 @@ Hôte : `EN16931_Einfach.pdf` dont la pièce jointe a été retirée, en deux va
 
 | Librairie | Hôte à flux xref | Hôte à xref classique |
 |---|---|---|
-| pdfcpu (recette bas niveau), dotwave, DCNWS, pdf0, litho, gopdfattach | ✅ | ✅ |
+| factur-x (ce projet), pdfcpu (recette bas niveau), dotwave, DCNWS, pdf0, litho, gopdfattach | ✅ | ✅ |
 | andee | ❌ `no entry for obj#20` | ✅ |
 | kanjo | ❌ `missing xref entry for obj#20` | ✅ |
 
