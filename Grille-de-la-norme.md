@@ -198,7 +198,7 @@ Chaque critère cite sa source. Abréviations : **FX** = spécification Factur-X
 
 ## 4. factur-x face à la grille
 
-État du dépôt au commit [`9c8dcc8`](https://github.com/ritoon/factur-x/commit/9c8dcc8e8232cfb92c6f3ed1fb989c3c662982b9) du 16/11/2026, noté sur les 73 critères avec la légende de la [section 5](#5-matrice--qui-couvre-quoi). Chaque écart renvoie à une issue étiquetée [`conformité`](https://github.com/ritoon/factur-x/issues?q=is%3Aissue+label%3Aconformit%C3%A9).
+État du dépôt au commit [`d3c69e8`](https://github.com/ritoon/factur-x/commit/d3c69e8c3a5d94aad08b0a88be8b7eb7ad9d5b4b) du 16/11/2026, noté sur les 73 critères avec la légende de la [section 5](#5-matrice--qui-couvre-quoi). Chaque écart renvoie à une issue étiquetée [`conformité`](https://github.com/ritoon/factur-x/issues?q=is%3Aissue+label%3Aconformit%C3%A9).
 
 | Famille | ✅ | 🟡 | ❌ | · |
 |---|---|---|---|---|
@@ -206,15 +206,15 @@ Chaque critère cite sa source. Abréviations : **FX** = spécification Factur-X
 | P — Conteneur PDF (11) | 6 | 4 | 1 | |
 | R — Lecture et extraction (8) | 5 | 2 | 1 | |
 | W — Écriture (6) | 4 | 1 | 1 | |
-| FR — Réforme française (15) | 11 | 1 | 2 | 1 |
+| FR — Réforme française (15) | 13 | 0 | 1 | 1 |
 | DE — Allemagne (6) | 0 | 5 | 1 | |
 | UK — Royaume-Uni (2) | 0 | 1 | 1 | |
 | N — Non fonctionnel (6) | 4 | 2 | 0 | |
-| **Total (73)** | **43** | **21** | **8** | **1** |
+| **Total (73)** | **45** | **20** | **7** | **1** |
 
 ### Reste à faire
 
-Deux issues passent avant les autres : la version 1.09.2 est applicable depuis le 01/09/2026 ([#4](https://github.com/ritoon/factur-x/issues/4)), et une facture EXTENDED relue puis réécrite perd des données sans que rien ne le signale ([#5](https://github.com/ritoon/factur-x/issues/5)). La prise en charge de PDF/A-4 ([#6](https://github.com/ritoon/factur-x/issues/6)) est faite.
+Deux issues passent avant les autres : la version 1.09.2 est applicable depuis le 01/09/2026 ([#4](https://github.com/ritoon/factur-x/issues/4)), et une facture EXTENDED relue puis réécrite perd des données sans que rien ne le signale ([#5](https://github.com/ritoon/factur-x/issues/5)). Sont faits : PDF/A-4 ([#6](https://github.com/ritoon/factur-x/issues/6)), les profils admis par pays ([#14](https://github.com/ritoon/factur-x/issues/14)) et l'option pour la TVA sur les débits ([#16](https://github.com/ritoon/factur-x/issues/16)).
 
 | Thème | Issue | Critères |
 |---|---|---|
@@ -225,9 +225,7 @@ Deux issues passent avant les autres : la version 1.09.2 est applicable depuis l
 | | [#8](https://github.com/ritoon/factur-x/issues/8) Choisir le périmètre PDF/A : rejet explicite, validation ou conversion | P8, P9 |
 | | [#9](https://github.com/ritoon/factur-x/issues/9) Ajouter des pièces jointes complémentaires (AFRelationship Supplement) | P11 |
 | | [#10](https://github.com/ritoon/factur-x/issues/10) Appliquer les règles nationales du conteneur (Alternative en Allemagne) | P3, W4 |
-| Règles nationales | [#14](https://github.com/ritoon/factur-x/issues/14) Signaler les profils non admis par pays (réforme française, BMF) | FR7, DE2 |
-| | [#15](https://github.com/ritoon/factur-x/issues/15) Ajouter les contrôles B2G Chorus Pro | FR8 |
-| | [#16](https://github.com/ritoon/factur-x/issues/16) Établir et documenter l'option TVA sur les débits (BT-8) | FR4 |
+| Règles nationales | [#15](https://github.com/ritoon/factur-x/issues/15) Ajouter les contrôles B2G Chorus Pro | FR8 |
 | | [#17](https://github.com/ritoon/factur-x/issues/17) Contrôler la Leitweg-ID (format, clé) et l'adressage GEBA | DE4, DE5 |
 | Autres syntaxes | [#11](https://github.com/ritoon/factur-x/issues/11) Prendre en charge la syntaxe UBL 2.1 (lecture, écriture, validation) | X16, R7, W6 |
 | | [#12](https://github.com/ritoon/factur-x/issues/12) Ajouter les règles Peppol BIS Billing 3.0 (dépend de #11) | UK1 |
@@ -308,10 +306,10 @@ Deux issues passent avant les autres : la version 1.09.2 est applicable depuis l
 | FR1 | ✅ | BR-FR-09, 10, 11, 32 | |
 | FR2 | ✅ | BR-FR-08 | |
 | FR3 | ✅ | BT-23 (`BusinessProcess`), pas de champ séparé | |
-| FR4 | 🟡 | Champ BT-8 présent ; valeur pour la TVA sur les débits non établie, non contrôlée | [#16](https://github.com/ritoon/factur-x/issues/16) |
+| FR4 | ✅ | BT-8 = 5 en CII (3 en UBL) d'après la règle G1.43 de la DGFiP, constante `invoice.TaxPointDebits` ; obligation non contrôlable, la facture ne disant pas s'il y a option (la DGFiP le note) | [#16](https://github.com/ritoon/factur-x/issues/16) (fermée) |
 | FR5 | ✅ | BT-72 et adresse de livraison BG-15 | |
 | FR6 | ✅ | 59/59 règles, 170 assertions | |
-| FR7 | ❌ | Les règles BR-FR s'appliquent quel que soit le profil ; MINIMUM n'est pas signalé | [#14](https://github.com/ritoon/factur-x/issues/14) |
+| FR7 | ✅ | FR-PROFILE-01 (MINIMUM, erreur), FR-PROFILE-02 (BASIC, avertissement), FR-PROFILE-03 (BASIC WL, erreur sur option `RejectBasicWL` tant qu'aucune date de fin n'est publiée) | [#14](https://github.com/ritoon/factur-x/issues/14) (fermée) |
 | FR8 | ❌ | Aucun contrôle B2G propre à Chorus Pro | [#15](https://github.com/ritoon/factur-x/issues/15) |
 | FR9 | ✅ | BR-FR-05, 06, 20, 31 | |
 | FR10 | ✅ | BR-FR-12, 13, 21 à 26 | |
@@ -326,7 +324,7 @@ Deux issues passent avant les autres : la version 1.09.2 est applicable depuis l
 | ID | État | Constat | Issue |
 |---|---|---|---|
 | DE1 | 🟡 | 52 assertions BR-DE, BR-DEX, BR-TMP ; toutes les factures CII de la suite KoSIT passent les règles BR-DE ; CII contrôlée contre le schéma Factur-X EN 16931, pas contre le XSD D16B | [#18](https://github.com/ritoon/factur-x/issues/18) |
-| DE2 | 🟡 | Aligné sur ZUGFeRD 2.4 (= Factur-X 1.08), 2.0 et 2.1 lus ; 2.5 et 2.5.2 non ; MINIMUM et BASIC WL non signalés pour un vendeur allemand | [#4](https://github.com/ritoon/factur-x/issues/4), [#14](https://github.com/ritoon/factur-x/issues/14) |
+| DE2 | 🟡 | Aligné sur ZUGFeRD 2.4 (= Factur-X 1.08), 2.0 et 2.1 lus ; 2.5 et 2.5.2 non ; MINIMUM et BASIC WL signalés pour un vendeur allemand (DE-PROFILE-01) | [#4](https://github.com/ritoon/factur-x/issues/4) |
 | DE3 | 🟡 | Mêmes résultats que la référence sur le corpus, mesurés en local ; pas de comparaison KoSIT ni Mustang en CI | [#19](https://github.com/ritoon/factur-x/issues/19) |
 | DE4 | ❌ | BR-DE-15 exige BT-10 sans en contrôler le format ni la clé | [#17](https://github.com/ritoon/factur-x/issues/17) |
 | DE5 | 🟡 | Schéma 0246 accepté, format non contrôlé | [#17](https://github.com/ritoon/factur-x/issues/17) |
@@ -416,10 +414,10 @@ gobl.de (pas de PDF) et papierleicht (validateur) sont hors périmètre pour P1 
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | FR1 SIREN | ✅ | 🟡 | 🟡 | ❌ | · | ✅ | ❌ | ✅ | ❌ | ❌ | ✅ | 🟡 | ✅ |
 | FR2/FR3 BT-23 cadre de facturation | ✅ | 🟡 | 🟡 | ❌ forcé Peppol | · | ✅ | ❌ | 🟡 | ❌ | ❌ | ❌ | 🟡 | ✅ |
-| FR4 TVA sur les débits | 🟡 | 🟡 | 🟡 | ? | · | ? | ❌ | ❌ | ❌ | ❌ | 🟡 | ? | ? |
+| FR4 TVA sur les débits | ✅ | 🟡 | 🟡 | ? | · | ? | ❌ | ❌ | ❌ | ❌ | 🟡 | ? | ? |
 | FR5 Livraison | ✅ | ✅ | ✅ | 🟡 | · | ? | ❌ | ✅ | ❌ | ❌ | ✅ | ✅ | 🟡 BT-72 faux |
 | FR6 Règles BR-FR (sur 59) | 59 | 0 | 0 | 0 | · | 26 | 0 | 0 | 0 | 0 | 1 | 3 | 4 |
-| FR7 Profils admis en France | ❌ | ❌ | ❌ | ❌ | · | 🟡 | ❌ | ❌ | ❌ | ❌ | ? | ? | 🟡 |
+| FR7 Profils admis en France | ✅ | ❌ | ❌ | ❌ | · | 🟡 | ❌ | ❌ | ❌ | ❌ | ? | ? | 🟡 |
 | FR8 Chorus Pro | ❌ | 🟡 | ? | ? | · | ? | ❌ | 🟡 | ❌ | ❌ | ? | 🟡 | 🟡 |
 | DE1 XRechnung 3.0.2 (BR-DE) | 🟡 52, sans XSD D16B | 🟡 26/49 | 🟡 23/37 | 🟡 | 🟡 ~22 | ? | ✅ 31 | ✅ | 🟡 31 | ✅ | ❌ | ? | ? |
 | DE2 ZUGFeRD 2.4 à 2.5.2 | 🟡 2.4 | 🟡 | ? | ? | 🟡 | ? | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ? | ? |
@@ -512,7 +510,7 @@ Ce que les librairies proposent au-delà de la norme :
 1. **XMP d'un Factur-X EXTENDED-CTC-FR** : la valeur de `fx:ConformanceLevel` n'est pas normée. Mustang écrit « EXTENDED-CTC-FR », le paquet FNFE valide l'URN EXTENDED.
 2. **BASIC dans la réforme française** : absent du paquet FNFE et des capacités SMP.
 3. **`fx:Version` pour XRECHNUNG** : « 1.0 » ou « 2p1 ».
-4. **Valeurs de BT-8** pour l'option TVA sur les débits.
+4. **Valeurs de BT-8** pour l'option TVA sur les débits : résolu. 5 en CII, 3 en UBL (règle G1.43 des spécifications externes v3.2 ; la v2.3 disait 29 et 35).
 5. **Suffixes 3, 5, 6 et 7 de BT-23** : définis seulement par des sources secondaires.
 6. **Listes de codes du 15/11/2026** : publication non confirmée.
 7. **Version CII de CEN/TS 16931-3-3:2026** : non indiquée.
