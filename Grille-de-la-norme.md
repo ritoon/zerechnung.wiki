@@ -198,28 +198,27 @@ Chaque critère cite sa source. Abréviations : **FX** = spécification Factur-X
 
 ## 4. factur-x face à la grille
 
-État du dépôt au commit [`976fb9e`](https://github.com/ritoon/factur-x/commit/976fb9e64e0b575e51ce50c496b3bc3dae735137) du 16/11/2026, noté sur les 73 critères avec la légende de la [section 5](#5-matrice--qui-couvre-quoi). Chaque écart renvoie à une issue étiquetée [`conformité`](https://github.com/ritoon/factur-x/issues?q=is%3Aissue+label%3Aconformit%C3%A9).
+État du dépôt au commit [`1910a98`](https://github.com/ritoon/factur-x/commit/1910a985ed0aa5c10696494c4f981267209ccc7d) du 16/11/2026, noté sur les 73 critères avec la légende de la [section 5](#5-matrice--qui-couvre-quoi). Chaque écart renvoie à une issue étiquetée [`conformité`](https://github.com/ritoon/factur-x/issues?q=is%3Aissue+label%3Aconformit%C3%A9).
 
 | Famille | ✅ | 🟡 | ❌ | · |
 |---|---|---|---|---|
-| X — Données XML (19) | 13 | 5 | 1 | |
+| X — Données XML (19) | 14 | 4 | 1 | |
 | P — Conteneur PDF (11) | 6 | 4 | 1 | |
 | R — Lecture et extraction (8) | 5 | 2 | 1 | |
 | W — Écriture (6) | 4 | 1 | 1 | |
 | FR — Réforme française (15) | 14 | 0 | 0 | 1 |
-| DE — Allemagne (6) | 0 | 5 | 1 | |
+| DE — Allemagne (6) | 1 | 4 | 1 | |
 | UK — Royaume-Uni (2) | 0 | 1 | 1 | |
 | N — Non fonctionnel (6) | 4 | 2 | 0 | |
-| **Total (73)** | **46** | **20** | **6** | **1** |
+| **Total (73)** | **48** | **18** | **6** | **1** |
 
 ### Reste à faire
 
-Deux issues passent avant les autres : la version 1.09.2 est applicable depuis le 01/09/2026 ([#4](https://github.com/ritoon/factur-x/issues/4)), et une facture EXTENDED relue puis réécrite perd des données sans que rien ne le signale ([#5](https://github.com/ritoon/factur-x/issues/5)). Sont faits : PDF/A-4 ([#6](https://github.com/ritoon/factur-x/issues/6)), les profils admis par pays ([#14](https://github.com/ritoon/factur-x/issues/14)), les contrôles Chorus Pro ([#15](https://github.com/ritoon/factur-x/issues/15)) et l'option pour la TVA sur les débits ([#16](https://github.com/ritoon/factur-x/issues/16)) : la famille FR est entièrement couverte.
+Une issue passe avant les autres : une facture EXTENDED relue puis réécrite perd des données sans que rien ne le signale ([#5](https://github.com/ritoon/factur-x/issues/5)). Sont faits : le passage à Factur-X 1.09.2 / ZUGFeRD 2.5.2, avec les XSD 1.09.2, BG-34, BT-215/216 et les règles BR-FXEXT ([#4](https://github.com/ritoon/factur-x/issues/4), [PR #25](https://github.com/ritoon/factur-x/pull/25)), PDF/A-4 ([#6](https://github.com/ritoon/factur-x/issues/6)), les profils admis par pays ([#14](https://github.com/ritoon/factur-x/issues/14)), les contrôles Chorus Pro ([#15](https://github.com/ritoon/factur-x/issues/15)) et l'option pour la TVA sur les débits ([#16](https://github.com/ritoon/factur-x/issues/16)) : la famille FR est entièrement couverte.
 
 | Thème | Issue | Critères |
 |---|---|---|
-| Version et données | [#4](https://github.com/ritoon/factur-x/issues/4) Passer à Factur-X 1.09.2 / ZUGFeRD 2.5.2 (XSD, EXTENDED 1.09, BR-FXEXT) | X6, X10, X11, DE2 |
-| | [#5](https://github.com/ritoon/factur-x/issues/5) Lire et écrire tout le jeu de données EXTENDED sans perte silencieuse | R4, X6 |
+| Version et données | [#5](https://github.com/ritoon/factur-x/issues/5) Lire et écrire tout le jeu de données EXTENDED sans perte silencieuse | R4, X6 |
 | | [#18](https://github.com/ritoon/factur-x/issues/18) Valider XRechnung contre le XSD CII D16B et EXTENDED-CTC-FR contre le XSD FNFE | X10, DE1, X7 |
 | Conteneur PDF | [#7](https://github.com/ritoon/factur-x/issues/7) Compléter les contrôles PDF/A-3 du conteneur (polices, JavaScript, /Info) | P7 |
 | | [#8](https://github.com/ritoon/factur-x/issues/8) Choisir le périmètre PDF/A : rejet explicite, validation ou conversion | P8, P9 |
@@ -239,16 +238,16 @@ Deux issues passent avant les autres : la version 1.09.2 est applicable depuis l
 | ID | État | Constat | Issue |
 |---|---|---|---|
 | X1 | ✅ | Écriture CII selon les schémas Factur-X (D22B) ; lecture des instances D16B et des variantes ZUGFeRD 2.0 et 2.1 | |
-| X2 | ✅ | Lecture, écriture, XSD et schematron MINIMUM 1.08 | |
-| X3 | ✅ | Lecture, écriture, XSD et schematron BASIC WL 1.08 | |
+| X2 | ✅ | Lecture, écriture, XSD et schematron MINIMUM 1.09 | |
+| X3 | ✅ | Lecture, écriture, XSD et schematron BASIC WL 1.09 | |
 | X4 | ✅ | Lecture, écriture, XSD | |
 | X5 | ✅ | Lecture, écriture, XSD, 793 assertions CEN | |
-| X6 | 🟡 | Sous-lignes 1.08 et règles CEN retenues par FeRD 1.09.2 ; ajouts 1.09 (BG-34, BT-215/216) et BR-FXEXT-* absents ; une partie des éléments EXTENDED n'est pas lue | [#4](https://github.com/ritoon/factur-x/issues/4), [#5](https://github.com/ritoon/factur-x/issues/5) |
+| X6 | 🟡 | Sous-lignes 1.08 ; ajouts 1.09 lus et écrits (BG-34, BT-215/216), prix négatifs acceptés ; règles CEN retenues et 61 règles BR-FXEXT-* de 1.09.2 ; une partie des éléments EXTENDED n'est pas lue | [#5](https://github.com/ritoon/factur-x/issues/5) |
 | X7 | ✅ | Deux graphies de l'identifiant, schéma EXTENDED, BR-FR sur option | [#18](https://github.com/ritoon/factur-x/issues/18) pour le XSD FNFE |
 | X8 | ✅ | `xrechnung.xml`, BR-DE appliquées d'office, niveaux KoSIT des scénarios extension et CVD | |
 | X9 | 🟡 | BT-24 écrit selon le profil, détection tolérante des variantes ; `urn:cen.eu:en16931:2026` est lu comme EN 16931:2017 | [#20](https://github.com/ritoon/factur-x/issues/20) |
-| X10 | 🟡 | XSD Factur-X 1.08 compilés pour les cinq profils ; ni 1.09.2, ni D16B pour XRECHNUNG, ni XSD FNFE pour EXTENDED-CTC-FR | [#4](https://github.com/ritoon/factur-x/issues/4), [#18](https://github.com/ritoon/factur-x/issues/18) |
-| X11 | 🟡 | 793 assertions CEN v1.3.17 et 162 assertions Factur-X ; aucune règle BR-FXEXT-* | [#4](https://github.com/ritoon/factur-x/issues/4) |
+| X10 | 🟡 | XSD Factur-X 1.09.2 compilés pour les cinq profils ; ni D16B pour XRECHNUNG, ni XSD FNFE pour EXTENDED-CTC-FR | [#18](https://github.com/ritoon/factur-x/issues/18) |
+| X11 | ✅ | 793 assertions CEN v1.3.17 et 229 règles Factur-X : schematrons MINIMUM et BASIC WL 1.09, 61 règles BR-FXEXT-* d'EXTENDED 1.09.2 | [#4](https://github.com/ritoon/factur-x/issues/4) (fermée) |
 | X12 | ✅ | XSD par profil et éléments « not used » ; `cii.Marshal` n'écrit que ce que le profil autorise | |
 | X13 | ✅ | Listes CEN v1.3.17 générées par `go generate` ; mise à jour du 15/11/2026 à suivre | [#20](https://github.com/ritoon/factur-x/issues/20) |
 | X14 | ✅ | Décimaux exacts, BR-CO, BR-DEC, BR-FR-DEC | |
@@ -323,7 +322,7 @@ Deux issues passent avant les autres : la version 1.09.2 est applicable depuis l
 | ID | État | Constat | Issue |
 |---|---|---|---|
 | DE1 | 🟡 | 52 assertions BR-DE, BR-DEX, BR-TMP ; toutes les factures CII de la suite KoSIT passent les règles BR-DE ; CII contrôlée contre le schéma Factur-X EN 16931, pas contre le XSD D16B | [#18](https://github.com/ritoon/factur-x/issues/18) |
-| DE2 | 🟡 | Aligné sur ZUGFeRD 2.4 (= Factur-X 1.08), 2.0 et 2.1 lus ; 2.5 et 2.5.2 non ; MINIMUM et BASIC WL signalés pour un vendeur allemand (DE-PROFILE-01) | [#4](https://github.com/ritoon/factur-x/issues/4) |
+| DE2 | ✅ | Aligné sur ZUGFeRD 2.5.2 (= Factur-X 1.09.2) ; 2.0, 2.1 et 2.4 lus ; MINIMUM et BASIC WL signalés pour un vendeur allemand (DE-PROFILE-01) | [#4](https://github.com/ritoon/factur-x/issues/4) (fermée) |
 | DE3 | 🟡 | Mêmes résultats que la référence sur le corpus, mesurés en local ; pas de comparaison KoSIT ni Mustang en CI | [#19](https://github.com/ritoon/factur-x/issues/19) |
 | DE4 | ❌ | BR-DE-15 exige BT-10 sans en contrôler le format ni la clé | [#17](https://github.com/ritoon/factur-x/issues/17) |
 | DE5 | 🟡 | Schéma 0246 accepté, format non contrôlé | [#17](https://github.com/ritoon/factur-x/issues/17) |
@@ -343,7 +342,7 @@ Deux issues passent avant les autres : la version 1.09.2 est applicable depuis l
 | N1 | ✅ | Bibliothèque standard uniquement | |
 | N2 | ✅ | MIT ; artefacts officiels non embarqués, provenance et licences dans le README | |
 | N3 | 🟡 | Corpus officiel, suite KoSIT et cas négatifs écrits à la main, mais les tests sur artefacts ne tournent pas en CI | [#19](https://github.com/ritoon/factur-x/issues/19) |
-| N4 | 🟡 | Catalogue EN 16931 et listes de codes générés ; règles FR, DE et Factur-X à la main ; schémas en retard d'une version | [#4](https://github.com/ritoon/factur-x/issues/4), [#20](https://github.com/ritoon/factur-x/issues/20) |
+| N4 | 🟡 | Catalogue EN 16931, listes de codes et tables de schéma (XSD 1.09.2) générés ; règles FR, DE et Factur-X à la main | [#20](https://github.com/ritoon/factur-x/issues/20) |
 | N5 | ✅ | Voir [[Benchmarks]] | |
 | N6 | ✅ | Règles réécrites en Go, catalogue CEN généré, alignement vérifié par les tests | |
 
@@ -360,12 +359,12 @@ Légende : ✅ complet · 🟡 partiel · ❌ absent · `·` hors périmètre de
 | X3 BASIC WL | ✅ | ✅ | ❌ | ❌ | ? | ✅ | ❌ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ❌ |
 | X4 BASIC | ✅ | ✅ | ❌ | ❌ | 🟡 | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ❌ |
 | X5 EN 16931 | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| X6 EXTENDED | 🟡 1.08 | 🟡 | ❌ | ❌ | 🟡 | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | 🟡 |
+| X6 EXTENDED | 🟡 1.09.2 | 🟡 | ❌ | ❌ | 🟡 | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | 🟡 |
 | X7 EXTENDED-CTC-FR | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | X8 XRECHNUNG | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ? | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ? | ❌ |
 | X9 BT-24 et détection | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 |
-| X10 XSD par profil | 🟡 1.08 | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | 🟡 | ❌ | ✅ | ❌ | ❌ | ❌ |
-| X11 Règles EN 16931 | 🟡 sans BR-FXEXT | 🟡 182/200 | 🟡 ~254 | ❌ | 🟡 28 | 🟡 | ✅ officiel | ✅ CEN | ✅ | ✅ officiel | 🟡 | 🟡 60 | 🟡 |
+| X10 XSD par profil | 🟡 1.09.2 | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | 🟡 | ❌ | ✅ | ❌ | ❌ | ❌ |
+| X11 Règles EN 16931 | ✅ avec BR-FXEXT | 🟡 182/200 | 🟡 ~254 | ❌ | 🟡 28 | 🟡 | ✅ officiel | ✅ CEN | ✅ | ✅ officiel | 🟡 | 🟡 60 | 🟡 |
 | X12 Restrictions par profil | ✅ | 🟡 | ❌ | ❌ | ? | ? | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ? |
 | X13 Listes de codes | ✅ | ❌ | ✅ | 🟡 | ? | ? | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 |
 | X14 Arithmétique | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | ✅ | 🟡 float64 | ✅ | ✅ | ✅ | 🟡 | 🟡 float64 |
@@ -419,7 +418,7 @@ gobl.de (pas de PDF) et papierleicht (validateur) sont hors périmètre pour P1 
 | FR7 Profils admis en France | ✅ | ❌ | ❌ | ❌ | · | 🟡 | ❌ | ❌ | ❌ | ❌ | ? | ? | 🟡 |
 | FR8 Chorus Pro | ✅ | 🟡 | ? | ? | · | ? | ❌ | 🟡 | ❌ | ❌ | ? | 🟡 | 🟡 |
 | DE1 XRechnung 3.0.2 (BR-DE) | 🟡 52, sans XSD D16B | 🟡 26/49 | 🟡 23/37 | 🟡 | 🟡 ~22 | ? | ✅ 31 | ✅ | 🟡 31 | ✅ | ❌ | ? | ? |
-| DE2 ZUGFeRD 2.4 à 2.5.2 | 🟡 2.4 | 🟡 | ? | ? | 🟡 | ? | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ? | ? |
+| DE2 ZUGFeRD 2.4 à 2.5.2 | ✅ 2.5.2 | 🟡 | ? | ? | 🟡 | ? | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ? | ? |
 | DE3 Parité KoSIT et Mustang | 🟡 local | 🟡 | 🟡 | ❌ | 🟡 | ❌ | ✅ prouvée en CI | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ❌ |
 | UK1 Peppol BIS 3.0 | ❌ | 🟡 9/84 | 🟡 15/23 | ? | ? | ? | ❌ | ✅ | ? | 🟡 | 🟡 | ? | ? |
 
