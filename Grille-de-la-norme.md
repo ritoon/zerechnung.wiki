@@ -198,29 +198,28 @@ Chaque critère cite sa source. Abréviations : **FX** = spécification Factur-X
 
 ## 4. factur-x face à la grille
 
-État du dépôt au commit [`4a066af`](https://github.com/ritoon/factur-x/commit/4a066afdd964fc1675a54a24c37283c68ce9d559) du 16/11/2026, noté sur les 73 critères avec la légende de la [section 5](#5-matrice--qui-couvre-quoi). Chaque écart renvoie à une issue étiquetée [`conformité`](https://github.com/ritoon/factur-x/issues?q=is%3Aissue+label%3Aconformit%C3%A9).
+État du dépôt au commit [`9d4d198`](https://github.com/ritoon/factur-x/commit/9d4d198a428d2dda587d8614959528fd86a2a816) du 16/11/2026, noté sur les 73 critères avec la légende de la [section 5](#5-matrice--qui-couvre-quoi). Chaque écart renvoie à une issue étiquetée [`conformité`](https://github.com/ritoon/factur-x/issues?q=is%3Aissue+label%3Aconformit%C3%A9).
 
 | Famille | ✅ | 🟡 | ❌ | · |
 |---|---|---|---|---|
 | X — Données XML (19) | 15 | 3 | 1 | |
-| P — Conteneur PDF (11) | 6 | 4 | 1 | |
+| P — Conteneur PDF (11) | 7 | 3 | 1 | |
 | R — Lecture et extraction (8) | 6 | 1 | 1 | |
 | W — Écriture (6) | 4 | 1 | 1 | |
 | FR — Réforme française (15) | 14 | 0 | 0 | 1 |
 | DE — Allemagne (6) | 1 | 4 | 1 | |
 | UK — Royaume-Uni (2) | 0 | 1 | 1 | |
 | N — Non fonctionnel (6) | 4 | 2 | 0 | |
-| **Total (73)** | **50** | **16** | **6** | **1** |
+| **Total (73)** | **51** | **15** | **6** | **1** |
 
 ### Reste à faire
 
-Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans perte silencieuse ([#5](https://github.com/ritoon/factur-x/issues/5), [PR #26](https://github.com/ritoon/factur-x/pull/26)), le passage à Factur-X 1.09.2 / ZUGFeRD 2.5.2, avec les XSD 1.09.2, BG-34, BT-215/216 et les règles BR-FXEXT ([#4](https://github.com/ritoon/factur-x/issues/4), [PR #25](https://github.com/ritoon/factur-x/pull/25)), PDF/A-4 ([#6](https://github.com/ritoon/factur-x/issues/6)), les profils admis par pays ([#14](https://github.com/ritoon/factur-x/issues/14)), les contrôles Chorus Pro ([#15](https://github.com/ritoon/factur-x/issues/15)) et l'option pour la TVA sur les débits ([#16](https://github.com/ritoon/factur-x/issues/16)) : la famille FR est entièrement couverte.
+Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans perte silencieuse ([#5](https://github.com/ritoon/factur-x/issues/5), [PR #26](https://github.com/ritoon/factur-x/pull/26)), le passage à Factur-X 1.09.2 / ZUGFeRD 2.5.2, avec les XSD 1.09.2, BG-34, BT-215/216 et les règles BR-FXEXT ([#4](https://github.com/ritoon/factur-x/issues/4), [PR #25](https://github.com/ritoon/factur-x/pull/25)), PDF/A-4 ([#6](https://github.com/ritoon/factur-x/issues/6)), les prérequis PDF/A-3 du conteneur vérifiables sans rendu : polices incorporées, JavaScript et actions interdites, cohérence entre `/Info` et le XMP ([#7](https://github.com/ritoon/factur-x/issues/7), [PR #27](https://github.com/ritoon/factur-x/pull/27)), les profils admis par pays ([#14](https://github.com/ritoon/factur-x/issues/14)), les contrôles Chorus Pro ([#15](https://github.com/ritoon/factur-x/issues/15)) et l'option pour la TVA sur les débits ([#16](https://github.com/ritoon/factur-x/issues/16)) : la famille FR est entièrement couverte.
 
 | Thème | Issue | Critères |
 |---|---|---|
 | Version et données | [#18](https://github.com/ritoon/factur-x/issues/18) Valider XRechnung contre le XSD CII D16B et EXTENDED-CTC-FR contre le XSD FNFE | X10, DE1, X7 |
-| Conteneur PDF | [#7](https://github.com/ritoon/factur-x/issues/7) Compléter les contrôles PDF/A-3 du conteneur (polices, JavaScript, /Info) | P7 |
-| | [#8](https://github.com/ritoon/factur-x/issues/8) Choisir le périmètre PDF/A : rejet explicite, validation ou conversion | P8, P9 |
+| Conteneur PDF | [#8](https://github.com/ritoon/factur-x/issues/8) Choisir le périmètre PDF/A : rejet explicite, validation ou conversion | P8, P9 |
 | | [#9](https://github.com/ritoon/factur-x/issues/9) Ajouter des pièces jointes complémentaires (AFRelationship Supplement) | P11 |
 | | [#10](https://github.com/ritoon/factur-x/issues/10) Appliquer les règles nationales du conteneur (Alternative en Allemagne) | P3, W4 |
 | Règles nationales | [#17](https://github.com/ritoon/factur-x/issues/17) Contrôler la Leitweg-ID (format, clé) et l'adressage GEBA | DE4, DE5 |
@@ -266,9 +265,9 @@ Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans 
 | P4 | ✅ | PDF-16 à PDF-20 | |
 | P5 | ✅ | XMP fusionné avec l'existant, schéma d'extension ; PDF-21 à PDF-27 | |
 | P6 | ✅ | PDF/A-3 (A, B, U) et PDF/A-4 (F, E) ; `pdfaid:rev` (PDF-29) et version PDF (PDF-30) contrôlés ; `Embed` garde PDF/A-4 et déclare PDF/A-4f un PDF 2.0 | [#6](https://github.com/ritoon/factur-x/issues/6) (fermée) |
-| P7 | 🟡 | Chiffrement, output intent et profil ICC, `/ID` ; polices, JavaScript et cohérence Info/XMP non contrôlés | [#7](https://github.com/ritoon/factur-x/issues/7) |
+| P7 | ✅ | Chiffrement (PDF-01), output intent et profil ICC (PDF-06, PDF-07), `/ID` (PDF-08) ; polices incorporées (PDF-31, avertissement : polices des ressources, contenu des pages non lu), JavaScript et actions interdites, `/AA` (PDF-32 à PDF-34), cohérence entre `/Info` et le XMP (PDF-35), `/AFRelationship` et type MIME des autres pièces jointes (PDF-36, PDF-37), filtre LZW (PDF-38) | [#7](https://github.com/ritoon/factur-x/issues/7) (fermée) |
 | P8 | 🟡 | Pas de conversion ; un hôte non PDF/A n'est pas refusé à l'écriture, `Check` le signale après coup | [#8](https://github.com/ritoon/factur-x/issues/8) |
-| P9 | ❌ | Contrôles déclaratifs seulement (voir P7) | [#8](https://github.com/ritoon/factur-x/issues/8) |
+| P9 | ❌ | Prérequis vérifiables sans rendu seulement (voir P7) ; espaces de couleur, transparence, programmes de police et contenu des pages non analysés | [#8](https://github.com/ritoon/factur-x/issues/8) |
 | P10 | ✅ | Mise à jour incrémentale, signatures conservées, flux d'objets et flux xref gérés | |
 | P11 | 🟡 | Les pièces jointes de l'hôte sont conservées ; pas d'API pour en ajouter | [#9](https://github.com/ritoon/factur-x/issues/9) |
 
@@ -383,7 +382,7 @@ gopdfattach et pdfcpu traitent le XML comme un fichier opaque : critères X hors
 | P4 FileSpec | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 CheckSum faux | 🟡 |
 | P5 XMP `fx:` | ✅ | ❌ | 🟡 | 🟡 | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | 🟡 | ✅ | 🟡 manuel |
 | P6 `pdfaid` | ✅ | ❌ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | 🟡 | ❌ |
-| P7 Autres prérequis PDF/A-3 | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ❌ | ❌ | 🟡 | ❌ | ❌ |
+| P7 Autres prérequis PDF/A-3 | ✅ | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ❌ | ❌ | 🟡 | ❌ | ❌ |
 | P8 Conversion ou rejet | 🟡 signalé | ❌ | 🟡 | ❌ | ? | 🟡 | 🟡 | ✅ | ? | ❌ | ? | ❌ | ❌ |
 | P9 Validation PDF/A | ❌ | ❌ | ❌ | ❌ | ? | 🟡 | ✅ | ✅ | 🟡 veraPDF externe | ❌ | ? | ❌ | ❌ |
 | P10 Mise à jour incrémentale | ✅ | ❌ | 🟡 perd les flux d'objets | 🟡 | ❌ | ❌ réécrit, écrase `/Names` | ✅ | ✅ | 🟡 perd les flux d'objets | · | · | 🟡 | 🟡 |
