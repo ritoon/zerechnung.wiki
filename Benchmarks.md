@@ -1,4 +1,4 @@
-> Mesures réalisées le 16 novembre 2026 sur quatorze librairies Go existantes et sur factur-x, avec le même harnais et sur la même machine. La liste des librairies, leurs licences et ce qu'elles couvrent de la norme sont sur la page [[Grille de la norme|Grille-de-la-norme]].
+> Mesures réalisées le 16 novembre 2026 sur quatorze librairies Go existantes et sur factur-x, avec le même harnais et sur la même machine. La liste des librairies, leurs licences et ce qu'elles couvrent de la norme sont sur la page [[Grille de la norme|Grille-de-la-norme]]. Les librairies TypeScript, Python et Rust sont comparées sur la page [[Benchmarks : autres langages|Benchmarks-autres-langages]].
 
 ## Ce qu'il faut retenir
 
