@@ -247,7 +247,7 @@ Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans 
 | X13 | ✅ | Listes CEN v1.3.17 générées par `go generate` ; mise à jour du 15/11/2026 à suivre | [#20](https://github.com/ritoon/factur-x/issues/20) |
 | X14 | ✅ | Décimaux exacts, BR-CO, BR-DEC, BR-FR-DEC | |
 | X15 | ✅ | BR-CL-01, BR-FR-04, BR-DE-17 | |
-| X16 | ✅ | `ubl.Parse` et `ubl.Marshal` : Invoice et CreditNote UBL 2.1 dans le même modèle que le CII (liaison CEN/TS 16931-3-2) ; syntaxe détectée d'après l'élément racine par `validate` et la CLI ; un UBL embarqué dans un PDF Factur-X est refusé | [#11](https://github.com/ritoon/factur-x/issues/11) |
+| X16 | ✅ | `ubl.Parse` et `ubl.Marshal` : Invoice et CreditNote UBL 2.1 dans le même modèle que le CII (liaison CEN/TS 16931-3-2) ; syntaxe détectée d'après l'élément racine par `validate` et la CLI ; un UBL embarqué dans un PDF Factur-X est refusé | [#11](https://github.com/ritoon/factur-x/issues/11) (fermée) |
 | X17 | ✅ | BG-24 lu et écrit (base64), BR-FR-17/18, BR-DE-22 | |
 | X18 | ✅ | `ParentLineID`, `LineStatusReasonCode`, totaux qui ignorent GROUP et INFORMATION, BR-FR-MV-* | |
 | X19 | 🟡 | Suivi, rien à implémenter tant que les textes ne sont pas publiés | [#20](https://github.com/ritoon/factur-x/issues/20) |
@@ -278,7 +278,7 @@ Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans 
 | R4 | ✅ | Jeu EN 16931 complet ; données métier EXTENDED en champs typés (parties, livraison, commandes, taux de change, frais logistiques, remises sur le prix, produits inclus) ; les 358 chemins du XSD EXTENDED sans champ (attributs de liste, contacts détaillés, conditions d'escompte…) sont conservés comme extensions, listés par `Unmodeled` et réécrits à leur place | [#5](https://github.com/ritoon/factur-x/issues/5) (fermée) |
 | R5 | 🟡 | XMP reconnu, XML extrait mais pas lu (`ErrNotCII`) | [#13](https://github.com/ritoon/factur-x/issues/13) |
 | R6 | ✅ | `cii.Parse`, `ubl.Parse`, `validate.XML` | |
-| R7 | ✅ | `ubl.Parse` ; les 73 factures UBL du corpus (`XML-Rechnung/UBL`) et de la suite KoSIT sont lues, réécrites et relues dans le même modèle | [#11](https://github.com/ritoon/factur-x/issues/11) |
+| R7 | ✅ | `ubl.Parse` ; les 73 factures UBL du corpus (`XML-Rechnung/UBL`) et de la suite KoSIT sont lues, réécrites et relues dans le même modèle | [#11](https://github.com/ritoon/factur-x/issues/11) (fermée) |
 | R8 | ✅ | `xrechnung.xml` en hybride, PDF non PDF/A et PDF/A-4 lus et contrôlés | [#6](https://github.com/ritoon/factur-x/issues/6) (fermée) |
 
 **W — Écriture**
@@ -290,7 +290,7 @@ Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans 
 | W3 | ✅ | `Create` (l'hôte doit déjà être PDF/A-2 ou PDF/A-3) | |
 | W4 | ✅ | Nom du fichier, `ConformanceLevel` et `AFRelationship` déduits du profil ; `Embed` et `Create` refusent une `AFRelationship` que le profil ou le pays du vendeur exclut (autre chose que `Data` pour MINIMUM et BASIC WL, autre chose qu'`Alternative` pour XRECHNUNG ou un vendeur en Allemagne) | [#10](https://github.com/ritoon/factur-x/issues/10), [PR #31](https://github.com/ritoon/factur-x/pull/31) |
 | W5 | ✅ | `Calculate` : BT-131, BT-106 à BT-115, ventilation BG-23, arrondis à deux décimales | |
-| W6 | ✅ | `ubl.Marshal` : CreditNote pour un code d'avoir, ordre du schéma UBL 2.1, BT-24 conservé (EN 16931, XRechnung, Peppol, EXTENDED-CTC-FR) ; option `Strict` qui liste les données que la liaison UBL ne porte pas | [#11](https://github.com/ritoon/factur-x/issues/11) |
+| W6 | ✅ | `ubl.Marshal` : CreditNote pour un code d'avoir, ordre du schéma UBL 2.1, BT-24 conservé (EN 16931, XRechnung, Peppol, EXTENDED-CTC-FR) ; option `Strict` qui liste les données que la liaison UBL ne porte pas | [#11](https://github.com/ritoon/factur-x/issues/11) (fermée) |
 
 **FR — Réforme française**
 
@@ -327,7 +327,7 @@ Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans 
 
 | ID | État | Constat | Issue |
 |---|---|---|---|
-| UK1 | ✅ | Règles Peppol BIS Billing 3.0 de la syntaxe de la facture : 90 assertions du schematron CII, 165 du schematron UBL vérifiées sur le document UBL (dont 76 propres à l'UBL : éléments vides, devise unique, motifs d'exonération, règles nationales GR, IS et DE), appliquées quand BT-24 est Peppol ou sur option (`validate.Peppol`), jamais par `Auto` ; les 351 tests unitaires CII et les 678 tests unitaires UBL officiels passent, et les 26 exemples officiels sont valides | [#12](https://github.com/ritoon/factur-x/issues/12), PRs [#33](https://github.com/ritoon/factur-x/pull/33) et [#39](https://github.com/ritoon/factur-x/pull/39) |
+| UK1 | ✅ | Règles Peppol BIS Billing 3.0 de la syntaxe de la facture : 90 assertions du schematron CII, 165 du schematron UBL vérifiées sur le document UBL (dont 76 propres à l'UBL : éléments vides, devise unique, motifs d'exonération, règles nationales GR, IS et DE), appliquées quand BT-24 est Peppol ou sur option (`validate.Peppol`), jamais par `Auto` ; les 351 tests unitaires CII et les 678 tests unitaires UBL officiels passent, et les 26 exemples officiels sont valides | [#12](https://github.com/ritoon/factur-x/issues/12) (fermée), PRs [#33](https://github.com/ritoon/factur-x/pull/33) et [#39](https://github.com/ritoon/factur-x/pull/39) |
 | UK2 | 🟡 | Suivi | [#20](https://github.com/ritoon/factur-x/issues/20) |
 
 **N — Non fonctionnel**
