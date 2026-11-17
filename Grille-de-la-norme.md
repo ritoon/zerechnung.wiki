@@ -198,29 +198,28 @@ Chaque critère cite sa source. Abréviations : **FX** = spécification Factur-X
 
 ## 4. factur-x face à la grille
 
-État du dépôt au commit [`9d4d198`](https://github.com/ritoon/factur-x/commit/9d4d198a428d2dda587d8614959528fd86a2a816) du 16/11/2026, plus la [PR #29](https://github.com/ritoon/factur-x/pull/29) (pièces jointes complémentaires, en revue), noté sur les 73 critères avec la légende de la [section 5](#5-matrice--qui-couvre-quoi). Chaque écart renvoie à une issue étiquetée [`conformité`](https://github.com/ritoon/factur-x/issues?q=is%3Aissue+label%3Aconformit%C3%A9).
+État du dépôt au commit [`afb9007`](https://github.com/ritoon/factur-x/commit/afb9007c924aea012297e618642fea185711a2cd) du 16/11/2026, plus la [PR #31](https://github.com/ritoon/factur-x/pull/31) (règles nationales de l'`/AFRelationship`, en revue), noté sur les 73 critères avec la légende de la [section 5](#5-matrice--qui-couvre-quoi). Chaque écart renvoie à une issue étiquetée [`conformité`](https://github.com/ritoon/factur-x/issues?q=is%3Aissue+label%3Aconformit%C3%A9).
 
 | Famille | ✅ | 🟡 | ❌ | · |
 |---|---|---|---|---|
 | X — Données XML (19) | 15 | 3 | 1 | |
-| P — Conteneur PDF (11) | 8 | 2 | 1 | |
+| P — Conteneur PDF (11) | 9 | 1 | 1 | |
 | R — Lecture et extraction (8) | 6 | 1 | 1 | |
-| W — Écriture (6) | 4 | 1 | 1 | |
+| W — Écriture (6) | 5 | 0 | 1 | |
 | FR — Réforme française (15) | 14 | 0 | 0 | 1 |
 | DE — Allemagne (6) | 1 | 4 | 1 | |
 | UK — Royaume-Uni (2) | 0 | 1 | 1 | |
 | N — Non fonctionnel (6) | 4 | 2 | 0 | |
-| **Total (73)** | **52** | **14** | **6** | **1** |
+| **Total (73)** | **54** | **12** | **6** | **1** |
 
 ### Reste à faire
 
-Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans perte silencieuse ([#5](https://github.com/ritoon/factur-x/issues/5), [PR #26](https://github.com/ritoon/factur-x/pull/26)), le passage à Factur-X 1.09.2 / ZUGFeRD 2.5.2, avec les XSD 1.09.2, BG-34, BT-215/216 et les règles BR-FXEXT ([#4](https://github.com/ritoon/factur-x/issues/4), [PR #25](https://github.com/ritoon/factur-x/pull/25)), PDF/A-4 ([#6](https://github.com/ritoon/factur-x/issues/6)), les prérequis PDF/A-3 du conteneur vérifiables sans rendu : polices incorporées, JavaScript et actions interdites, cohérence entre `/Info` et le XMP ([#7](https://github.com/ritoon/factur-x/issues/7), [PR #27](https://github.com/ritoon/factur-x/pull/27)), les pièces jointes complémentaires (`/AFRelationship /Supplement`) à l'écriture et leur contrôle ([#9](https://github.com/ritoon/factur-x/issues/9), [PR #29](https://github.com/ritoon/factur-x/pull/29), en revue), les profils admis par pays ([#14](https://github.com/ritoon/factur-x/issues/14)), les contrôles Chorus Pro ([#15](https://github.com/ritoon/factur-x/issues/15)) et l'option pour la TVA sur les débits ([#16](https://github.com/ritoon/factur-x/issues/16)) : la famille FR est entièrement couverte.
+Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans perte silencieuse ([#5](https://github.com/ritoon/factur-x/issues/5), [PR #26](https://github.com/ritoon/factur-x/pull/26)), le passage à Factur-X 1.09.2 / ZUGFeRD 2.5.2, avec les XSD 1.09.2, BG-34, BT-215/216 et les règles BR-FXEXT ([#4](https://github.com/ritoon/factur-x/issues/4), [PR #25](https://github.com/ritoon/factur-x/pull/25)), PDF/A-4 ([#6](https://github.com/ritoon/factur-x/issues/6)), les prérequis PDF/A-3 du conteneur vérifiables sans rendu : polices incorporées, JavaScript et actions interdites, cohérence entre `/Info` et le XMP ([#7](https://github.com/ritoon/factur-x/issues/7), [PR #27](https://github.com/ritoon/factur-x/pull/27)), les pièces jointes complémentaires (`/AFRelationship /Supplement`) à l'écriture et leur contrôle ([#9](https://github.com/ritoon/factur-x/issues/9), [PR #29](https://github.com/ritoon/factur-x/pull/29)), l'`/AFRelationship` selon le profil et le pays (« Alternative » seule en Allemagne) à l'écriture et au contrôle ([#10](https://github.com/ritoon/factur-x/issues/10), [PR #31](https://github.com/ritoon/factur-x/pull/31), en revue), les profils admis par pays ([#14](https://github.com/ritoon/factur-x/issues/14)), les contrôles Chorus Pro ([#15](https://github.com/ritoon/factur-x/issues/15)) et l'option pour la TVA sur les débits ([#16](https://github.com/ritoon/factur-x/issues/16)) : la famille FR est entièrement couverte.
 
 | Thème | Issue | Critères |
 |---|---|---|
 | Version et données | [#18](https://github.com/ritoon/factur-x/issues/18) Valider XRechnung contre le XSD CII D16B et EXTENDED-CTC-FR contre le XSD FNFE | X10, DE1, X7 |
 | Conteneur PDF | [#8](https://github.com/ritoon/factur-x/issues/8) Choisir le périmètre PDF/A : rejet explicite, validation ou conversion | P8, P9 |
-| | [#10](https://github.com/ritoon/factur-x/issues/10) Appliquer les règles nationales du conteneur (Alternative en Allemagne) | P3, W4 |
 | Règles nationales | [#17](https://github.com/ritoon/factur-x/issues/17) Contrôler la Leitweg-ID (format, clé) et l'adressage GEBA | DE4, DE5 |
 | Autres syntaxes | [#11](https://github.com/ritoon/factur-x/issues/11) Prendre en charge la syntaxe UBL 2.1 (lecture, écriture, validation) | X16, R7, W6 |
 | | [#12](https://github.com/ritoon/factur-x/issues/12) Ajouter les règles Peppol BIS Billing 3.0 (dépend de #11) | UK1 |
@@ -260,7 +259,7 @@ Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans 
 |---|---|---|---|
 | P1 | ✅ | `Embed` et `Create` sur un PDF existant, sans visuel généré | |
 | P2 | ✅ | PDF-10, PDF-11, PDF-28 ; noms hérités acceptés en lecture | |
-| P3 | 🟡 | `/AF` et `/AFRelationship` selon le profil ; « Alternative seule » en Allemagne non contrôlée | [#10](https://github.com/ritoon/factur-x/issues/10) |
+| P3 | ✅ | `/AF` (PDF-15) et `/AFRelationship` selon le profil et le pays, d'après le tableau FX 1.09 §6.2.2 : `Data` pour MINIMUM et BASIC WL (PDF-14) ; au-delà, `Alternative` seule quand les règles allemandes s'appliquent (PDF-40, erreur : XRECHNUNG, jeux `Germany` ou `GermanyProfile`, `Auto` pour un vendeur en Allemagne), `Data` admis en plus d'`Alternative` et `Source` avec les règles françaises | [#10](https://github.com/ritoon/factur-x/issues/10), [PR #31](https://github.com/ritoon/factur-x/pull/31) |
 | P4 | ✅ | PDF-16 à PDF-20 | |
 | P5 | ✅ | XMP fusionné avec l'existant, schéma d'extension ; PDF-21 à PDF-27 | |
 | P6 | ✅ | PDF/A-3 (A, B, U) et PDF/A-4 (F, E) ; `pdfaid:rev` (PDF-29) et version PDF (PDF-30) contrôlés ; `Embed` garde PDF/A-4 et déclare PDF/A-4f un PDF 2.0 | [#6](https://github.com/ritoon/factur-x/issues/6) (fermée) |
@@ -290,7 +289,7 @@ Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans 
 | W1 | ✅ | Modèle typé `invoice` | |
 | W2 | ✅ | Ordre du XSD, éléments filtrés par profil, option `Strict` qui liste les données perdues ; extensions remises à leur place quand le profil les admet | |
 | W3 | ✅ | `Create` (l'hôte doit déjà être PDF/A-2 ou PDF/A-3) | |
-| W4 | 🟡 | Nom du fichier, `ConformanceLevel` et `AFRelationship` déduits du profil ; pas de contrôle du pays | [#10](https://github.com/ritoon/factur-x/issues/10) |
+| W4 | ✅ | Nom du fichier, `ConformanceLevel` et `AFRelationship` déduits du profil ; `Embed` et `Create` refusent une `AFRelationship` que le profil ou le pays du vendeur exclut (autre chose que `Data` pour MINIMUM et BASIC WL, autre chose qu'`Alternative` pour XRECHNUNG ou un vendeur en Allemagne) | [#10](https://github.com/ritoon/factur-x/issues/10), [PR #31](https://github.com/ritoon/factur-x/pull/31) |
 | W5 | ✅ | `Calculate` : BT-131, BT-106 à BT-115, ventilation BG-23, arrondis à deux décimales | |
 | W6 | ❌ | — | [#11](https://github.com/ritoon/factur-x/issues/11) |
 
@@ -377,7 +376,7 @@ gopdfattach et pdfcpu traitent le XML comme un fichier opaque : critères X hors
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | P1 Injection dans un PDF existant | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ PDF neuf | ❌ PDF neuf | ✅ | 🟡 bas niveau |
 | P2 Nom du fichier | ✅ | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ? | ? | 🟡 | 🟡 |
-| P3 AFRelationship et `/AF` | 🟡 | ❌ | ✅ | 🟡 `/AF` écrasé | 🟡 `/AF` remplacé | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 |
+| P3 AFRelationship et `/AF` | ✅ | ❌ | ✅ | 🟡 `/AF` écrasé | 🟡 `/AF` remplacé | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 |
 | P4 FileSpec | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 CheckSum faux | 🟡 |
 | P5 XMP `fx:` | ✅ | ❌ | 🟡 | 🟡 | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | 🟡 | ✅ | 🟡 manuel |
 | P6 `pdfaid` | ✅ | ❌ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | 🟡 | ❌ |
