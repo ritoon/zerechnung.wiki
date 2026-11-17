@@ -1,13 +1,14 @@
-> Mesures réalisées le 16 novembre 2026 sur quatorze librairies Go existantes et sur ZeRechnung, avec le même harnais et sur la même machine. La liste des librairies, leurs licences et ce qu'elles couvrent de la norme sont sur la page [[Grille de la norme|Grille-de-la-norme]]. Les librairies TypeScript, Python et Rust sont comparées sur la page [[Benchmarks : autres langages|Benchmarks-autres-langages]].
+> Mesures réalisées le 17 novembre 2026 sur quatorze librairies Go existantes et sur ZeRechnung [v0.1.0](https://github.com/ritoon/zerechnung/releases/tag/v0.1.0), avec le même harnais et sur la même machine. La liste des librairies, leurs licences et ce qu'elles couvrent de la norme sont sur la page [[Grille de la norme|Grille-de-la-norme]]. Les librairies TypeScript, Python et Rust sont comparées sur la page [[Benchmarks : autres langages|Benchmarks-autres-langages]].
 
 ## Ce qu'il faut retenir
 
-- **ZeRechnung est le plus rapide sur les six opérations, sans rien céder sur l'exactitude.** Il extrait le XML en 28 µs, parse en 15 µs, valide en 23 µs, écrit en 2,7 µs, injecte en 80 µs et contrôle un PDF complet en 55 µs : de 2,6 à 21,5 fois plus vite que la meilleure des autres librairies, selon l'opération (détail dans [Objectifs et résultats de ZeRechnung](#objectifs-et-résultats-de-zerechnung)). Il extrait les 104 PDF du corpus et signale exactement les 6 factures valides que signalent les artefacts officiels.
-- **Les autres librairies butent sur `encoding/xml`.** Elles lisent une facture de 13 Ko en 126 à 260 µs (623 µs pour gobl.de), alors que le simple découpage en jetons par `encoding/xml` prend déjà 94 µs. Avec son lecteur XML dédié, ZeRechnung lit la même facture jusqu'au modèle Go en 14,7 µs, six fois moins que ce plancher.
-- **Parmi les autres, le validateur le plus rapide qui donne les bons résultats est pdf0/formalis** : 132 µs pour une facture de 13 Ko, avec exactement les mêmes verdicts que les artefacts officiels. papierleicht, qui exécute ces artefacts en XSLT, rend les mêmes verdicts en 15 ms et alloue 66 Mo par facture. fX est un peu plus rapide que pdf0, mais rejette les 26 factures valides du corpus.
-- **L'extraction dépend surtout du lecteur PDF.** Les lecteurs paresseux, qui ne lisent que les objets utiles, extraient le XML d'un PDF de 1,1 Mo en 34 µs (ZeRechnung), 152 µs (litho) ou 241 µs (speedata via pdfdisassembler). pdfcpu analyse et valide tout le fichier : 2,5 ms, seize fois plus que litho. Il échoue en plus sur 29 des 104 PDF du corpus.
-- **L'injection coûte de 0,35 à 2 ms pour la plupart des librairies, et 36 ms pour litho**, qui remédie et réécrit tout le PDF. ZeRechnung, qui ajoute une mise à jour incrémentale, injecte en 77 à 80 µs sur les deux PDF hôtes. Parmi les autres, pdf0 est la plus rapide des librairies qui réussissent sur les deux hôtes (545 µs, autant que la recette bas niveau pdfcpu écrite pour ce banc). kanjo la bat sur un PDF à table xref classique, mais produit un PDF cassé quand l'hôte utilise des flux d'objets, comme andee.
-- **Le contrôle complet d'un PDF Factur-X** (conteneur, XMP, XML, règles) prend 55 µs avec ZeRechnung, 1,2 ms avec DCNWS, 2,4 ms avec pdf0, 15 ms avec papierleicht et 21 ms avec litho.
+- **ZeRechnung est le plus rapide sur les six opérations, sans rien céder sur l'exactitude.** Il extrait le XML en 30 µs, parse en 17 µs, valide en 24 µs, écrit en 3,0 µs, injecte en 87 µs et contrôle un PDF complet en 74 µs. Selon l'opération, c'est de 2,5 à 15 fois plus vite que la meilleure des autres librairies (détail dans [Objectifs et résultats de ZeRechnung](#objectifs-et-résultats-de-zerechnung)). Il extrait les 104 PDF du corpus et signale exactement les 6 factures valides que signalent les artefacts officiels.
+- **Les autres librairies butent sur `encoding/xml`.** Elles lisent une facture de 13 Ko en 124 à 253 µs (564 µs pour gobl.de), alors que le simple découpage en jetons par `encoding/xml` prend déjà 100 µs. Avec son lecteur XML dédié, ZeRechnung lit la même facture jusqu'au modèle Go en 16,9 µs, six fois moins que ce plancher.
+- **Parmi les autres, le validateur le plus rapide qui donne les bons résultats est pdf0/formalis** : 126 µs pour une facture de 13 Ko, avec exactement les mêmes verdicts que les artefacts officiels. papierleicht, qui exécute ces artefacts en XSLT, rend les mêmes verdicts en 14,6 ms et alloue 66 Mo par facture. fX est un peu plus rapide que pdf0, mais rejette les 26 factures valides du corpus.
+- **L'extraction dépend surtout du lecteur PDF.** Les lecteurs paresseux, qui ne lisent que les objets utiles, extraient le XML d'un PDF de 1,1 Mo en 34 µs (ZeRechnung), 149 µs (litho) ou 239 µs (speedata via pdfdisassembler). pdfcpu analyse et valide tout le fichier : 2,6 ms, dix-sept fois plus que litho. Il échoue en plus sur 29 des 104 PDF du corpus.
+- **L'injection coûte de 0,36 à 1,7 ms pour la plupart des librairies, et 35 ms pour litho**, qui remédie et réécrit tout le PDF. ZeRechnung ajoute une mise à jour incrémentale et injecte en 87 à 89 µs sur les deux PDF hôtes. Parmi les autres, pdf0 est la plus rapide des librairies qui réussissent sur les deux hôtes (452 et 522 µs, à peine moins que la recette bas niveau pdfcpu écrite pour ce banc). kanjo la bat sur un PDF à table xref classique, mais produit un PDF cassé quand l'hôte utilise des flux d'objets, comme andee.
+- **Le contrôle complet d'un PDF Factur-X** (conteneur, XMP, XML, règles) prend 74 µs avec ZeRechnung, 1,1 ms avec DCNWS, 2,2 ms avec pdf0, 15,8 ms avec papierleicht et 19,9 ms avec litho.
+- **Depuis la campagne du 16 novembre, le package fait davantage pour un coût modéré.** Il lit désormais tout le jeu de données EXTENDED, l'UBL et ZUGFeRD 1.0, contrôle les prérequis PDF/A du conteneur et applique les schematrons Factur-X 1.09.2. Sur les opérations de base, il est de 0 à 16 % plus lent. Le plancher `encoding/xml`, qui ne dépend pas du code mesuré, a pris de 6 à 10 % sur la même machine, et les autres librairies varient de −13 à +14 % (médiane −2 %). Seul le contrôle complet change nettement (+35 %, de 54,8 à 74,2 µs), parce qu'il fait beaucoup plus de contrôles.
 
 ## Méthode
 
@@ -16,7 +17,8 @@
 | | |
 |---|---|
 | Machine | Apple M4 Pro, 14 cœurs, 24 Go de mémoire |
-| Système | macOS 26.6.2 |
+| Système | macOS 26.6 (Darwin 25.6.0) |
+| Alimentation | sur batterie, mode hautes performances (`powermode 2`) |
 | Go | 1.26.4 ; 1.27.0 pour DCNWS et pdf0, 1.27.3 pour litho (versions minimales exigées par ces modules) |
 | Commande | `go test -run xxx -bench . -benchmem -count 3 -benchtime 1s` |
 | Valeur retenue | médiane des 3 exécutions |
@@ -60,11 +62,36 @@ Les deux hôtes passent la validation stricte de pdfcpu.
 | Injection | PDF hôte + XML → PDF Factur-X en octets |
 | Contrôle | PDF Factur-X → contrôle complet (conteneur, XMP, XML, règles) |
 
-Les validations n'ont pas toutes la même portée. pdf0/formalis, papierleicht et DCNWS appliquent l'équivalent des schematrons officiels ; speedata applique environ 180 règles métier et 580 contrôles de syntaxe ; angelo et fX quelques dizaines de contrôles. ZeRechnung applique ses règles par défaut : schéma du profil, 793 assertions EN 16931 des artefacts CEN, règles de profil Factur-X, et règles BR-DE pour les factures XRECHNUNG ; les règles françaises BR-FR, en option, sont mesurées à part (voir [plus bas](#objectifs-et-résultats-de-zerechnung)). La colonne « Valides signalées » indique combien des 26 factures officielles valides chaque validateur rejette (voir la [section 5 de la grille](Grille-de-la-norme#5-résultats-mesurés-sur-le-corpus-officiel)).
+Les validations n'ont pas toutes la même portée :
+
+- pdf0/formalis, papierleicht et DCNWS appliquent l'équivalent des schematrons officiels ;
+- speedata applique environ 180 règles métier et 580 contrôles de syntaxe ;
+- angelo et fX appliquent quelques dizaines de contrôles ;
+- ZeRechnung applique ses règles par défaut : schéma du profil, 793 assertions EN 16931 des artefacts CEN, règles de profil Factur-X, et règles BR-DE pour les factures XRECHNUNG. Pour un XML EN 16931 seul, ce sont les règles du CEN, comme dans KoSIT. Le schematron Factur-X 1.09.2 s'applique au XML d'un PDF, donc dans le contrôle complet. Les règles françaises BR-FR, en option, sont mesurées à part (voir [plus bas](#objectifs-et-résultats-de-zerechnung)).
+
+La colonne « Valides signalées » indique combien des 26 factures officielles valides chaque validateur rejette (voir la [section 6 de la grille](Grille-de-la-norme#6-résultats-mesurés-sur-le-corpus-officiel)).
 
 ### Versions mesurées
 
-ZeRechnung : branche `main` après la [PR n° 3](https://github.com/ritoon/zerechnung/pull/3) (lecteur XML dédié) · speedata/einvoice v0.0.23 et speedata/pdfdisassembler v0.0.9 · andeedotnet/go-xinvoice et go-xinvoice-pdf v0.1.4 · dotwavehq/go-einvoice v0.7.1 (pdfcpu v0.11.1) · invopop/gobl.de.xinvoice v0.0.10 · angelodlfrtr/go-invoice-generator v0.8.0 · papierleicht/go-e-rechnung-validator v0.1.0 · DCNWS/invoicekit.go v0.2.13 · mgilbir/pdf0 v0.9.1 et formalis v0.3.1 · gotenberg/litho v0.0.12 · cyprienbrisset/kanjo v0.3.2 · tahayassine/facturx-go v0.1.0 · solarpush/fX v1.4.0 + 6 commits (`1314f3d`, compilé depuis un clone : l'archive du module est refusée par `go get` à cause d'un nom de fichier invalide) · MarlinKuhn/gopdfattach v0.0.3 · pdfcpu v0.16.4.
+| Librairie | Version mesurée |
+|---|---|
+| ZeRechnung | [v0.1.0](https://github.com/ritoon/zerechnung/releases/tag/v0.1.0) (commit `a580779`) |
+| speedata | einvoice v0.0.23, pdfdisassembler v0.0.9 |
+| andee | go-xinvoice et go-xinvoice-pdf v0.1.4 |
+| dotwave | go-einvoice v0.7.1 (pdfcpu v0.11.1) |
+| gobl.de | invopop/gobl.de.xinvoice v0.0.10 |
+| angelo | go-invoice-generator v0.8.0 |
+| papierleicht | go-e-rechnung-validator v0.1.0 |
+| DCNWS | invoicekit.go v0.2.13 |
+| pdf0 | mgilbir/pdf0 v0.9.1 et formalis v0.3.1 |
+| litho | gotenberg/litho v0.0.13 (v0.0.12 le 16 novembre) |
+| kanjo | cyprienbrisset/kanjo v0.3.2 |
+| taha | tahayassine/facturx-go v0.1.0 |
+| fX | solarpush/fX v1.4.0 + 6 commits (`1314f3d`) |
+| gopdfattach | MarlinKuhn/gopdfattach v0.0.3 |
+| pdfcpu | v0.16.4 |
+
+fX est compilé depuis un clone : `go get` refuse l'archive du module à cause d'un nom de fichier invalide.
 
 ## Planchers de référence
 
@@ -72,12 +99,12 @@ Ces mesures ne font aucun travail utile. Elles donnent la limite qu'une approche
 
 | Mesure | Temps | Débit | Allocations |
 |---|---|---|---|
-| `encoding/xml` RawToken sur le XML de 13 Ko | 94 µs | 137 Mo/s | 711 |
-| `encoding/xml` RawToken sur le XML de 19 Ko | 149 µs | 127 Mo/s | 1 243 |
-| `encoding/xml` RawToken sur le XML de 1,3 Mo | 6,47 ms | 202 Mo/s | 895 |
-| Copie mémoire du PDF de 149 Ko | 2,0 µs | — | 0 |
+| `encoding/xml` RawToken sur le XML de 13 Ko | 100 µs | 131 Mo/s | 711 |
+| `encoding/xml` RawToken sur le XML de 19 Ko | 158 µs | 119 Mo/s | 1 243 |
+| `encoding/xml` RawToken sur le XML de 1,3 Mo | 7,14 ms | 183 Mo/s | 895 |
+| Copie mémoire du PDF de 149 Ko | 1,6 µs | — | 0 |
 
-ZeRechnung n'utilise pas `encoding/xml` et passe sous ces planchers : il lit le XML de 13 Ko jusqu'au modèle Go en 14,7 µs (80 allocations), celui de 19 Ko en 25,9 µs et celui de 1,3 Mo en 1,12 ms.
+ZeRechnung n'utilise pas `encoding/xml` et passe sous ces planchers : il lit le XML de 13 Ko jusqu'au modèle Go en 16,9 µs (108 allocations), celui de 19 Ko en 29,8 µs et celui de 1,3 Mo en 1,07 ms.
 
 ## Résultats
 
@@ -87,85 +114,91 @@ Dans chaque tableau, le meilleur temps est en gras ; « ×n » indique l'écart 
 
 | Librairie | EN 16931, 149 Ko | EN 16931, 1,1 Mo | MINIMUM FNFE, 89 Ko | EXTENDED ZF 2.0, 157 Ko | Mémoire/op | Allocations/op |
 | --- | --- | --- | --- | --- | --- | --- |
-| **ZeRechnung** | **28,1 µs** | **33,8 µs** | **9,5 µs** | **32,6 µs** | 38 Ko | 212 |
-| speedata | 74,5 µs (×2,6) | 241 µs (×7,1) | 26,5 µs (×2,8) | 84,6 µs (×2,6) | 401 Ko | 318 |
-| litho | 107 µs (×3,8) | 152 µs (×4,5) | 52,8 µs (×5,6) | 116 µs (×3,5) | 585 Ko | 826 |
-| papierleicht | 115 µs (×4,1) | 2,50 ms (×74,1) | 35,9 µs (×3,8) | 123 µs (×3,8) | 417 Ko | 490 |
-| DCNWS | 216 µs (×7,7) | 2,44 ms (×72,3) | 111 µs (×11,7) | 208 µs (×6,4) | 184 Ko | 4 926 |
-| pdfcpu | 332 µs (×11,8) | 2,47 ms (×73,1) | 228 µs (×24,0) | échec | 613 Ko | 3 628 |
-| fX | 345 µs (×12,3) | 2,51 ms (×74,4) | 244 µs (×25,7) | échec | 628 Ko | 3 304 |
-| kanjo | 361 µs (×12,9) | 2,79 ms (×82,7) | 259 µs (×27,3) | échec | 628 Ko | 3 307 |
-| dotwave | 377 µs (×13,4) | 2,74 ms (×81,2) | 253 µs (×26,6) | échec | 628 Ko | 3 304 |
-| angelo | 390 µs (×13,9) | 2,70 ms (×79,8) | 276 µs (×29,1) | échec | 628 Ko | 3 302 |
-| gopdfattach | 392 µs (×13,9) | 557 µs (×16,5) | échec | 411 µs (×12,6) | 651 Ko | 3 135 |
-| andee | 523 µs (×18,6) | 719 µs (×21,3) | 545 µs (×57,5) | échec | 660 Ko | 4 399 |
-| taha | échec | échec | 2,85 ms (×300,5) | échec | — | — |
+| **ZeRechnung** | **30,2 µs** | **33,6 µs** | **11,0 µs** | **35,6 µs** | 39 Ko | 227 |
+| speedata | 75,2 µs (×2,5) | 239 µs (×7,1) | 26,9 µs (×2,5) | 84,9 µs (×2,4) | 401 Ko | 318 |
+| litho | 106 µs (×3,5) | 149 µs (×4,4) | 50,8 µs (×4,6) | 113 µs (×3,2) | 585 Ko | 826 |
+| papierleicht | 113 µs (×3,7) | 2,52 ms (×75,1) | 39,0 µs (×3,6) | 137 µs (×3,8) | 417 Ko | 490 |
+| DCNWS | 209 µs (×6,9) | 2,46 ms (×73,1) | 109 µs (×9,9) | 185 µs (×5,2) | 184 Ko | 4 926 |
+| pdfcpu | 317 µs (×10,5) | 2,60 ms (×77,4) | 240 µs (×21,9) | échec | 613 Ko | 3 629 |
+| fX | 332 µs (×11,0) | 2,56 ms (×76,1) | 239 µs (×21,8) | échec | 628 Ko | 3 305 |
+| dotwave | 343 µs (×11,3) | 2,71 ms (×80,6) | 237 µs (×21,6) | échec | 628 Ko | 3 304 |
+| angelo | 356 µs (×11,8) | 2,69 ms (×80,0) | 296 µs (×27,0) | échec | 628 Ko | 3 303 |
+| kanjo | 386 µs (×12,8) | 2,87 ms (×85,4) | 256 µs (×23,4) | échec | 628 Ko | 3 308 |
+| gopdfattach | 396 µs (×13,1) | 543 µs (×16,2) | échec | 424 µs (×11,9) | 651 Ko | 3 135 |
+| andee | 516 µs (×17,1) | 704 µs (×21,0) | 545 µs (×49,8) | échec | 660 Ko | 4 399 |
+| taha | échec | échec | 2,84 ms (×259,3) | échec | — | — |
 
-Les échecs sont ceux décrits sur la page de la grille : pdfcpu (et toutes les librairies qui l'utilisent) refuse `/AFRelationship` dans un PDF 1.3, gopdfattach rejette la date `ModDate` des exemples FNFE, et taha cherche le XML par expression régulière dans les octets bruts, ce qui ne marche pas quand le flux est compressé. pdf0 n'expose pas d'extraction seule : il n'apparaît que dans le contrôle complet.
+Les échecs sont ceux décrits sur la page de la grille :
+
+- pdfcpu, et toutes les librairies qui l'utilisent, refuse `/AFRelationship` dans un PDF 1.3 ;
+- gopdfattach rejette la date `ModDate` des exemples FNFE ;
+- taha cherche le XML par expression régulière dans les octets bruts, ce qui ne marche pas quand le flux est compressé.
+
+pdf0 n'expose pas d'extraction seule : il n'apparaît que dans le contrôle complet.
 
 ### Parsing XML → modèle
 
 | Librairie | 13 Ko | 19 Ko | 1,3 Mo | Mémoire/op | Allocations/op |
 | --- | --- | --- | --- | --- | --- |
-| **ZeRechnung** | **14,7 µs** | **25,9 µs** | **1,12 ms** | 26 Ko | 80 |
-| fX | 126 µs (×8,6) | 200 µs (×7,7) | 6,95 ms (×6,2) | 53 Ko | 1 165 |
-| angelo | 128 µs (×8,7) | 204 µs (×7,9) | 7,22 ms (×6,4) | 56 Ko | 1 268 |
-| taha | 147 µs (×10,0) | 239 µs (×9,2) | 9,30 ms (×8,3) | 209 Ko | 1 237 |
-| dotwave | 151 µs (×10,3) | 224 µs (×8,6) | 7,31 ms (×6,5) | 64 Ko | 1 253 |
-| DCNWS | 174 µs (×11,8) | 260 µs (×10,0) | 7,55 ms (×6,7) | 128 Ko | 2 079 |
-| andee | 180 µs (×12,3) | 256 µs (×9,9) | 7,03 ms (×6,2) | 78 Ko | 1 326 |
-| speedata | 225 µs (×15,3) | 365 µs (×14,1) | 7,56 ms (×6,7) | 331 Ko | 4 531 |
-| kanjo | 257 µs (×17,5) | 392 µs (×15,1) | 13,80 ms (×12,3) | 99 Ko | 2 036 |
-| gobl.de | 623 µs (×42,4) | 950 µs (×36,7) | 23,99 ms (×21,3) | 274 Ko | 6 251 |
+| **ZeRechnung** | **16,9 µs** | **29,8 µs** | **1,07 ms** | 28 Ko | 108 |
+| fX | 124 µs (×7,3) | 194 µs (×6,5) | 7,00 ms (×6,5) | 53 Ko | 1 165 |
+| angelo | 131 µs (×7,7) | 210 µs (×7,0) | 7,13 ms (×6,7) | 56 Ko | 1 268 |
+| dotwave | 144 µs (×8,5) | 214 µs (×7,2) | 6,76 ms (×6,3) | 64 Ko | 1 253 |
+| taha | 147 µs (×8,7) | 235 µs (×7,9) | 9,33 ms (×8,7) | 209 Ko | 1 237 |
+| DCNWS | 165 µs (×9,8) | 252 µs (×8,4) | 6,91 ms (×6,5) | 128 Ko | 2 079 |
+| andee | 182 µs (×10,7) | 254 µs (×8,5) | 7,39 ms (×6,9) | 78 Ko | 1 326 |
+| speedata | 225 µs (×13,3) | 368 µs (×12,4) | 7,80 ms (×7,3) | 331 Ko | 4 531 |
+| kanjo | 253 µs (×14,9) | 389 µs (×13,1) | 14,08 ms (×13,1) | 99 Ko | 2 036 |
+| gobl.de | 564 µs (×33,3) | 897 µs (×30,1) | 21,97 ms (×20,5) | 275 Ko | 6 251 |
 
-pdf0, papierleicht et litho n'ont pas de modèle de facture. Un parsing rapide ne dit rien de sa fidélité : fX perd la ventilation de TVA, taha stocke les montants en centimes entiers.
+pdf0, papierleicht et litho n'ont pas de modèle de facture. Un parsing rapide ne dit rien de sa fidélité : fX perd la ventilation de TVA, taha stocke les montants en centimes entiers. ZeRechnung alloue un peu plus que le 16 novembre (108 allocations contre 80) : il conserve désormais tout le jeu de données EXTENDED, y compris les éléments sans champ typé.
 
 ### Validation
 
 | Librairie | Valides signalées /26 | 13 Ko | 19 Ko | 1,3 Mo | Mémoire/op | Allocations/op |
 | --- | --- | --- | --- | --- | --- | --- |
-| **ZeRechnung** | 6 (= réf.) | **22,8 µs** | **40,4 µs** | **744 µs** | 23 Ko | 75 |
-| fX | 26 | 126 µs (×5,5) | 202 µs (×5,0) | 6,90 ms (×9,3) | 58 Ko | 1 225 |
-| pdf0 | 6 (= réf.) | 132 µs (×5,8) | 208 µs (×5,1) | 7,40 ms (×9,9) | 67 Ko | 1 462 |
-| taha | 15 | 150 µs (×6,6) | 242 µs (×6,0) | 9,41 ms (×12,6) | 209 Ko | 1 246 |
-| angelo | 4 | 159 µs (×7,0) | 236 µs (×5,9) | 7,01 ms (×9,4) | 91 Ko | 1 912 |
-| andee | 22 | 211 µs (×9,3) | 310 µs (×7,7) | 7,25 ms (×9,7) | 100 Ko | 2 166 |
-| kanjo | 9 | 297 µs (×13,0) | 433 µs (×10,7) | 13,74 ms (×18,5) | 120 Ko | 2 106 |
-| DCNWS | 2 | 798 µs (×35,0) | 1,31 ms (×32,5) | 8,15 ms (×11,0) | 624 Ko | 15 279 |
-| speedata | 0 | 1,34 ms (×58,8) | 2,30 ms (×57,0) | 9,21 ms (×12,4) | 1,9 Mo | 46 462 |
-| gobl.de | 20 | 1,88 ms (×82,6) | 2,99 ms (×74,1) | 26,07 ms (×35,0) | 1,0 Mo | 17 558 |
-| papierleicht | 6 (réf.) | 15,01 ms (×657,6) | 26,36 ms (×653,2) | 15,75 ms (×21,2) | 65,6 Mo | 254 579 |
+| **ZeRechnung** | 6 (= réf.) | **24,3 µs** | **41,1 µs** | **742 µs** | 23 Ko | 79 |
+| fX | 26 | 123 µs (×5,1) | 202 µs (×4,9) | 7,09 ms (×9,6) | 58 Ko | 1 225 |
+| pdf0 | 6 (= réf.) | 126 µs (×5,2) | 199 µs (×4,8) | 6,81 ms (×9,2) | 67 Ko | 1 462 |
+| taha | 15 | 147 µs (×6,1) | 239 µs (×5,8) | 9,21 ms (×12,4) | 209 Ko | 1 246 |
+| angelo | 4 | 172 µs (×7,1) | 251 µs (×6,1) | 7,33 ms (×9,9) | 91 Ko | 1 912 |
+| andee | 22 | 208 µs (×8,6) | 311 µs (×7,6) | 6,95 ms (×9,4) | 100 Ko | 2 166 |
+| kanjo | 9 | 293 µs (×12,1) | 423 µs (×10,3) | 13,59 ms (×18,3) | 120 Ko | 2 106 |
+| DCNWS | 2 | 754 µs (×31,0) | 1,24 ms (×30,2) | 7,45 ms (×10,0) | 624 Ko | 15 279 |
+| speedata | 0 | 1,28 ms (×52,7) | 2,37 ms (×57,7) | 9,27 ms (×12,5) | 1,9 Mo | 46 462 |
+| gobl.de | 20 | 1,77 ms (×73,0) | 2,88 ms (×70,2) | 24,48 ms (×33,0) | 1,0 Mo | 17 557 |
+| papierleicht | 6 (réf.) | 14,65 ms (×603,2) | 25,74 ms (×626,9) | 15,43 ms (×20,8) | 65,6 Mo | 254 579 |
 
-ZeRechnung signale les 6 mêmes fichiers que papierleicht et pdf0 : BR-CL-25 sur deux exemples (adresse électronique au schéma 9958), CII-SR-465 sur les quatre exemples XRECHNUNG. Les règles citées par chaque validateur sont dans la [section 5 de la grille](Grille-de-la-norme#5-résultats-mesurés-sur-le-corpus-officiel).
+ZeRechnung signale les 6 mêmes fichiers que papierleicht et pdf0 : BR-CL-25 sur deux exemples (adresse électronique au schéma 9958), CII-SR-465 sur les quatre exemples XRECHNUNG. Les règles citées par chaque validateur sont dans la [section 6 de la grille](Grille-de-la-norme#6-résultats-mesurés-sur-le-corpus-officiel).
 
-Sur le XML de 1,3 Mo, le temps des autres librairies est presque entièrement celui du parsing de la pièce jointe en base64 : elles sont toutes proches du plancher `encoding/xml` (6,47 ms). ZeRechnung valide ce fichier en 744 µs. Sa validation travaille sur l'arbre XML et vérifie le base64 sans le décoder, d'où un temps inférieur à celui de son parsing jusqu'au modèle (1,12 ms), qui décode la pièce jointe.
+Sur le XML de 1,3 Mo, le temps des autres librairies est presque entièrement celui du parsing de la pièce jointe en base64 : elles sont toutes proches du plancher `encoding/xml` (7,14 ms). ZeRechnung valide ce fichier en 742 µs. Sa validation travaille sur l'arbre XML et vérifie le base64 sans le décoder. C'est pourquoi elle prend moins de temps que son parsing jusqu'au modèle (1,07 ms), qui décode la pièce jointe.
 
 ### Écriture XML
 
 | Librairie | 13 Ko | 19 Ko | Mémoire/op | Allocations/op |
 | --- | --- | --- | --- | --- |
-| **ZeRechnung** | **2,7 µs** | **4,5 µs** | 8 Ko | 1 |
-| fX | 20,7 µs (×7,6) | 37,7 µs (×8,4) | 32 Ko | 175 |
-| dotwave | 23,4 µs (×8,6) | 38,5 µs (×8,6) | 34 Ko | 361 |
-| speedata | 32,4 µs (×11,8) | 56,5 µs (×12,6) | 44 Ko | 988 |
-| DCNWS | 37,4 µs (×13,7) | 75,7 µs (×16,9) | 72 Ko | 1 130 |
-| kanjo | 95,9 µs (×35,1) | 173 µs (×38,7) | 547 Ko | 826 |
-| andee | 315 µs (×115,1) | 577 µs (×128,9) | 165 Ko | 2 980 |
-| taha | 657 µs (×240,1) | 1,31 ms (×293,2) | 812 Ko | 341 |
+| **ZeRechnung** | **3,0 µs** | **5,1 µs** | 8 Ko | 1 |
+| fX | 20,2 µs (×6,6) | 38,6 µs (×7,5) | 32 Ko | 175 |
+| dotwave | 22,1 µs (×7,2) | 35,0 µs (×6,8) | 34 Ko | 361 |
+| speedata | 30,5 µs (×10,0) | 54,9 µs (×10,7) | 44 Ko | 988 |
+| DCNWS | 36,2 µs (×11,9) | 72,0 µs (×14,0) | 72 Ko | 1 130 |
+| kanjo | 98,3 µs (×32,2) | 179 µs (×34,9) | 547 Ko | 826 |
+| andee | 311 µs (×102,1) | 562 µs (×109,4) | 165 Ko | 2 980 |
+| taha | 652 µs (×213,7) | 1,26 ms (×245,7) | 812 Ko | 341 |
 
 ### Injection du XML dans un PDF existant
 
 | Librairie | hôte à flux xref | hôte à xref classique | Mémoire/op (xref classique) | Allocations/op |
 | --- | --- | --- | --- | --- |
-| **ZeRechnung** | **79,9 µs** | **77,1 µs** | 229 Ko | 289 |
-| kanjo | PDF cassé | 355 µs (×4,6) | 739 Ko | 3 211 |
-| DCNWS | 1,90 ms (×23,8) | 425 µs (×5,5) | 2,5 Mo | 6 157 |
-| pdf0 | 545 µs (×6,8) | 464 µs (×6,0) | 912 Ko | 9 390 |
-| pdfcpu (recette du banc) | 543 µs (×6,8) | 506 µs (×6,6) | 1,4 Mo | 3 844 |
-| andee | PDF cassé | 619 µs (×8,0) | 1,8 Mo | 6 918 |
-| gopdfattach | 1,13 ms (×14,1) | 1,06 ms (×13,7) | 4,2 Mo | 7 997 |
-| dotwave | 1,36 ms (×17,0) | 1,30 ms (×16,8) | 3,9 Mo | 8 813 |
-| litho | 35,96 ms (×449,8) | 35,68 ms (×462,8) | 35,3 Mo | 392 773 |
+| **ZeRechnung** | **89,2 µs** | **86,7 µs** | 231 Ko | 301 |
+| kanjo | PDF cassé | 361 µs (×4,2) | 739 Ko | 3 213 |
+| pdf0 | 522 µs (×5,8) | 452 µs (×5,2) | 912 Ko | 9 390 |
+| DCNWS | 1,66 ms (×18,6) | 486 µs (×5,6) | 2,5 Mo | 6 157 |
+| pdfcpu (recette du banc) | 546 µs (×6,1) | 514 µs (×5,9) | 1,4 Mo | 3 844 |
+| andee | PDF cassé | 623 µs (×7,2) | 1,8 Mo | 6 918 |
+| gopdfattach | 1,12 ms (×12,5) | 1,02 ms (×11,8) | 4,2 Mo | 7 998 |
+| dotwave | 1,24 ms (×13,9) | 1,21 ms (×13,9) | 3,9 Mo | 8 813 |
+| litho | 36,16 ms (×405,4) | 35,06 ms (×404,1) | 35,3 Mo | 392 772 |
 
 « PDF cassé » : la librairie renvoie un PDF sans erreur, mais ce PDF ne se relit pas. andee et kanjo réécrivent l'hôte et perdent les objets rangés dans des flux d'objets : le fichier passe de 144 Ko à 25 Ko et référence des objets absents. litho fait plus qu'injecter : il remédie le PDF en PDF/A et le réécrit entièrement. ZeRechnung conserve les octets de l'hôte et ajoute une mise à jour incrémentale, ce qui garde valide une signature existante.
 
@@ -173,18 +206,25 @@ Sur le XML de 1,3 Mo, le temps des autres librairies est presque entièrement ce
 
 | Librairie | 149 Ko | 1,1 Mo | Mémoire/op | Allocations/op |
 | --- | --- | --- | --- | --- |
-| **ZeRechnung** | **54,8 µs** | **70,5 µs** | 68 Ko | 301 |
-| DCNWS | 1,18 ms (×21,5) | 3,34 ms (×47,3) | 896 Ko | 24 617 |
-| pdf0 | 2,37 ms (×43,2) | 2,70 ms (×38,3) | 1,8 Mo | 7 536 |
-| papierleicht | 15,29 ms (×278,9) | 18,19 ms (×257,9) | 66,0 Mo | 255 058 |
-| litho | 20,61 ms (×375,9) | 21,73 ms (×308,0) | 16,7 Mo | 298 498 |
+| **ZeRechnung** | **74,2 µs** | **86,0 µs** | 69 Ko | 508 |
+| DCNWS | 1,14 ms (×15,3) | 3,46 ms (×40,2) | 896 Ko | 24 617 |
+| pdf0 | 2,20 ms (×29,6) | 2,54 ms (×29,6) | 1,8 Mo | 7 536 |
+| papierleicht | 15,78 ms (×212,6) | 18,34 ms (×213,2) | 66,0 Mo | 255 059 |
+| litho | 19,87 ms (×267,7) | 21,43 ms (×249,2) | 16,7 Mo | 298 497 |
+
+Le contrôle de ZeRechnung est passé de 54,8 µs (16 novembre) à 74,2 µs. Il contrôle désormais les prérequis PDF/A du conteneur : polices incorporées, JavaScript et actions interdites, cohérence entre `/Info` et le XMP, filtre LZW, pièces jointes complémentaires. Il applique aussi au XML d'un PDF EN 16931 le schematron Factur-X 1.09.2 au lieu des règles CEN.
 
 ## Où passe le temps
 
-1. **`encoding/xml`.** Toutes les autres librairies qui ont un modèle passent par `encoding/xml` (Unmarshal ou jetons). Leur meilleur parsing (126 µs) n'est que 1,3 fois au-dessus du simple découpage en jetons (94 µs) : un meilleur usage d'`encoding/xml` ne peut pas faire beaucoup mieux. ZeRechnung le remplace par un lecteur dédié : un seul passage sur les octets, sans jetons intermédiaires, des textes pris tels quels dans l'entrée quand ils ne contiennent ni référence ni retour chariot, et un modèle rempli sans réflexion. Ce lecteur accepte exactement les documents qu'acceptait `encoding/xml` et construit le même arbre ; un fuzzing différentiel le vérifie (233 millions d'exécutions sans écart).
-2. **La lecture complète du PDF.** pdfcpu lit, décode et valide tous les objets du fichier avant de rendre une pièce jointe. Son temps croît avec la taille du PDF (332 µs pour 149 Ko, 2,5 ms pour 1,1 Mo). Un lecteur paresseux part de la table xref et ne résout que le Catalog, l'arbre des noms, `/AF` et le flux de la facture : litho reste à 152 µs sur 1,1 Mo, ZeRechnung à 34 µs.
-3. **Les schematrons exécutés à la volée.** papierleicht exécute les XSLT officiels avec un moteur XSLT 3.0 en Go : 255 000 allocations et 66 Mo par facture. DCNWS interprète les schematrons avec son propre moteur XPath : 6 fois plus lent que pdf0, qui génère du code Go à partir des mêmes règles et rend les mêmes verdicts en 132 µs. ZeRechnung réécrit lui aussi les règles en Go et les évalue sur l'arbre XML : mêmes verdicts en 23 µs.
-4. **La réécriture complète du PDF.** Les librairies qui réécrivent tout le fichier pour ajouter une pièce jointe paient le coût de sérialiser 144 Ko et plusieurs milliers d'objets. Une mise à jour incrémentale n'écrit que les objets nouveaux ou modifiés (FileSpec, flux de la facture, arbre des noms, Catalog, XMP) et une nouvelle section xref. C'est ce que fait ZeRechnung : 77 µs sur l'hôte à xref classique, 80 µs sur l'hôte à flux xref.
+1. **`encoding/xml`.** Toutes les autres librairies qui ont un modèle passent par `encoding/xml` (Unmarshal ou jetons). Leur meilleur parsing (124 µs) n'est que 1,2 fois au-dessus du simple découpage en jetons (100 µs) : un meilleur usage d'`encoding/xml` ne peut pas faire beaucoup mieux. ZeRechnung le remplace par un lecteur dédié :
+   - un seul passage sur les octets, sans jetons intermédiaires ;
+   - des textes pris tels quels dans l'entrée quand ils ne contiennent ni référence ni retour chariot ;
+   - un modèle rempli sans réflexion.
+
+   Ce lecteur accepte exactement les documents qu'acceptait `encoding/xml` et construit le même arbre ; un fuzzing différentiel le vérifie (233 millions d'exécutions sans écart).
+2. **La lecture complète du PDF.** pdfcpu lit, décode et valide tous les objets du fichier avant de rendre une pièce jointe. Son temps croît avec la taille du PDF (317 µs pour 149 Ko, 2,6 ms pour 1,1 Mo). Un lecteur paresseux part de la table xref et ne résout que le Catalog, l'arbre des noms, `/AF` et le flux de la facture : litho reste à 149 µs sur 1,1 Mo, ZeRechnung à 34 µs.
+3. **Les schematrons exécutés à la volée.** papierleicht exécute les XSLT officiels avec un moteur XSLT 3.0 en Go : 255 000 allocations et 66 Mo par facture. DCNWS interprète les schematrons avec son propre moteur XPath : il est 6 fois plus lent que pdf0, qui génère du code Go à partir des mêmes règles et rend les mêmes verdicts en 126 µs. ZeRechnung réécrit lui aussi les règles en Go et les évalue sur l'arbre XML : mêmes verdicts en 24 µs.
+4. **La réécriture complète du PDF.** Les librairies qui réécrivent tout le fichier pour ajouter une pièce jointe paient le coût de sérialiser 144 Ko et plusieurs milliers d'objets. Une mise à jour incrémentale n'écrit que les objets nouveaux ou modifiés (FileSpec, flux de la facture, arbre des noms, Catalog, XMP) et une nouvelle section xref. C'est ce que fait ZeRechnung : 87 µs sur l'hôte à xref classique, 89 µs sur l'hôte à flux xref.
 
 ## Objectifs et résultats de ZeRechnung
 
@@ -192,20 +232,20 @@ Les objectifs partaient du meilleur résultat **correct** mesuré pour chaque op
 
 | Opération | Meilleur des autres (correct) | Objectif | ZeRechnung | Gain |
 |---|---|---|---|---|
-| Extraction, PDF de 149 Ko | 74,5 µs (speedata via pdfdisassembler) | ≤ 40 µs | **28,1 µs** | ×2,6 |
-| Extraction, PDF de 1,1 Mo | 152 µs (litho) | ≤ 60 µs, quelle que soit la taille du PDF | **33,8 µs** | ×4,5 |
-| Parsing, XML de 13 Ko | 126 µs (fX, qui perd la ventilation TVA) ; 128 µs (angelo) | ≤ 50 µs | **14,7 µs** | ×8,7 (angelo) |
-| Validation EN 16931 + Factur-X + BR-FR, XML de 13 Ko | 132 µs (pdf0, sans BR-FR) | ≤ 100 µs, avec les 59 règles BR-FR | **32,5 µs** avec BR-FR ; 22,8 µs sans | ×4,1 (×5,8 sans BR-FR) |
-| Écriture, XML de 13 Ko | 20,7 µs (fX) | ≤ 15 µs | **2,7 µs** | ×7,6 |
-| Injection, PDF de 144 Ko | 545 µs (pdf0) | ≤ 150 µs, mise à jour incrémentale | **79,9 µs** | ×6,8 |
-| Contrôle complet, PDF de 149 Ko | 1,18 ms (DCNWS) | ≤ 300 µs | **54,8 µs** | ×21,5 |
+| Extraction, PDF de 149 Ko | 75,2 µs (speedata via pdfdisassembler) | ≤ 40 µs | **30,2 µs** | ×2,5 |
+| Extraction, PDF de 1,1 Mo | 149 µs (litho) | ≤ 60 µs, quelle que soit la taille du PDF | **33,6 µs** | ×4,4 |
+| Parsing, XML de 13 Ko | 124 µs (fX, qui perd la ventilation TVA) ; 131 µs (angelo) | ≤ 50 µs | **16,9 µs** | ×7,7 (angelo) |
+| Validation EN 16931 + Factur-X + BR-FR, XML de 13 Ko | 126 µs (pdf0, sans BR-FR) | ≤ 100 µs, avec les 59 règles BR-FR | **33,6 µs** avec BR-FR ; 24,3 µs sans | ×3,8 (×5,2 sans BR-FR) |
+| Écriture, XML de 13 Ko | 20,2 µs (fX) | ≤ 15 µs | **3,0 µs** | ×6,6 |
+| Injection, PDF de 144 Ko | 522 µs (pdf0, hôte à flux xref) | ≤ 150 µs, mise à jour incrémentale | **89,2 µs** | ×5,8 |
+| Contrôle complet, PDF de 149 Ko | 1,14 ms (DCNWS) | ≤ 300 µs | **74,2 µs** | ×15,3 |
 
-Tous les objectifs de temps sont atteints, avec une marge qui va de 1,4 fois (extraction du PDF de 149 Ko) à plus de 5 fois (écriture, contrôle complet). La validation avec BR-FR est mesurée à part, avec le même harnais et `Rules: Default | France` (6 exécutions) : 32,5 µs sur le XML de 13 Ko, 53,4 µs sur celui de 19 Ko. Le banc commun utilise les règles par défaut.
+Tous les objectifs de temps sont atteints. La marge va de 1,3 fois (extraction du PDF de 149 Ko) à 5 fois (écriture) ; elle est de 4 fois pour le contrôle complet. La validation avec BR-FR est mesurée à part, avec le même harnais et `Rules: Default | France` (6 exécutions) : 33,6 µs sur le XML de 13 Ko, 55,1 µs sur celui de 19 Ko. Le banc commun utilise les règles par défaut.
 
 Et sans compromis sur l'exactitude :
 
 - **104 PDF sur 104 extraits** : atteint.
-- **Les mêmes verdicts que les artefacts officiels sur les 26 XML valides** : atteint, avec les 6 mêmes fichiers signalés que papierleicht. Les cas négatifs du corpus ne sont pas encore comparés par ce banc.
+- **Les mêmes verdicts que les artefacts officiels sur les 26 XML valides** : atteint, avec les 6 mêmes fichiers signalés que papierleicht. Les cas négatifs du corpus ne sont pas comparés par ce banc. Ils le sont par la CI du dépôt, contre KoSIT et Mustang (critère DE3 de la [grille](Grille-de-la-norme#4-zerechnung-face-à-la-grille)).
 - **Une injection correcte quelle que soit la structure du PDF hôte** : vérifiée par le banc sur une table xref classique et sur un hôte à flux xref et flux d'objets. Les hôtes qui contiennent déjà des mises à jour incrémentales ne sont pas couverts par ce banc.
 - **Aucun verrou global** : la librairie n'a aucun mutex. L'état partagé se limite à des `sync.Pool` de tampons de décompression, une table initialisée une seule fois (`sync.Once`) et le cache d'internement du lecteur XML, sans verrou (opérations atomiques). Le débit en parallèle n'est pas encore mesuré.
 
@@ -227,4 +267,6 @@ Pour ne remesurer que ZeRechnung, comme pour les chiffres de cette page :
 COUNT=6 ./run.sh bench facturx
 ```
 
-Prérequis : Go 1.26 ou plus récent (le script positionne `GOTOOLCHAIN=auto`, qui télécharge Go 1.27 pour les modules qui l'exigent), git et un accès réseau. Les sorties brutes de la campagne du 16 novembre 2026 sont dans `results/2026-11-16/` ; celles de ZeRechnung (`bench_facturx.txt`) correspondent à la version de `main` qui suit la PR n° 3.
+Prérequis : Go 1.26 ou plus récent (le script positionne `GOTOOLCHAIN=auto`, qui télécharge Go 1.27 pour les modules qui l'exigent), git et un accès réseau. Une campagne complète prend une dizaine de minutes sur un Apple M4 Pro.
+
+Les sorties brutes de la campagne du 17 novembre 2026 sont dans `results/2026-11-17/`. Celles de ZeRechnung (`bench_facturx.txt`, 6 exécutions) correspondent à v0.1.0. La mesure avec BR-FR a été faite par un benchmark temporaire, hors du harnais. Les sorties de la campagne précédente, du 16 novembre, restent dans `results/2026-11-16/`.
