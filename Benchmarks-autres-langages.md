@@ -1,19 +1,19 @@
-> Mesures réalisées le 17 novembre 2026 sur 32 librairies TypeScript, Python et Rust et sur factur-x, avec le protocole de la page [[Benchmarks]] (librairies Go) : mêmes fichiers du corpus officiel ZUGFeRD, mêmes opérations, résultat vérifié avant chaque mesure. Le harnais est versionné dans le dossier [`bench/polyglot`](https://github.com/ritoon/factur-x/tree/main/bench/polyglot) du dépôt.
+> Mesures réalisées le 17 novembre 2026 sur 32 librairies TypeScript, Python et Rust et sur ZeRechnung, avec le protocole de la page [[Benchmarks]] (librairies Go) : mêmes fichiers du corpus officiel ZUGFeRD, mêmes opérations, résultat vérifié avant chaque mesure. Le harnais est versionné dans le dossier [`bench/polyglot`](https://github.com/ritoon/zerechnung/tree/main/bench/polyglot) du dépôt.
 
 ## Ce qu'il faut retenir
 
-- **factur-x reste le plus rapide dans 13 colonnes sur 16**, face à 13 librairies TypeScript, 8 Python et 11 Rust. Les trois exceptions sont détaillées [plus bas](#les-trois-colonnes-où-factur-x-nest-pas-premier).
+- **ZeRechnung reste le plus rapide dans 13 colonnes sur 16**, face à 13 librairies TypeScript, 8 Python et 11 Rust. Les trois exceptions sont détaillées [plus bas](#les-trois-colonnes-où-zerechnung-nest-pas-premier).
 - **Rust est le seul écosystème qui s'en approche.** einvoice-validator extrait le XML en 32,4 µs (×1,1), zugferd-rs lit une facture de 13 Ko en 23,9 µs (×1,5) et l'écrit en 6,7 µs (×2,3), pdfa injecte en 87,6 µs (×1,1) mais refuse les hôtes à flux xref. Aucune de ces trois librairies n'applique le schematron EN 16931 complet.
-- **Valider avec tout le schematron EN 16931 coûte de 0,5 à 100 ms ailleurs.** einvoice-validator (Rust) met 510 µs, @sweberdev/summand (TypeScript) 866 µs, saxonche avec les XSLT officiels (Python) 903 µs, et les autres jusqu'à 104 ms. factur-x applique les 793 assertions du CEN en 23,3 µs, avec les mêmes verdicts que la référence officielle. Le premier appel de ces validateurs compile les feuilles de style (de 26 à 290 ms) ; les règles de factur-x sont du code compilé, il n'y a rien à charger.
+- **Valider avec tout le schematron EN 16931 coûte de 0,5 à 100 ms ailleurs.** einvoice-validator (Rust) met 510 µs, @sweberdev/summand (TypeScript) 866 µs, saxonche avec les XSLT officiels (Python) 903 µs, et les autres jusqu'à 104 ms. ZeRechnung applique les 793 assertions du CEN en 23,3 µs, avec les mêmes verdicts que la référence officielle. Le premier appel de ces validateurs compile les feuilles de style (de 26 à 290 ms) ; les règles de ZeRechnung sont du code compilé, il n'y a rien à charger.
 - **Les librairies les plus téléchargées ne valident pas les règles métier.** Hors ligne, @stackforge-eu/factur-x (TypeScript, 94 000 téléchargements par semaine) et factur-x d'Akretion (Python, 411 000 par mois) s'arrêtent au schéma XSD ; @e-invoice-eu/core et node-zugferd ne font que générer.
-- **Six librairies seulement rendent les verdicts de la référence** sur les 26 XML valides du corpus : factur-x, @conformo/toolkit, @sweberdev/summand, en16931 (TypeScript), saxonche avec les XSLT officiels et erechnung-validator. Huit autres signalent à tort de 3 à 20 factures valides.
-- **Hors factur-x, Rust devance les librairies Go partout, sauf pour la validation complète.** Sur ce point, pdf0 (Go, 132 µs) reste, toutes langues confondues, le validateur fidèle à la référence le plus rapide après factur-x. TypeScript lit plus vite que les librairies Go existantes (73,6 µs contre 126 µs), mais extrait, injecte et valide plus lentement. Python est derrière, sauf pour la lecture du XML de 1,3 Mo, où lxml (écrit en C) l'emporte sur tout le monde, factur-x compris.
+- **Six librairies seulement rendent les verdicts de la référence** sur les 26 XML valides du corpus : ZeRechnung, @conformo/toolkit, @sweberdev/summand, en16931 (TypeScript), saxonche avec les XSLT officiels et erechnung-validator. Huit autres signalent à tort de 3 à 20 factures valides.
+- **Hors ZeRechnung, Rust devance les librairies Go partout, sauf pour la validation complète.** Sur ce point, pdf0 (Go, 132 µs) reste, toutes langues confondues, le validateur fidèle à la référence le plus rapide après ZeRechnung. TypeScript lit plus vite que les librairies Go existantes (73,6 µs contre 126 µs), mais extrait, injecte et valide plus lentement. Python est derrière, sauf pour la lecture du XML de 1,3 Mo, où lxml (écrit en C) l'emporte sur tout le monde, ZeRechnung compris.
 
 ## Le meilleur de chaque langage
 
 Pour chaque opération, la librairie la plus rapide de chaque langage parmi celles qui réussissent. En gras, le meilleur temps de la ligne.
 
-| Opération | factur-x (Go) | Autres librairies Go | TypeScript | Python | Rust |
+| Opération | ZeRechnung (Go) | Autres librairies Go | TypeScript | Python | Rust |
 |---|---|---|---|---|---|
 | Extraction, PDF de 149 Ko | **28,9 µs** | 74,5 µs (speedata) | 182 µs (@attestwire/en16931) | 81,9 µs (mcp-einvoicing-de) | 32,4 µs (einvoice-validator) |
 | Lecture, XML de 13 Ko | **16,0 µs** | 126 µs (fX) | 73,6 µs (@ekwo-ai/factur-x) | 229 µs (pycheval, 7 XML lus sur 26) | 23,9 µs (zugferd-rs) |
@@ -25,14 +25,14 @@ Pour chaque opération, la librairie la plus rapide de chaque langage parmi cell
 | Contrôle complet, PDF de 149 Ko | **85,6 µs** | 1,18 ms (DCNWS) | 376 µs (@attestwire/en16931) | 218 µs (zugferd-pdf, conteneur seulement) | 482 µs (en16931) |
 
 - « Validation EN 16931 complète » ne retient que les validateurs qui appliquent tout le schematron CEN, par les XSLT officiels ou une réécriture complète. Des validateurs plus partiels sont plus rapides : pdf-invoice (Rust, 14 règles) valide en 25,7 µs mais signale 20 des 26 factures valides ; en16931 (Rust, une partie des règles CII-SR et CII-DT) valide en 80 µs.
-- Les chiffres des autres librairies Go viennent de la campagne du 16 novembre (page [[Benchmarks]]), sur la même machine et avec le même protocole. Ceux de factur-x viennent de la campagne du 17 novembre : sur les opérations communes, ils y sont de 2 à 11 % plus lents que le 16, la machine étant sur batterie.
-- Le contrôle complet de factur-x est passé de 54,8 µs (16 novembre) à 85,6 µs (17 novembre) avec l'ajout des contrôles PDF/A du conteneur : polices, JavaScript et actions, `/Info`, LZW. Une optimisation pas encore fusionnée le ramène à 68 µs sans retirer de contrôle (mesure du 17 novembre sur une machine chargée), soit 3,2 fois moins que zugferd-pdf.
+- Les chiffres des autres librairies Go viennent de la campagne du 16 novembre (page [[Benchmarks]]), sur la même machine et avec le même protocole. Ceux de ZeRechnung viennent de la campagne du 17 novembre : sur les opérations communes, ils y sont de 2 à 11 % plus lents que le 16, la machine étant sur batterie.
+- Le contrôle complet de ZeRechnung est passé de 54,8 µs (16 novembre) à 85,6 µs (17 novembre) avec l'ajout des contrôles PDF/A du conteneur : polices, JavaScript et actions, `/Info`, LZW. Une optimisation pas encore fusionnée le ramène à 68 µs sans retirer de contrôle (mesure du 17 novembre sur une machine chargée), soit 3,2 fois moins que zugferd-pdf.
 
-### Les trois colonnes où factur-x n'est pas premier
+### Les trois colonnes où ZeRechnung n'est pas premier
 
 - **Extraction du PDF MINIMUM (89 Ko)** : pdfa (Rust) prend le premier flux `/EmbeddedFile` trouvé dans les octets, sans lire la structure du PDF. Cela marche sur ce fichier (499 ns contre 10,0 µs), mais pas sur 72 des 104 PDF du corpus.
-- **Lecture du XML de 1,3 Mo** : les lecteurs Python fondés sur lxml (libxml2, écrit en C) gardent la pièce jointe base64 sous forme de texte. mcp-einvoicing-de lit ce fichier en 713 µs, factur-x en 1,14 ms : il décode la pièce jointe.
-- **Validation du XML de 19 Ko** : pdf-invoice (Rust) est à égalité (39,3 µs contre 40,8 µs) avec 14 règles, contre les 793 assertions du CEN pour factur-x.
+- **Lecture du XML de 1,3 Mo** : les lecteurs Python fondés sur lxml (libxml2, écrit en C) gardent la pièce jointe base64 sous forme de texte. mcp-einvoicing-de lit ce fichier en 713 µs, ZeRechnung en 1,14 ms : il décode la pièce jointe.
+- **Validation du XML de 19 Ko** : pdf-invoice (Rust) est à égalité (39,3 µs contre 40,8 µs) avec 14 règles, contre les 793 assertions du CEN pour ZeRechnung.
 
 ## Méthode
 
@@ -43,7 +43,7 @@ Pour chaque opération, la librairie la plus rapide de chaque langage parmi cell
 | Machine | Apple M4 Pro, 14 cœurs, 24 Go de mémoire |
 | Système | macOS 26.6 (Darwin 25.6.0) |
 | Alimentation | sur batterie, mode hautes performances (`powermode 2`) |
-| Go | 1.26.4, factur-x au commit `4194b98` |
+| Go | 1.26.4, ZeRechnung au commit `4194b98` |
 | TypeScript | Node 22.15.0, sans option |
 | Python | CPython 3.13.18 |
 | Rust | rustc 1.93.1, profil `release` par défaut, sans option de CPU |
@@ -65,7 +65,7 @@ Règles communes :
 - **Vérifier avant de mesurer.** Un premier appel hors mesure contrôle le résultat : le XML extrait doit être un CII, et le PDF produit par une injection doit se relire. En cas de résultat faux ou d'exception, l'opération est notée « échec » et n'est pas mesurée.
 - **Validation** : le jeu de règles le plus complet que la librairie applique hors ligne, sans règles françaises (le corpus est allemand).
 - **Écriture** : le modèle est construit une fois hors mesure, par le lecteur de la librairie ou, à défaut, à la main à partir du contenu de `EN16931_Einfach`.
-- **Librairies écartées** : clients d'API distantes, librairies qui exigent Java, paquets vides. La raison est donnée dans les fiches de chaque langage : [TypeScript](https://github.com/ritoon/factur-x/blob/main/bench/polyglot/typescript/COVERAGE.md), [Python](https://github.com/ritoon/factur-x/blob/main/bench/polyglot/python/COVERAGE.md), [Rust](https://github.com/ritoon/factur-x/blob/main/bench/polyglot/rust/COVERAGE.md).
+- **Librairies écartées** : clients d'API distantes, librairies qui exigent Java, paquets vides. La raison est donnée dans les fiches de chaque langage : [TypeScript](https://github.com/ritoon/zerechnung/blob/main/bench/polyglot/typescript/COVERAGE.md), [Python](https://github.com/ritoon/zerechnung/blob/main/bench/polyglot/python/COVERAGE.md), [Rust](https://github.com/ritoon/zerechnung/blob/main/bench/polyglot/rust/COVERAGE.md).
 
 Le Mac s'est mis en veille pendant la campagne (capot fermé, de 10 h 27 à 12 h 19). Les deux librairies TypeScript mesurées pendant ce temps, factur-x-kit et @lucaapp/zugferd-ts, ont été remesurées ensuite ; toutes les autres mesures ont été prises machine éveillée.
 
@@ -81,18 +81,18 @@ Sur les 26 XML CII valides du corpus, les schematrons officiels (CEN EN 16931 1.
 
 | Signalés | Librairies |
 |---|---|
-| 6, comme la référence | **factur-x (Go)**, @conformo/toolkit, @sweberdev/summand, en16931 (TypeScript, sans distinguer avertissements et erreurs), saxonche + XSLT officiels, erechnung-validator ; getafix aussi, mais par 6 exceptions de lecture et non par des règles |
+| 6, comme la référence | **ZeRechnung (Go)**, @conformo/toolkit, @sweberdev/summand, en16931 (TypeScript, sans distinguer avertissements et erreurs), saxonche + XSLT officiels, erechnung-validator ; getafix aussi, mais par 6 exceptions de lecture et non par des règles |
 | 2, comme le CEN seul | @attestwire/en16931, @kontor-mcp/core, mcp-einvoicing-de, einvoice-validator, en16931 (Rust) |
 | 3 à 20, faux positifs | @ekwo-ai/factur-x (3, des clés IBAN), core-invoice (7), zugferd-rs (7), @lucaapp/zugferd-ts (8), @stafyniaksacha/facturx (12), factur-x Rust (17), factur-x-kit (18), pdf-invoice (20) |
 | 0 | @stackforge-eu/factur-x, @fin.cx/einvoice, factur-x (Python), drafthorse : schéma XSD seul ou règles trop partielles |
 
-Les 104 PDF hybrides sont tous extraits par factur-x et par 15 des 19 autres librairies qui savent extraire (et par lopdf, le plancher Rust). Les autres : @stafyniaksacha/facturx 100, pdf-invoice 101, pycheval 65, pdfa 32.
+Les 104 PDF hybrides sont tous extraits par ZeRechnung et par 15 des 19 autres librairies qui savent extraire (et par lopdf, le plancher Rust). Les autres : @stafyniaksacha/facturx 100, pdf-invoice 101, pycheval 65, pdfa 32.
 
 Détail par librairie :
 
 | Librairie | Langage | XML valides signalés | XML lus | PDF extraits |
 |---|---|---|---|---|
-| **factur-x** | Go | 6/26 | 26/26 | 104/104 |
+| **ZeRechnung** | Go | 6/26 | 26/26 | 104/104 |
 | @attestwire/en16931 | TypeScript | 2/26 | 26/26 | 104/104 |
 | @conformo/toolkit | TypeScript | 6/26 | 26/26 | 104/104 |
 | @ekwo-ai/factur-x | TypeScript | 3/26 | 26/26 | 104/104 |
@@ -124,13 +124,13 @@ Détail par librairie :
 
 ## Résultats
 
-Dans chaque tableau, le meilleur temps de la colonne est en gras et « (×n) » rapporte le temps à celui de factur-x (commit `4194b98`). Les lignes sont triées sur la première colonne de mesure ; « Premier appel » donne la durée du premier appel dans le processus pour cette même colonne (non mesurée pour Go). « échec » : résultat faux ou exception ; « — » : opération que la librairie ne propose pas, ou non mesurée (voir les [particularités connues](#particularités-connues)).
+Dans chaque tableau, le meilleur temps de la colonne est en gras et « (×n) » rapporte le temps à celui de ZeRechnung (commit `4194b98`). Les lignes sont triées sur la première colonne de mesure ; « Premier appel » donne la durée du premier appel dans le processus pour cette même colonne (non mesurée pour Go). « échec » : résultat faux ou exception ; « — » : opération que la librairie ne propose pas, ou non mesurée (voir les [particularités connues](#particularités-connues)).
 
 ### Extraction
 
 | Librairie | Langage | EN 16931, 149 Ko | EN 16931, 1,1 Mo | MINIMUM FNFE, 89 Ko | EXTENDED ZF 2.0, 157 Ko | Premier appel |
 |---|---|---|---|---|---|---|
-| **factur-x** | Go | **28,9 µs** | **34,5 µs** | 10,0 µs | **33,4 µs** | — |
+| **ZeRechnung** | Go | **28,9 µs** | **34,5 µs** | 10,0 µs | **33,4 µs** | — |
 | einvoice-validator | Rust | 32,4 µs (×1,1) | 41,9 µs (×1,2) | 23,8 µs (×2,4) | 38,2 µs (×1,1) | 1,62 ms |
 | lopdf | Rust | 71,6 µs (×2,5) | 94,5 µs (×2,7) | 42,9 µs (×4,3) | 65,0 µs (×1,9) | 678 µs |
 | pdfa | Rust | 77,3 µs (×2,7) | échec | **499 ns** (×0,1) | échec | 154 µs |
@@ -156,7 +156,7 @@ Dans chaque tableau, le meilleur temps de la colonne est en gras et « (×n) » 
 
 | Librairie | Langage | 13 Ko | 19 Ko | 1,3 Mo | Premier appel |
 |---|---|---|---|---|---|
-| **factur-x** | Go | **16,0 µs** | **28,2 µs** | 1,14 ms | — |
+| **ZeRechnung** | Go | **16,0 µs** | **28,2 µs** | 1,14 ms | — |
 | zugferd-rs | Rust | 23,9 µs (×1,5) | 37,0 µs (×1,3) | échec | 1,11 ms |
 | pdf-invoice | Rust | 25,5 µs (×1,6) | 38,8 µs (×1,4) | 1,63 ms (×1,4) | 1,06 ms |
 | core-invoice | Rust | 45,1 µs (×2,8) | 69,3 µs (×2,5) | 3,65 ms (×3,2) | 283 µs |
@@ -181,7 +181,7 @@ Dans chaque tableau, le meilleur temps de la colonne est en gras et « (×n) » 
 
 | Librairie | Langage | Valides signalés /26 | 13 Ko | 19 Ko | 1,3 Mo | Premier appel |
 |---|---|---|---|---|---|---|
-| **factur-x** | Go | 6/26 | **23,3 µs** | 40,8 µs | **755 µs** | — |
+| **ZeRechnung** | Go | 6/26 | **23,3 µs** | 40,8 µs | **755 µs** | — |
 | pdf-invoice | Rust | 20/26 | 25,7 µs (×1,1) | **39,3 µs** (×1,0) | 1,68 ms (×2,2) | 53,4 µs |
 | @ekwo-ai/factur-x | TypeScript | 3/26 | 71,1 µs (×3,1) | 116 µs (×2,9) | 21,20 ms (×28) | 1,67 ms |
 | core-invoice | Rust | 7/26 | 77,4 µs (×3,3) | 120 µs (×2,9) | 5,42 ms (×7,2) | 739 µs |
@@ -210,7 +210,7 @@ Dans chaque tableau, le meilleur temps de la colonne est en gras et « (×n) » 
 
 | Librairie | Langage | 13 Ko | 19 Ko | Premier appel |
 |---|---|---|---|---|
-| **factur-x** | Go | **3,0 µs** | **4,8 µs** | — |
+| **ZeRechnung** | Go | **3,0 µs** | **4,8 µs** | — |
 | zugferd-rs | Rust | 6,7 µs (×2,3) | 11,6 µs (×2,4) | 401 µs |
 | core-invoice | Rust | 10,8 µs (×3,7) | 17,1 µs (×3,6) | 1,58 ms |
 | @ekwo-ai/factur-x | TypeScript | 11,0 µs (×3,7) | — | 450 µs |
@@ -240,7 +240,7 @@ Dans chaque tableau, le meilleur temps de la colonne est en gras et « (×n) » 
 
 | Librairie | Langage | hôte à xref classique | hôte à flux xref | Premier appel |
 |---|---|---|---|---|
-| **factur-x** | Go | **79,4 µs** | **81,9 µs** | — |
+| **ZeRechnung** | Go | **79,4 µs** | **81,9 µs** | — |
 | pdfa | Rust | 87,6 µs (×1,1) | échec | 137 µs |
 | pdf-invoice | Rust | 155 µs (×2,0) | 167 µs (×2,0) | 180 µs |
 | zugferd-rs | Rust | 200 µs (×2,5) | 216 µs (×2,6) | 205 µs |
@@ -262,7 +262,7 @@ Dans chaque tableau, le meilleur temps de la colonne est en gras et « (×n) » 
 
 | Librairie | Langage | 149 Ko | 1,1 Mo | Premier appel |
 |---|---|---|---|---|
-| **factur-x** | Go | **85,6 µs** | **106 µs** | — |
+| **ZeRechnung** | Go | **85,6 µs** | **106 µs** | — |
 | zugferd-pdf | Python | 218 µs (×2,6) | 280 µs (×2,6) | 517 µs |
 | @attestwire/en16931 | TypeScript | 376 µs (×4,4) | 421 µs (×4,0) | 11,79 ms |
 | en16931 | Rust | 482 µs (×5,6) | 818 µs (×7,7) | 497 µs |
@@ -271,7 +271,7 @@ Dans chaque tableau, le meilleur temps de la colonne est en gras et « (×n) » 
 | @conformo/toolkit | TypeScript | 76,88 ms (×898) | 102,65 ms (×965) | 128,97 ms |
 
 
-Les appels mesurés pour chaque librairie et les particularités de chaque harnais sont dans les [tableaux complets de la campagne](https://github.com/ritoon/factur-x/blob/main/bench/polyglot/results/2026-11-17/tables.md#notes-des-harnais).
+Les appels mesurés pour chaque librairie et les particularités de chaque harnais sont dans les [tableaux complets de la campagne](https://github.com/ritoon/zerechnung/blob/main/bench/polyglot/results/2026-11-17/tables.md#notes-des-harnais).
 
 ## Normes appliquées
 
@@ -279,7 +279,7 @@ Ce relevé vient du code des librairies, pas de leur README ; les fichiers et le
 
 | Librairie | Langage | XSD | EN 16931 (CII) | Profils Factur-X | BR-FR | BR-DE (XRechnung) | Peppol BIS 3 en CII | Conteneur PDF/A-3 | UBL |
 |---|---|---|---|---|---|---|---|---|---|
-| **factur-x (ce projet)** | Go | Factur-X 1.09.2 | 793 assertions, CEN 1.3.17 | 229 règles (1.09, 1.09.2) | FNFE-MPE 1.4.0.04 | KoSIT 3.0.2 | 3.0.21 (90 assertions) | 40 contrôles | non au commit mesuré ; oui depuis #34, #38 et #39 (lecture, écriture, validation EN 16931, BR-FR, BR-DE, Peppol) |
+| **ZeRechnung (ce projet)** | Go | Factur-X 1.09.2 | 793 assertions, CEN 1.3.17 | 229 règles (1.09, 1.09.2) | FNFE-MPE 1.4.0.04 | KoSIT 3.0.2 | 3.0.21 (90 assertions) | 40 contrôles | non au commit mesuré ; oui depuis #34, #38 et #39 (lecture, écriture, validation EN 16931, BR-FR, BR-DE, Peppol) |
 | @stackforge-eu/factur-x (94 000/sem.) | TS | Factur-X 1.09 | non | XSD seul | non | non | non | non | non |
 | @e-invoice-eu/core (63 000/sem.) | TS | non | non (génération) | génération | non | génération | non | non | écriture |
 | @conformo/toolkit | TS | oui | CEN 1.3.17 (SaxonJS) | XSD seul | Flux 2, si `country: "FR"` | KoSIT 3.0.2 | UBL seulement | partiel | oui |
@@ -298,7 +298,7 @@ Aucune librairie TypeScript, Python ou Rust ne réunit les règles EN 16931 comp
 - **@conformo/toolkit** (TypeScript) : CEN, KoSIT et BR-FR, UBL, création de PDF/A-3. Il n'a pas le schematron de profil Factur-X, n'applique Peppol qu'en UBL et dépend de SaxonJS (licence Saxonica). Une validation lui prend 73 ms.
 - **erechnung-validator** (Rust) : CEN, KoSIT et schematrons Factur-X des 5 profils. Il n'a ni BR-FR, ni Peppol, ni contrôle du conteneur, ni lecture vers un modèle. Une validation lui prend 34 ms.
 
-Ce que d'autres font et que factur-x ne fait pas : la **conversion en PDF/A-3** du PDF hôte (zugferd-rs, @lucaapp/zugferd-ts, @conformo/toolkit ; mcp-einvoicing-de ajoute un OutputIntent sRGB). La syntaxe **UBL**, que traitent plusieurs librairies (@conformo/toolkit, en16931, zugferd-rs, mcp-einvoicing-de, @lucaapp/zugferd-ts…), manquait à factur-x au commit mesuré ; il la lit, l'écrit et la valide depuis les PR #34, #38 et #39. Le banc ne mesure que le CII.
+Ce que d'autres font et que ZeRechnung ne fait pas : la **conversion en PDF/A-3** du PDF hôte (zugferd-rs, @lucaapp/zugferd-ts, @conformo/toolkit ; mcp-einvoicing-de ajoute un OutputIntent sRGB). La syntaxe **UBL**, que traitent plusieurs librairies (@conformo/toolkit, en16931, zugferd-rs, mcp-einvoicing-de, @lucaapp/zugferd-ts…), manquait à ZeRechnung au commit mesuré ; il la lit, l'écrit et la valide depuis les PR #34, #38 et #39. Le banc ne mesure que le CII.
 
 ## Particularités connues
 
@@ -310,7 +310,7 @@ Ce que d'autres font et que factur-x ne fait pas : la **conversion en PDF/A-3** 
 
 ## Reproduire
 
-Le harnais est versionné dans le dossier [`bench/polyglot`](https://github.com/ritoon/factur-x/tree/main/bench/polyglot), avec son [protocole](https://github.com/ritoon/factur-x/blob/main/bench/polyglot/PROTOCOL.md) et son [README](https://github.com/ritoon/factur-x/blob/main/bench/polyglot/README.md). Chaque langage a son propre dossier, autonome.
+Le harnais est versionné dans le dossier [`bench/polyglot`](https://github.com/ritoon/zerechnung/tree/main/bench/polyglot), avec son [protocole](https://github.com/ritoon/zerechnung/blob/main/bench/polyglot/PROTOCOL.md) et son [README](https://github.com/ritoon/zerechnung/blob/main/bench/polyglot/README.md). Chaque langage a son propre dossier, autonome.
 
 ```bash
 cd bench/polyglot
@@ -322,6 +322,6 @@ cd bench/polyglot
 
 `survey` et `bench` acceptent une liste de langages (`./run.sh bench rust go`). Prérequis : Go 1.26, Node 22 et npm, Python 3.13 (Homebrew), Rust 1.93, et pour zugferd-rs `libxml2` et `libclang`. Les mesures durent environ 45 minutes sur un Apple M4 Pro, dont 18 pour TypeScript à cause des validateurs lents ; les relevés d'exactitude, une dizaine. Les lancer sur une machine au repos, sur secteur ou en mode hautes performances, capot ouvert.
 
-Les sorties brutes de la campagne du 17 novembre 2026 sont dans [`results/2026-11-17/`](https://github.com/ritoon/factur-x/tree/main/bench/polyglot/results/2026-11-17).
+Les sorties brutes de la campagne du 17 novembre 2026 sont dans [`results/2026-11-17/`](https://github.com/ritoon/zerechnung/tree/main/bench/polyglot/results/2026-11-17).
 
-Licences : le harnais est sous licence MIT, comme le dépôt, et ses dépendances ne sont pas importées par factur-x. Certaines ont des licences restrictives : AGPL-3.0 (pdf-invoice), EUPL-1.2 (@stackforge-eu/factur-x, artefacts CEN), licence Saxonica (SaxonJS, utilisé par @conformo, @kontor-mcp et @stafyniaksacha), MPL-2.0 (saxonche).
+Licences : le harnais est sous licence MIT, comme le dépôt, et ses dépendances ne sont pas importées par ZeRechnung. Certaines ont des licences restrictives : AGPL-3.0 (pdf-invoice), EUPL-1.2 (@stackforge-eu/factur-x, artefacts CEN), licence Saxonica (SaxonJS, utilisé par @conformo, @kontor-mcp et @stafyniaksacha), MPL-2.0 (saxonche).

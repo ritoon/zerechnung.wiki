@@ -2,7 +2,7 @@
 
 ## En une phrase
 
-`factur-x` est un package Go qui prend un PDF déjà produit par votre application, y ajoute ce que la norme Factur-X exige (XML CII, métadonnées XMP, pièce jointe associée), et qui sait relire et valider n'importe quelle facture Factur-X, ZUGFeRD ou XRechnung, quel que soit son profil.
+`zerechnung` est un package Go qui prend un PDF déjà produit par votre application, y ajoute ce que la norme Factur-X exige (XML CII, métadonnées XMP, pièce jointe associée), et qui sait relire et valider n'importe quelle facture Factur-X, ZUGFeRD ou XRechnung, quel que soit son profil.
 
 Le package ne dessine pas de facture : le rendu visuel reste le travail de votre moteur PDF.
 
@@ -67,11 +67,11 @@ Ce qui ressort :
   - contrôles du conteneur : cohérence entre le profil du XML, le XMP et le nom de fichier.
 - **Préparer le Royaume-Uni** : lecture et écriture UBL 2.1 au format Peppol BIS Billing 3.0.
 
-Ce que la branche `main` valide aujourd'hui, jeu de règles par jeu de règles, est sur la page [[Ce que valide factur-x|Ce-que-valide-factur-x]].
+Ce que la branche `main` valide aujourd'hui, jeu de règles par jeu de règles, est sur la page [[Ce que valide ZeRechnung|Ce-que-valide-ZeRechnung]].
 
 ### Exigences non fonctionnelles
 
-- **Rapide.** Faire mieux que la meilleure librairie actuelle sur chaque opération : par exemple 40 µs au plus pour extraire le XML d'un PDF de 149 Ko (75 µs aujourd'hui), 100 µs au plus pour parser et valider entièrement une facture EN 16931 de 13 Ko, règles françaises comprises (132 µs aujourd'hui sans ces règles), 150 µs au plus pour l'injection (545 µs aujourd'hui). Mesuré le 16 novembre 2026, factur-x atteint tous ces objectifs : 28 µs pour l'extraction, 32,5 µs pour parser et valider avec les règles françaises, 80 µs pour l'injection. Les objectifs et les résultats détaillés sont sur la page [[Benchmarks]].
+- **Rapide.** Faire mieux que la meilleure librairie actuelle sur chaque opération : par exemple 40 µs au plus pour extraire le XML d'un PDF de 149 Ko (75 µs aujourd'hui), 100 µs au plus pour parser et valider entièrement une facture EN 16931 de 13 Ko, règles françaises comprises (132 µs aujourd'hui sans ces règles), 150 µs au plus pour l'injection (545 µs aujourd'hui). Mesuré le 16 novembre 2026, ZeRechnung atteint tous ces objectifs : 28 µs pour l'extraction, 32,5 µs pour parser et valider avec les règles françaises, 80 µs pour l'injection. Les objectifs et les résultats détaillés sont sur la page [[Benchmarks]].
 - **Pur Go, sans dépendance lourde** : pas de CGO, pas de JVM, pas de binaire externe, pas d'appel réseau. Les schematrons officiels sont en XSLT 2.0 ; nous les compilerons en code Go à la construction plutôt que d'embarquer un moteur XSLT.
 - **Licence MIT**, avec la provenance et la licence de chaque artefact officiel embarqué.
 - **Testé sur le corpus officiel** (ZUGFeRD corpus, exemples FNFE, suites de tests KoSIT et CEN), y compris les cas qui doivent échouer.
