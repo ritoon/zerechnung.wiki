@@ -18,6 +18,7 @@
 |---|---|---|
 | Factur-X / ZUGFeRD | **Factur-X 1.09.2 = ZUGFeRD 2.5.2** | publiée le 04/08/2026, applicable au 01/09/2026 |
 | Syntaxe CII | UN/CEFACT **D22B** (Factur-X ≥ 1.0.07) ; instances D16B acceptées | — |
+| Syntaxe UBL | OASIS **UBL 2.1** (Invoice, CreditNote), liaison EN 16931 de la CEN/TS 16931-3-2 | — |
 | EN 16931-1 | 2017+A1:2019 (référence légale) ; édition 2026 approuvée, non rétrocompatible | 18/03/2026 |
 | Artefacts de validation CEN | **v1.3.17** | 12/10/2026 |
 | Schematrons FNFE (réforme FR) | **France_RFE v1.4.0.04** (fatal à partir du 01/10/2026) | 04/09/2026 |
@@ -25,7 +26,7 @@
 | Spécifications externes DGFiP | v3.2 | 30/04/2026 |
 | XRechnung | **3.0.2** (4.0.0 en pré-version) | 31/08/2026 |
 | KoSIT | schematron 2.6.0, validator 1.6.3, configuration 2026-08-31 | août 2026 |
-| Peppol BIS Billing | 3.0.22 (UBL et CII ; schematron CII inchangé depuis 3.0.21) | — |
+| Peppol BIS Billing | 3.0.22 (UBL et CII ; schematrons inchangés depuis 3.0.21) | — |
 | Mustang (référence Java) | 2.26.0 | 25/08/2026 |
 
 ### Les profils
@@ -198,31 +199,30 @@ Chaque critère cite sa source. Abréviations : **FX** = spécification Factur-X
 
 ## 4. factur-x face à la grille
 
-État de `main` au commit [`e569630`](https://github.com/ritoon/factur-x/commit/e56963062c2bcec365be4083bf0634a4babf009b) du 17/11/2026, après la fusion de la [PR #33](https://github.com/ritoon/factur-x/pull/33) (règles Peppol BIS Billing 3.0), noté sur les 73 critères avec la légende de la [section 5](#5-matrice--qui-couvre-quoi). Chaque écart renvoie à une issue étiquetée [`conformité`](https://github.com/ritoon/factur-x/issues?q=is%3Aissue+label%3Aconformit%C3%A9). La syntaxe UBL 2.1 ([PR #34](https://github.com/ritoon/factur-x/pull/34)) et ses suites (XSD UBL, règles BR-FR et BR-DE propres à UBL) sont en cours et ne sont pas comptées.
+État de `main` au commit [`a4f328a`](https://github.com/ritoon/factur-x/commit/a4f328aaa193295facb50adde529b572b248fa13) du 17/11/2026, après la fusion de la syntaxe UBL 2.1 et de ses suites : lecture, écriture et validation EN 16931 ([PR #34](https://github.com/ritoon/factur-x/pull/34)), schéma XSD UBL 2.1 ([PR #36](https://github.com/ritoon/factur-x/pull/36)), schematrons BR-FR et XRechnung UBL ([PR #38](https://github.com/ritoon/factur-x/pull/38)) et schematron Peppol UBL ([PR #39](https://github.com/ritoon/factur-x/pull/39)). Les 73 critères sont notés avec la légende de la [section 5](#5-matrice--qui-couvre-quoi). Chaque écart renvoie à une issue étiquetée [`conformité`](https://github.com/ritoon/factur-x/issues?q=is%3Aissue+label%3Aconformit%C3%A9).
 
 | Famille | ✅ | 🟡 | ❌ | · |
 |---|---|---|---|---|
-| X — Données XML (19) | 15 | 3 | 1 | |
+| X — Données XML (19) | 16 | 3 | 0 | |
 | P — Conteneur PDF (11) | 9 | 1 | 1 | |
-| R — Lecture et extraction (8) | 6 | 1 | 1 | |
-| W — Écriture (6) | 5 | 0 | 1 | |
+| R — Lecture et extraction (8) | 7 | 1 | 0 | |
+| W — Écriture (6) | 6 | 0 | 0 | |
 | FR — Réforme française (15) | 14 | 0 | 0 | 1 |
 | DE — Allemagne (6) | 1 | 4 | 1 | |
-| UK — Royaume-Uni (2) | 0 | 2 | 0 | |
+| UK — Royaume-Uni (2) | 1 | 1 | 0 | |
 | N — Non fonctionnel (6) | 4 | 2 | 0 | |
-| **Total (73)** | **54** | **13** | **5** | **1** |
+| **Total (73)** | **58** | **12** | **2** | **1** |
 
 ### Reste à faire
 
-Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans perte silencieuse ([#5](https://github.com/ritoon/factur-x/issues/5), [PR #26](https://github.com/ritoon/factur-x/pull/26)), le passage à Factur-X 1.09.2 / ZUGFeRD 2.5.2, avec les XSD 1.09.2, BG-34, BT-215/216 et les règles BR-FXEXT ([#4](https://github.com/ritoon/factur-x/issues/4), [PR #25](https://github.com/ritoon/factur-x/pull/25)), PDF/A-4 ([#6](https://github.com/ritoon/factur-x/issues/6)), les prérequis PDF/A-3 du conteneur vérifiables sans rendu : polices incorporées, JavaScript et actions interdites, cohérence entre `/Info` et le XMP ([#7](https://github.com/ritoon/factur-x/issues/7), [PR #27](https://github.com/ritoon/factur-x/pull/27)), les pièces jointes complémentaires (`/AFRelationship /Supplement`) à l'écriture et leur contrôle ([#9](https://github.com/ritoon/factur-x/issues/9), [PR #29](https://github.com/ritoon/factur-x/pull/29)), l'`/AFRelationship` selon le profil et le pays (« Alternative » seule en Allemagne) à l'écriture et au contrôle ([#10](https://github.com/ritoon/factur-x/issues/10), [PR #31](https://github.com/ritoon/factur-x/pull/31)), les règles Peppol BIS Billing 3.0 sur le CII, appliquées aux factures Peppol ou sur option ([#12](https://github.com/ritoon/factur-x/issues/12), [PR #33](https://github.com/ritoon/factur-x/pull/33) ; l'UBL reste à faire avec [#11](https://github.com/ritoon/factur-x/issues/11), en cours dans la [PR #34](https://github.com/ritoon/factur-x/pull/34)), les profils admis par pays ([#14](https://github.com/ritoon/factur-x/issues/14)), les contrôles Chorus Pro ([#15](https://github.com/ritoon/factur-x/issues/15)) et l'option pour la TVA sur les débits ([#16](https://github.com/ritoon/factur-x/issues/16)) : la famille FR est entièrement couverte.
+Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans perte silencieuse ([#5](https://github.com/ritoon/factur-x/issues/5), [PR #26](https://github.com/ritoon/factur-x/pull/26)), le passage à Factur-X 1.09.2 / ZUGFeRD 2.5.2, avec les XSD 1.09.2, BG-34, BT-215/216 et les règles BR-FXEXT ([#4](https://github.com/ritoon/factur-x/issues/4), [PR #25](https://github.com/ritoon/factur-x/pull/25)), PDF/A-4 ([#6](https://github.com/ritoon/factur-x/issues/6)), les prérequis PDF/A-3 du conteneur vérifiables sans rendu : polices incorporées, JavaScript et actions interdites, cohérence entre `/Info` et le XMP ([#7](https://github.com/ritoon/factur-x/issues/7), [PR #27](https://github.com/ritoon/factur-x/pull/27)), les pièces jointes complémentaires (`/AFRelationship /Supplement`) à l'écriture et leur contrôle ([#9](https://github.com/ritoon/factur-x/issues/9), [PR #29](https://github.com/ritoon/factur-x/pull/29)), l'`/AFRelationship` selon le profil et le pays (« Alternative » seule en Allemagne) à l'écriture et au contrôle ([#10](https://github.com/ritoon/factur-x/issues/10), [PR #31](https://github.com/ritoon/factur-x/pull/31)), les règles Peppol BIS Billing 3.0, appliquées aux factures Peppol ou sur option ([#12](https://github.com/ritoon/factur-x/issues/12), [PR #33](https://github.com/ritoon/factur-x/pull/33) pour le CII, [PR #39](https://github.com/ritoon/factur-x/pull/39) pour l'UBL), la syntaxe UBL 2.1 en lecture, écriture et validation : schéma XSD, règles EN 16931, BR-FR, BR-DE et Peppol des schematrons UBL ([#11](https://github.com/ritoon/factur-x/issues/11), PRs [#34](https://github.com/ritoon/factur-x/pull/34), [#36](https://github.com/ritoon/factur-x/pull/36), [#38](https://github.com/ritoon/factur-x/pull/38) et [#39](https://github.com/ritoon/factur-x/pull/39)), les profils admis par pays ([#14](https://github.com/ritoon/factur-x/issues/14)), les contrôles Chorus Pro ([#15](https://github.com/ritoon/factur-x/issues/15)) et l'option pour la TVA sur les débits ([#16](https://github.com/ritoon/factur-x/issues/16)) : la famille FR est entièrement couverte.
 
 | Thème | Issue | Critères |
 |---|---|---|
 | Version et données | [#18](https://github.com/ritoon/factur-x/issues/18) Valider XRechnung contre le XSD CII D16B et EXTENDED-CTC-FR contre le XSD FNFE | X10, DE1, X7 |
 | Conteneur PDF | [#8](https://github.com/ritoon/factur-x/issues/8) Choisir le périmètre PDF/A : rejet explicite, validation ou conversion | P8, P9 |
 | Règles nationales | [#17](https://github.com/ritoon/factur-x/issues/17) Contrôler la Leitweg-ID (format, clé) et l'adressage GEBA | DE4, DE5 |
-| Autres syntaxes | [#11](https://github.com/ritoon/factur-x/issues/11) Prendre en charge la syntaxe UBL 2.1 (lecture, écriture, validation) ; en cours : [PR #34](https://github.com/ritoon/factur-x/pull/34), non fusionnée | X16, R7, W6, UK1 |
-| | [#13](https://github.com/ritoon/factur-x/issues/13) Lire le XML ZUGFeRD 1.0 (CrossIndustryDocument) | R5 |
+| Autres syntaxes | [#13](https://github.com/ritoon/factur-x/issues/13) Lire le XML ZUGFeRD 1.0 (CrossIndustryDocument) | R5 |
 | Qualité et veille | [#19](https://github.com/ritoon/factur-x/issues/19) Prouver la parité avec KoSIT et Mustang en CI | DE3, N3 |
 | | [#20](https://github.com/ritoon/factur-x/issues/20) Veille réglementaire et points ouverts de la norme | X9, X13, X19, DE6, UK2, N4 |
 
@@ -241,13 +241,13 @@ Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans 
 | X7 | ✅ | Deux graphies de l'identifiant, schéma EXTENDED, BR-FR sur option | [#18](https://github.com/ritoon/factur-x/issues/18) pour le XSD FNFE |
 | X8 | ✅ | `xrechnung.xml`, BR-DE appliquées d'office, niveaux KoSIT des scénarios extension et CVD | |
 | X9 | 🟡 | BT-24 écrit selon le profil, détection tolérante des variantes ; `urn:cen.eu:en16931:2026` est lu comme EN 16931:2017 | [#20](https://github.com/ritoon/factur-x/issues/20) |
-| X10 | 🟡 | XSD Factur-X 1.09.2 compilés pour les cinq profils ; ni D16B pour XRECHNUNG, ni XSD FNFE pour EXTENDED-CTC-FR | [#18](https://github.com/ritoon/factur-x/issues/18) |
-| X11 | ✅ | 793 assertions CEN v1.3.17 et 229 règles Factur-X : schematrons MINIMUM et BASIC WL 1.09, 61 règles BR-FXEXT-* d'EXTENDED 1.09.2 | [#4](https://github.com/ritoon/factur-x/issues/4) (fermée) |
+| X10 | 🟡 | XSD Factur-X 1.09.2 compilés pour les cinq profils ; XSD OASIS UBL 2.1 d'Invoice et CreditNote pour l'UBL (contenu des extensions non vérifié) ; ni D16B pour XRECHNUNG en CII, ni XSD FNFE pour EXTENDED-CTC-FR | [#18](https://github.com/ritoon/factur-x/issues/18) |
+| X11 | ✅ | CII : 793 assertions CEN v1.3.17 et 229 règles Factur-X (schematrons MINIMUM et BASIC WL 1.09, 61 règles BR-FXEXT-* d'EXTENDED 1.09.2). UBL : règles métier et listes de codes avec les contextes et les tests des artefacts CEN UBL, et 759 règles de syntaxe UBL-CR, UBL-SR et UBL-DT | [#4](https://github.com/ritoon/factur-x/issues/4) (fermée) |
 | X12 | ✅ | XSD par profil et éléments « not used » ; `cii.Marshal` n'écrit que ce que le profil autorise | |
 | X13 | ✅ | Listes CEN v1.3.17 générées par `go generate` ; mise à jour du 15/11/2026 à suivre | [#20](https://github.com/ritoon/factur-x/issues/20) |
 | X14 | ✅ | Décimaux exacts, BR-CO, BR-DEC, BR-FR-DEC | |
 | X15 | ✅ | BR-CL-01, BR-FR-04, BR-DE-17 | |
-| X16 | ❌ | CII seulement ; UBL 2.1 en cours ([PR #34](https://github.com/ritoon/factur-x/pull/34), non fusionnée) | [#11](https://github.com/ritoon/factur-x/issues/11) |
+| X16 | ✅ | `ubl.Parse` et `ubl.Marshal` : Invoice et CreditNote UBL 2.1 dans le même modèle que le CII (liaison CEN/TS 16931-3-2) ; syntaxe détectée d'après l'élément racine par `validate` et la CLI ; un UBL embarqué dans un PDF Factur-X est refusé | [#11](https://github.com/ritoon/factur-x/issues/11) |
 | X17 | ✅ | BG-24 lu et écrit (base64), BR-FR-17/18, BR-DE-22 | |
 | X18 | ✅ | `ParentLineID`, `LineStatusReasonCode`, totaux qui ignorent GROUP et INFORMATION, BR-FR-MV-* | |
 | X19 | 🟡 | Suivi, rien à implémenter tant que les textes ne sont pas publiés | [#20](https://github.com/ritoon/factur-x/issues/20) |
@@ -277,8 +277,8 @@ Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans 
 | R3 | ✅ | XMP Factur-X, ZUGFeRD 2.0 et 1.0 ; cohérence avec BT-24 et le nom du fichier (PDF-23, PDF-24) | |
 | R4 | ✅ | Jeu EN 16931 complet ; données métier EXTENDED en champs typés (parties, livraison, commandes, taux de change, frais logistiques, remises sur le prix, produits inclus) ; les 358 chemins du XSD EXTENDED sans champ (attributs de liste, contacts détaillés, conditions d'escompte…) sont conservés comme extensions, listés par `Unmodeled` et réécrits à leur place | [#5](https://github.com/ritoon/factur-x/issues/5) (fermée) |
 | R5 | 🟡 | XMP reconnu, XML extrait mais pas lu (`ErrNotCII`) | [#13](https://github.com/ritoon/factur-x/issues/13) |
-| R6 | ✅ | `cii.Parse`, `validate.XML` | |
-| R7 | ❌ | En cours ([PR #34](https://github.com/ritoon/factur-x/pull/34), non fusionnée) | [#11](https://github.com/ritoon/factur-x/issues/11) |
+| R6 | ✅ | `cii.Parse`, `ubl.Parse`, `validate.XML` | |
+| R7 | ✅ | `ubl.Parse` ; les 73 factures UBL du corpus (`XML-Rechnung/UBL`) et de la suite KoSIT sont lues, réécrites et relues dans le même modèle | [#11](https://github.com/ritoon/factur-x/issues/11) |
 | R8 | ✅ | `xrechnung.xml` en hybride, PDF non PDF/A et PDF/A-4 lus et contrôlés | [#6](https://github.com/ritoon/factur-x/issues/6) (fermée) |
 
 **W — Écriture**
@@ -290,7 +290,7 @@ Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans 
 | W3 | ✅ | `Create` (l'hôte doit déjà être PDF/A-2 ou PDF/A-3) | |
 | W4 | ✅ | Nom du fichier, `ConformanceLevel` et `AFRelationship` déduits du profil ; `Embed` et `Create` refusent une `AFRelationship` que le profil ou le pays du vendeur exclut (autre chose que `Data` pour MINIMUM et BASIC WL, autre chose qu'`Alternative` pour XRECHNUNG ou un vendeur en Allemagne) | [#10](https://github.com/ritoon/factur-x/issues/10), [PR #31](https://github.com/ritoon/factur-x/pull/31) |
 | W5 | ✅ | `Calculate` : BT-131, BT-106 à BT-115, ventilation BG-23, arrondis à deux décimales | |
-| W6 | ❌ | En cours ([PR #34](https://github.com/ritoon/factur-x/pull/34), non fusionnée) | [#11](https://github.com/ritoon/factur-x/issues/11) |
+| W6 | ✅ | `ubl.Marshal` : CreditNote pour un code d'avoir, ordre du schéma UBL 2.1, BT-24 conservé (EN 16931, XRechnung, Peppol, EXTENDED-CTC-FR) ; option `Strict` qui liste les données que la liaison UBL ne porte pas | [#11](https://github.com/ritoon/factur-x/issues/11) |
 
 **FR — Réforme française**
 
@@ -301,7 +301,7 @@ Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans 
 | FR3 | ✅ | BT-23 (`BusinessProcess`), pas de champ séparé | |
 | FR4 | ✅ | BT-8 = 5 en CII (3 en UBL) d'après la règle G1.43 de la DGFiP, constante `invoice.TaxPointDebits` ; obligation non contrôlable, la facture ne disant pas s'il y a option (la DGFiP le note) | [#16](https://github.com/ritoon/factur-x/issues/16) (fermée) |
 | FR5 | ✅ | BT-72 et adresse de livraison BG-15 | |
-| FR6 | ✅ | 59/59 règles, 170 assertions | |
+| FR6 | ✅ | 59/59 règles : 170 assertions du schematron CII ; en UBL, 173 assertions du schematron UBL (identifiants scindés ou renommés, dates BR-FR-03 sur BT-134 et BT-135) | |
 | FR7 | ✅ | FR-PROFILE-01 (MINIMUM, erreur), FR-PROFILE-02 (BASIC, avertissement), FR-PROFILE-03 (BASIC WL, erreur sur option `RejectBasicWL` tant qu'aucune date de fin n'est publiée) | [#14](https://github.com/ritoon/factur-x/issues/14) (fermée) |
 | FR8 | ✅ | Jeu `ChorusPro` (CPRO-01 à 08) : SIRET de la structure publique en BT-46 ou BT-47 avec clé de Luhn, code service et numéro d'engagement selon le paramétrage de l'annuaire (`PublicBuyer`), longueurs et caractères admis, type 751 refusé, numéro de facture de 20 caractères au plus ; l'existence du SIRET et du code service dans l'annuaire ne se contrôle pas hors ligne | [#15](https://github.com/ritoon/factur-x/issues/15) (fermée) |
 | FR9 | ✅ | BR-FR-05, 06, 20, 31 | |
@@ -316,7 +316,7 @@ Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans 
 
 | ID | État | Constat | Issue |
 |---|---|---|---|
-| DE1 | 🟡 | 52 assertions BR-DE, BR-DEX, BR-TMP ; toutes les factures CII de la suite KoSIT passent les règles BR-DE ; CII contrôlée contre le schéma Factur-X EN 16931, pas contre le XSD D16B | [#18](https://github.com/ritoon/factur-x/issues/18) |
+| DE1 | 🟡 | BR-DE, BR-DEX, BR-TMP : 52 assertions du schematron CII, 57 du schematron UBL (dont BR-DE-1, BR-DE-23-a à 25-a, BR-DEX-10 à 14, PEPPOL-EN16931-R043) ; les factures CII et UBL de la suite KoSIT passent les règles BR-DE ; l'UBL est contrôlé contre le XSD UBL 2.1, mais le CII contre le schéma Factur-X EN 16931, pas contre le XSD D16B | [#18](https://github.com/ritoon/factur-x/issues/18) |
 | DE2 | ✅ | Aligné sur ZUGFeRD 2.5.2 (= Factur-X 1.09.2) ; 2.0, 2.1 et 2.4 lus ; MINIMUM et BASIC WL signalés pour un vendeur allemand (DE-PROFILE-01) | [#4](https://github.com/ritoon/factur-x/issues/4) (fermée) |
 | DE3 | 🟡 | Mêmes résultats que la référence sur le corpus, mesurés en local ; pas de comparaison KoSIT ni Mustang en CI | [#19](https://github.com/ritoon/factur-x/issues/19) |
 | DE4 | ❌ | BR-DE-15 exige BT-10 sans en contrôler le format ni la clé | [#17](https://github.com/ritoon/factur-x/issues/17) |
@@ -327,7 +327,7 @@ Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans 
 
 | ID | État | Constat | Issue |
 |---|---|---|---|
-| UK1 | 🟡 | Règles Peppol BIS Billing 3.0 sur le CII : les 90 assertions du schematron CII 3.0.21 (PEPPOL-EN16931-R, PEPPOL-COMMON-R, listes de codes, règles nationales NO, DK, IT, SE, NL), appliquées quand BT-24 est Peppol ou sur option (`validate.Peppol`), jamais d'office ; les 351 tests unitaires CII officiels passent. Pas d'UBL, la syntaxe des échanges Peppol (en cours, [PR #34](https://github.com/ritoon/factur-x/pull/34)) | [#11](https://github.com/ritoon/factur-x/issues/11), [#12](https://github.com/ritoon/factur-x/issues/12), [PR #33](https://github.com/ritoon/factur-x/pull/33) |
+| UK1 | ✅ | Règles Peppol BIS Billing 3.0 de la syntaxe de la facture : 90 assertions du schematron CII, 165 du schematron UBL vérifiées sur le document UBL (dont 76 propres à l'UBL : éléments vides, devise unique, motifs d'exonération, règles nationales GR, IS et DE), appliquées quand BT-24 est Peppol ou sur option (`validate.Peppol`), jamais par `Auto` ; les 351 tests unitaires CII et les 678 tests unitaires UBL officiels passent, et les 26 exemples officiels sont valides | [#12](https://github.com/ritoon/factur-x/issues/12), PRs [#33](https://github.com/ritoon/factur-x/pull/33) et [#39](https://github.com/ritoon/factur-x/pull/39) |
 | UK2 | 🟡 | Suivi | [#20](https://github.com/ritoon/factur-x/issues/20) |
 
 **N — Non fonctionnel**
@@ -336,8 +336,8 @@ Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans 
 |---|---|---|---|
 | N1 | ✅ | Bibliothèque standard uniquement | |
 | N2 | ✅ | MIT ; artefacts officiels non embarqués, provenance et licences dans le README | |
-| N3 | 🟡 | Corpus officiel, suite KoSIT et cas négatifs écrits à la main, mais les tests sur artefacts ne tournent pas en CI | [#19](https://github.com/ritoon/factur-x/issues/19) |
-| N4 | 🟡 | Catalogue EN 16931, listes de codes et tables de schéma (XSD 1.09.2) générés ; règles FR, DE et Factur-X à la main | [#20](https://github.com/ritoon/factur-x/issues/20) |
+| N3 | 🟡 | Corpus officiel (CII et UBL), suite KoSIT, tests unitaires Peppol CII et UBL, cas négatifs écrits à la main, mais les tests sur artefacts ne tournent pas en CI | [#19](https://github.com/ritoon/factur-x/issues/19) |
+| N4 | 🟡 | Catalogues EN 16931 du CII et de l'UBL, listes de codes et tables de schéma (XSD Factur-X 1.09.2, XSD UBL 2.1) générés ; règles FR, DE, Peppol et Factur-X à la main | [#20](https://github.com/ritoon/factur-x/issues/20) |
 | N5 | ✅ | Voir [[Benchmarks]] | |
 | N6 | ✅ | Règles réécrites en Go, catalogue CEN généré, alignement vérifié par les tests | |
 
@@ -358,13 +358,13 @@ Légende : ✅ complet · 🟡 partiel · ❌ absent · `·` hors périmètre de
 | X7 EXTENDED-CTC-FR | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | X8 XRECHNUNG | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ? | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ? | ❌ |
 | X9 BT-24 et détection | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 |
-| X10 XSD par profil | 🟡 1.09.2 | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | 🟡 | ❌ | ✅ | ❌ | ❌ | ❌ |
-| X11 Règles EN 16931 | ✅ avec BR-FXEXT | 🟡 182/200 | 🟡 ~254 | ❌ | 🟡 28 | 🟡 | ✅ officiel | ✅ CEN | ✅ | ✅ officiel | 🟡 | 🟡 60 | 🟡 |
+| X10 XSD par profil | 🟡 1.09.2, UBL 2.1 | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | 🟡 | ❌ | ✅ | ❌ | ❌ | ❌ |
+| X11 Règles EN 16931 | ✅ CII et UBL, avec BR-FXEXT | 🟡 182/200 | 🟡 ~254 | ❌ | 🟡 28 | 🟡 | ✅ officiel | ✅ CEN | ✅ | ✅ officiel | 🟡 | 🟡 60 | 🟡 |
 | X12 Restrictions par profil | ✅ | 🟡 | ❌ | ❌ | ? | ? | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ? |
 | X13 Listes de codes | ✅ | ❌ | ✅ | 🟡 | ? | ? | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 |
 | X14 Arithmétique | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | ✅ | 🟡 float64 | ✅ | ✅ | ✅ | 🟡 | 🟡 float64 |
 | X15 Types de document | ✅ | ✅ | ✅ | 🟡 | ? | ? | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 |
-| X16 UBL 2.1 | ❌ | ✅ | ✅ | 🟡 | ✅ | ? | 🟡 | ✅ | ? | ❌ | ✅ | 🟡 | ❌ |
+| X16 UBL 2.1 | ✅ | ✅ | ✅ | 🟡 | ✅ | ? | 🟡 | ✅ | ? | ❌ | ✅ | 🟡 | ❌ |
 | X17 Pièces jointes BG-24 | ✅ | ✅ | ✅ | ❌ | ✅ | ? | ? | 🟡 | ? | 🟡 | ✅ | ✅ | ❌ |
 
 gopdfattach et pdfcpu traitent le XML comme un fichier opaque : critères X hors périmètre.
@@ -396,7 +396,7 @@ gobl.de (pas de PDF) et papierleicht (validateur) sont hors périmètre pour P1 
 | R4 Modèle typé | ✅ EN 16931 et EXTENDED | ✅ ~150 BT | ✅ | 🟡 ~45 BT | 🟡 GOBL | ? | ❌ | ✅ ~150 BT | ❌ | ❌ | ✅ | ✅ 168 BT | 🟡 | · | · |
 | R5 ZUGFeRD 1.0 | 🟡 XMP seul | ❌ | ❌ | ❌ | ? | ? | ❌ | 🟡 | 🟡 | 🟡 | ✅ | ? | ? | · | · |
 | R6 XML seul | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ❌ | ✅ | ✅ | ✅ | · | · |
-| R7 Lecture UBL | ❌ | ✅ | ✅ | ✅ | ✅ | ? | 🟡 | ✅ | ? | ❌ | ✅ | 🟡 | ? | · | · |
+| R7 Lecture UBL | ✅ | ✅ | ✅ | ✅ | ✅ | ? | 🟡 | ✅ | ? | ❌ | ✅ | 🟡 | ? | · | · |
 | W1 Modèle ou builder | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | · | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | · | · |
 | W2 CII selon le profil | ✅ | 🟡 | ❌ | ❌ | ? | ? | · | 🟡 | ❌ | ❌ | 🟡 | ? | ? | · | · |
 | W3 Factur-X complet | ✅ | ❌ | 🟡 | 🟡 | ❌ | 🟡 | · | ✅ | 🟡 | ✅ | 🟡 | ❌ | ? | 🟡 | ❌ |
@@ -412,10 +412,10 @@ gobl.de (pas de PDF) et papierleicht (validateur) sont hors périmètre pour P1 
 | FR6 Règles BR-FR (sur 59) | 59 | 0 | 0 | 0 | · | 26 | 0 | 0 | 0 | 0 | 1 | 3 | 4 |
 | FR7 Profils admis en France | ✅ | ❌ | ❌ | ❌ | · | 🟡 | ❌ | ❌ | ❌ | ❌ | ? | ? | 🟡 |
 | FR8 Chorus Pro | ✅ | 🟡 | ? | ? | · | ? | ❌ | 🟡 | ❌ | ❌ | ? | 🟡 | 🟡 |
-| DE1 XRechnung 3.0.2 (BR-DE) | 🟡 52, sans XSD D16B | 🟡 26/49 | 🟡 23/37 | 🟡 | 🟡 ~22 | ? | ✅ 31 | ✅ | 🟡 31 | ✅ | ❌ | ? | ? |
+| DE1 XRechnung 3.0.2 (BR-DE) | 🟡 52 CII, 57 UBL, sans XSD D16B | 🟡 26/49 | 🟡 23/37 | 🟡 | 🟡 ~22 | ? | ✅ 31 | ✅ | 🟡 31 | ✅ | ❌ | ? | ? |
 | DE2 ZUGFeRD 2.4 à 2.5.2 | ✅ 2.5.2 | 🟡 | ? | ? | 🟡 | ? | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ? | ? |
 | DE3 Parité KoSIT et Mustang | 🟡 local | 🟡 | 🟡 | ❌ | 🟡 | ❌ | ✅ prouvée en CI | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ❌ |
-| UK1 Peppol BIS 3.0 | 🟡 90, CII seul | 🟡 9/84 | 🟡 15/23 | ? | ? | ? | ❌ | ✅ | ? | 🟡 | 🟡 | ? | ? |
+| UK1 Peppol BIS 3.0 | ✅ 90 CII, 165 UBL | 🟡 9/84 | 🟡 15/23 | ? | ? | ? | ❌ | ✅ | ? | 🟡 | 🟡 | ? | ? |
 
 ### Non fonctionnel
 
@@ -452,7 +452,7 @@ dotwave, litho, gopdfattach et pdfcpu n'exposent pas de validation XML seule.
 
 ### Parsing : XML CII acceptés
 
-Toutes les librairies qui ont un parseur lisent les 26 XML (speedata, andee, dotwave, gobl.de, angelo, DCNWS, kanjo, taha, fX), factur-x aussi. Lire n'est pas comprendre : fX perd la ventilation TVA, taha arrondit les montants. factur-x réécrit en EXTENDED l'arbre complet de 145 des 147 XML CII qu'il lit (XML du corpus, XML extraits de ses PDF hybrides, exemples du dépôt) ; les 2 autres contiennent des données qu'aucun profil Factur-X n'admet, et l'écriture le signale.
+Toutes les librairies qui ont un parseur lisent les 26 XML (speedata, andee, dotwave, gobl.de, angelo, DCNWS, kanjo, taha, fX), factur-x aussi. Lire n'est pas comprendre : fX perd la ventilation TVA, taha arrondit les montants. factur-x réécrit en EXTENDED l'arbre complet de 145 des 147 XML CII qu'il lit (XML du corpus, XML extraits de ses PDF hybrides, exemples du dépôt) ; les 2 autres contiennent des données qu'aucun profil Factur-X n'admet, et l'écriture le signale. En UBL, il lit les 73 factures du corpus (`XML-Rechnung/UBL`, 28) et de la suite KoSIT (45), les réécrit et les relit dans le même modèle ; toutes respectent le schéma UBL 2.1 et ne donnent que les 3 erreurs attendues (BR-CL-25 sur les deux exemples au schéma 9958, comme en CII, et l'exemple `not_validating…`, invalide à dessein).
 
 ### Extraction : PDF dont le XML est extrait
 
