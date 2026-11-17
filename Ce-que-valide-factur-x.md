@@ -1,4 +1,4 @@
-> État au 17 novembre 2026, branche `main` au commit [`a4f328a`](https://github.com/ritoon/factur-x/commit/a4f328aaa193295facb50adde529b572b248fa13) ; le schéma des factures XRECHNUNG et EXTENDED-CTC-FR, au commit [`6f892aa`](https://github.com/ritoon/factur-x/commit/6f892aa908cd620fe8f2e095587daece3b3ca74d) ([PR #45](https://github.com/ritoon/factur-x/pull/45)) ; le contrôle de la Leitweg-ID et de la GEBA, au commit [`3905159`](https://github.com/ritoon/factur-x/commit/3905159be08fa1707e073a74f2427145b050bff8) ([PR #42](https://github.com/ritoon/factur-x/pull/42)). Cette page liste les normes et les jeux de règles que factur-x applique réellement, d'après le code : version de l'artefact officiel, nombre de règles du catalogue, profils couverts, conditions d'application et limites connues. Seul ce qui est fusionné dans `main` y est présenté comme validé ; le travail en cours est signalé à part. La comparaison avec la norme complète et avec les autres librairies est sur la page [[Grille de la norme|Grille-de-la-norme]].
+> État au 17 novembre 2026, branche `main` au commit [`a4f328a`](https://github.com/ritoon/factur-x/commit/a4f328aaa193295facb50adde529b572b248fa13) ; le schéma des factures XRECHNUNG et EXTENDED-CTC-FR, au commit [`6f892aa`](https://github.com/ritoon/factur-x/commit/6f892aa908cd620fe8f2e095587daece3b3ca74d) ([PR #45](https://github.com/ritoon/factur-x/pull/45)) ; le contrôle de la Leitweg-ID et de la GEBA, au commit [`3905159`](https://github.com/ritoon/factur-x/commit/3905159be08fa1707e073a74f2427145b050bff8) ([PR #42](https://github.com/ritoon/factur-x/pull/42)) ; les tests sur les artefacts officiels et la parité avec KoSIT et Mustang, en CI depuis le commit [`d63e792`](https://github.com/ritoon/factur-x/commit/d63e792cfeaae64aa10c44ae1be4e27cbb1f0daf) ([PR #44](https://github.com/ritoon/factur-x/pull/44)). Cette page liste les normes et les jeux de règles que factur-x applique réellement, d'après le code : version de l'artefact officiel, nombre de règles du catalogue, profils couverts, conditions d'application et limites connues. Seul ce qui est fusionné dans `main` y est présenté comme validé ; le travail en cours est signalé à part. La comparaison avec la norme complète et avec les autres librairies est sur la page [[Grille de la norme|Grille-de-la-norme]].
 
 ## Sommaire
 
@@ -108,7 +108,7 @@ Depuis la [PR #37](https://github.com/ritoon/factur-x/pull/37), l'ajout de `Germ
 - **UBL** : schematron `XRechnung-UBL-validation.sch` 3.0.2, vérifié sur le document UBL ([PR #38](https://github.com/ritoon/factur-x/pull/38)) : 57 assertions, 34 de la CIUS, 14 de l'extension, 8 CVD et PEPPOL-EN16931-R043. Règles dont le contexte ou le test diffère du CII : BR-DE-1 (`cac:PaymentMeans`), BR-DE-23-a à 25-a, BR-DE-30 et 31 (mandat SEPA), BR-TMP-2, BR-DE-16 ; propres à l'UBL : BR-TMP-6, BR-DEX-02, 03 et 09 à 14 ; sans équivalent UBL : BR-TMP-3, 4, 5, 7 et BR-DEX-15.
 - **Identifiants** ([PR #42](https://github.com/ritoon/factur-x/pull/42)) : le schematron exige BT-10 et admet les schémas 0204 et 0246 sans en contrôler la forme. `Germany` ajoute quatre avertissements, aux identifiants propres au package. DE-LEITWEG-01 et DE-LEITWEG-02 portent sur BT-10 et sur BT-34 et BT-49 de schéma 0204 : format de la Formatspezifikation Leitweg-ID 2.0.2 (Grobadressierung de 2, 3, 5, 8, 9 ou 12 chiffres commençant par un code de Land 01 à 16 ou 99, Feinadressierung facultative de 1 à 30 lettres ou chiffres) et chiffres de contrôle MOD 97-10. DE-GEBA-01 et DE-GEBA-02 portent sur BT-34 et BT-49 de schéma 0246 : format de la GEBA Formatspezifikation 1.0.1 (W-IdNr, Unterscheidungsmerkmal et sous-adresse facultatifs) et chiffre de contrôle MOD 11,10 de la W-IdNr. Une valeur mal formée n'est pas soumise au contrôle de clé ; le message de clé donne la valeur attendue.
 - **Profils** : BR-DE s'applique d'office aux factures XRECHNUNG ; `Auto` ne l'applique pas à une facture ZUGFeRD, pour laquelle seul DE-PROFILE-01 est ajouté (vendeur en Allemagne).
-- **Limites** : une facture XRECHNUNG B2B dont BT-10 porte une autre référence qu'une Leitweg-ID reçoit DE-LEITWEG-01, qu'elle peut ignorer ; les identifiants de partie et d'entité juridique (BT-29, BT-46, BT-47…) de schéma 0204 ou 0246 ne sont pas contrôlés ; parité avec KoSIT et Mustang mesurée en local, pas en CI ([#19](https://github.com/ritoon/factur-x/issues/19)). Le schematron est reproduit tel qu'écrit, y compris ses particularités (BR-DE-16 comparé à la chaîne entière, listes de codes étendues qui laissent passer un `schemeID` vide, BR-TMP-3 qui compare les quantités de base comme des chaînes). Les règles UBL n'ont pas été confrontées à une exécution du schematron officiel ; les factures UBL de la suite KoSIT les passent toutes. Le jeu n'écrit pas les règles Peppol que les schematrons XRechnung incorporent, sauf PEPPOL-EN16931-R043 en UBL : une facture UBL vérifiée avec `Germany` et `Peppol` voit R043 signalée par chacun.
+- **Limites** : une facture XRECHNUNG B2B dont BT-10 porte une autre référence qu'une Leitweg-ID reçoit DE-LEITWEG-01, qu'elle peut ignorer ; les identifiants de partie et d'entité juridique (BT-29, BT-46, BT-47…) de schéma 0204 ou 0246 ne sont pas contrôlés. Les BR-DE sont confrontées à KoSIT en CI, sur les factures XRechnung CII et UBL du corpus et de la suite KoSIT : mêmes erreurs sur les 128 factures comparées (section 6). Le schematron est reproduit tel qu'écrit, y compris ses particularités (BR-DE-16 comparé à la chaîne entière, listes de codes étendues qui laissent passer un `schemeID` vide, BR-TMP-3 qui compare les quantités de base comme des chaînes). Les règles UBL n'ont pas été confrontées à une exécution du schematron officiel ; les factures UBL de la suite KoSIT les passent toutes. Le jeu n'écrit pas les règles Peppol que les schematrons XRechnung incorporent, sauf PEPPOL-EN16931-R043 en UBL : une facture UBL vérifiée avec `Germany` et `Peppol` voit R043 signalée par chacun.
 
 ### Peppol BIS Billing 3.0 (`Peppol`)
 
@@ -148,7 +148,7 @@ Depuis la [PR #37](https://github.com/ritoon/factur-x/pull/37), l'ajout de `Germ
 | Contenu des extensions UBL (`ext:ExtensionContent`) | Espace de noms et nombre des éléments vérifiés, contenu non (xmldsig, XAdES non compilés) | — |
 | XML ZUGFeRD 1.0 (`CrossIndustryDocument`) | XMP reconnu et contrôlé, XML extrait mais ni lu ni validé : `validate` renvoie une seule erreur de syntaxe (CII) | [#13](https://github.com/ritoon/factur-x/issues/13) |
 | Conformité PDF/A complète | Prérequis vérifiables sans rendu seulement | [#8](https://github.com/ritoon/factur-x/issues/8) |
-| Parité avec KoSIT et Mustang en CI | Mesurée en local sur le corpus et la suite KoSIT (section 6), pas en CI ; les règles BR-FR et BR-DE des schematrons UBL n'ont pas été confrontées à une exécution des schematrons officiels | [#19](https://github.com/ritoon/factur-x/issues/19) |
+| Règles BR-FR du schematron UBL | Vérifiées par des tests de mutation, pas confrontées à une exécution du schematron officiel. Les BR-DE le sont, à KoSIT, par le job de parité (section 6) | — |
 | EN 16931:2026, prochaine version Factur-X, listes de codes du 15/11/2026 | Suivi, rien à implémenter tant que les textes ne sont pas publiés ou intégrés | [#20](https://github.com/ritoon/factur-x/issues/20) |
 | Annuaire Chorus Pro, plateformes agréées, cycle de vie CDAR, e-reporting | Hors ligne ou hors périmètre | — |
 
@@ -169,7 +169,7 @@ Seuls les contrôles Chorus Pro passent encore par une vue CII du document UBL.
 
 ## 6. Tests sur les artefacts officiels
 
-`go test ./...` n'a besoin que du dépôt. La CI l'exécute avec `-race` sur Go 1.24 et sur la dernière version, après `gofmt` et `go vet`, et fait tourner 30 secondes de fuzzing sur le lecteur PDF, le codec Flate, le lecteur XML et la lecture de BT-24. Les artefacts officiels ne sont pas dans le dépôt : les tests qui s'en servent s'activent par des variables d'environnement et ne tournent pas en CI ([#19](https://github.com/ritoon/factur-x/issues/19)).
+`go test ./...` n'a besoin que du dépôt. La CI l'exécute avec `-race` sur Go 1.24 et sur la dernière version, après `gofmt` et `go vet`, et fait tourner 30 secondes de fuzzing sur le lecteur PDF, le codec Flate, le lecteur XML et la lecture de BT-24. Les artefacts officiels ne sont pas dans le dépôt : les tests qui s'en servent s'activent par des variables d'environnement. Depuis la [PR #44](https://github.com/ritoon/factur-x/pull/44), le workflow [Conformité](https://github.com/ritoon/factur-x/actions/workflows/conformance.yml) les récupère à des versions figées (commit pour les dépôts, SHA-256 pour les fichiers) avec `conformance/fetch.sh`, à chaque push sur `main` et à chaque pull request, et lance `go test ./...` avec les 9 variables : le job échoue si un seul test est ignoré. Un second job compare factur-x à KoSIT et Mustang ([ci-dessous](#parité-avec-kosit-et-mustang)).
 
 ### Ce que chaque variable active
 
@@ -181,7 +181,8 @@ Seuls les contrôles Chorus Pro passent encore par une vue CII du document UBL.
 | | | `TestCorpus` (Factur-X) | Aucune erreur des règles de profil, sauf une exception connue (`Facture_UE_BASICWL.xml`, exemple FNFE de 2017 sans date de livraison : BR-IC-11 et BR-IC-12) |
 | | | `TestCorpus` (BR-DE) | Les factures du corpus qui se déclarent XRechnung 3.0 (BT-24) n'ont aucune erreur BR-DE, sauf l'échantillon `fail`, qui doit donner exactement BR-DE-18 ; toute règle signalée est au catalogue |
 | | | `TestCorpus` (BR-FR) | Pas de panique, toute règle signalée est au catalogue. Pas de verdict attendu : les exemples du corpus ne sont pas des factures de la réforme française |
-| | | `TestCorpusRoundTrip` (`cii`) | Tout XML CII se lit ; ZUGFeRD 1.0 est refusé explicitement ; la réécriture dans le profil puis la relecture redonnent le même modèle, une deuxième écriture est identique à la première ; sans perte signalée, l'arbre complet du document d'origine se retrouve dans le XML réécrit, dans son profil et en EXTENDED. Avec `FX_XSD`, chaque XML écrit est vérifié contre les XSD d'origine |
+| | | `TestCorpusRoundTrip` (`cii`) | Tout XML CII se lit, ZUGFeRD 1.0 compris (vue CII D16B) ; la réécriture dans le profil puis la relecture redonnent le même modèle, une deuxième écriture est identique à la première ; sans perte signalée, l'arbre complet du document d'origine se retrouve dans le XML réécrit, dans son profil et en EXTENDED. Avec `FX_XSD`, chaque XML écrit est vérifié contre les XSD d'origine ; seule est admise l'absence de ventilation de TVA (BG-23) quand la source n'en a pas, ce qui arrive sur 4 factures ZUGFeRD 1.0 : `Marshal` n'invente pas ce groupe |
+| | | `TestOfficialNegativeCases` (racine) | Les 24 factures de `ZUGFeRDv2/fail` et les 2 exemples `not_validating` de `XML-Rechnung` lèvent les règles que lèvent KoSIT et Mustang. Trois n'ont pas d'erreur, chacune avec sa raison : une police PDF/A que seul veraPDF contrôle, un prix net incohérent qu'aucune règle EN 16931 ne vérifie, un exemple où aucune référence ne trouve d'erreur. Une facture ajoutée au dossier `fail` doit y être décrite |
 | | | `TestDifferentialFiles`, `FuzzParse` (`internal/xmltree`) | Le lecteur XML accepte les mêmes documents qu'`encoding/xml` et donne le même arbre. Avec le corpus, ce paquet prend environ 8 minutes |
 | `FX_CORPUS_XML` | XML extraits des PDF valides du corpus : `ZUGFeRDv1/correct`, `ZUGFeRDv2/correct` et `XML-Rechnung/FX` (125 fichiers), à la même place relative, avec l'extension `.xml` | `TestCorpusXML` (EN 16931), et les tests ci-dessus qui lisent aussi ce dossier | Les 104 XML CII extraits n'ont que les erreurs attendues (BR-CL-25, CII-SR-465, BR-CL-11, CII-DT-031 sur 15 fichiers), toutes signalées aussi par l'XSLT CEN 1.3.17. `TestCorpus` (racine) compare chaque XML extrait au fichier de même nom dans ce dossier, octet pour octet aux fins de ligne près : la comparaison ne vaut référence que si le dossier a été produit par un autre outil |
 | | | `TestCorpus` (`ubl`), `TestUBLCorpus` (schéma), `TestFiles` (EN 16931 UBL) | Les 28 factures UBL de `XML-Rechnung/UBL` sont lues, réécrites et relues dans le même modèle, valides contre le XSD UBL 2.1, et validées sans autre erreur que celles attendues |
@@ -200,7 +201,7 @@ Le dossier `FX_CORPUS_XML` ne doit pas contenir les XML extraits des PDF des dos
 
 ### Résultats du 17 novembre 2026
 
-Mesurés sur `main` (`e569630`) pour le CII, et sur [`a4f328a`](https://github.com/ritoon/factur-x/commit/a4f328aaa193295facb50adde529b572b248fa13) pour l'UBL, avec ZUGFeRD/corpus au commit `84f8d8f` (10/11/2026, clone complet), la suite KoSIT publiée le 31/08/2026 et le dépôt Peppol en 3.0.22. Tous les tests passent.
+Depuis la [PR #44](https://github.com/ritoon/factur-x/pull/44), ces tests tournent en CI à chaque push : le dernier run du workflow Conformité fait foi. Le tableau garde les mesures détaillées du 17/11/2026, mesurées sur `main` (`e569630`) pour le CII, et sur [`a4f328a`](https://github.com/ritoon/factur-x/commit/a4f328aaa193295facb50adde529b572b248fa13) pour l'UBL, avec ZUGFeRD/corpus au commit `84f8d8f` (10/11/2026, clone complet), la suite KoSIT publiée le 31/08/2026 et le dépôt Peppol en 3.0.22. Tous les tests passent.
 
 | Test | Résultat |
 |---|---|
@@ -218,15 +219,37 @@ Mesurés sur `main` (`e569630`) pour le CII, et sur [`a4f328a`](https://github.c
 | BR-FR, corpus (UBL) | 31 fichiers UBL : pas de panique, toute règle signalée au catalogue UBL |
 | Peppol | CII : 87 jeux, 351 tests ; UBL : 153 jeux, 678 tests, 687 assertions ; résultat attendu sur tous. 26 exemples officiels valides |
 | UBL (lecture, schéma, EN 16931) | 73 factures (28 du corpus, 45 de la suite KoSIT) lues, réécrites et relues dans le même modèle, toutes valides contre le XSD UBL 2.1 ; seules erreurs EN 16931, celles attendues : BR-CL-25 sur les deux exemples au schéma 9958 (comme en CII), et l'exemple `not_validating…`, invalide à dessein |
-| Aller-retour `cii` | 147 XML lus (19 ZUGFeRD 1.0 refusés) ; 136 réécrits avec tout leur arbre dans leur profil, 145 en EXTENDED ; les 2 autres portent des données qu'aucun profil Factur-X n'admet, ce que `Marshal` signale |
+| Aller-retour `cii` | Mesuré sur [`d63e792`](https://github.com/ritoon/factur-x/commit/d63e792cfeaae64aa10c44ae1be4e27cbb1f0daf) : 169 XML lus, dont 22 ZUGFeRD 1.0 ; 139 réécrits avec tout leur arbre dans leur profil, 153 en EXTENDED. Les autres ont une valeur illisible (1) ou des données que leur profil (29) ou aucun profil Factur-X (15) n'admet, ce que `Marshal` signale. Avec les XSD, une seule erreur admise : la ventilation de TVA absente de 4 factures ZUGFeRD 1.0 |
 
-Pour reproduire :
+### Parité avec KoSIT et Mustang
+
+Le second job du workflow Conformité exécute KoSIT validator 1.6.3 (configuration XRechnung 3.0.2 du 2026-08-31) et Mustang 2.26.0 sur 282 factures du corpus et de la suite KoSIT, puis compare facture par facture les règles levées **en erreur**. Java ne sert que dans la CI : la librairie reste en pur Go. La comparaison applique les niveaux (`customLevel`) des scénarios KoSIT, et rapproche les assertions « liste de codes » des schematrons Factur-X de la règle BR-CL du CEN qui porte sur le même élément. Un écart absent de `conformance/parity/known.txt` fait échouer le job. La méthode complète est dans [`conformance/README.md`](https://github.com/ritoon/factur-x/blob/main/conformance/README.md).
+
+| Référence | Factures comparées | Mêmes erreurs | Écarts justifiés |
+|---|---|---|---|
+| KoSIT validator 1.6.3, configuration du 2026-08-31 | 128 | 128 | 0 |
+| Mustang 2.26.0 | 282 | 223 | 59 |
+
+Les écarts avec Mustang viennent des références elles-mêmes :
+
+- Mustang n'applique pas Peppol BIS 3.0 aux factures UBL Peppol du corpus ;
+- il n'applique pas la configuration KoSIT aux factures XRechnung : ni ses niveaux (CII-SR-465 en erreur, information pour certaines règles des scénarios Extension et CVD), ni le XSD CII D16B ;
+- il embarque le schematron XRechnung 2.4.0, quand KoSIT et le package appliquent la 2.6.0 (`cbc:ID` vide admis sous `cac:OrderReference`) ;
+- il applique aux factures Factur-X les schematrons Factur-X 1.09.2, et le package les règles CEN 1.3.17, comme KoSIT. Les schematrons Factur-X omettent CII-DT-031, lèvent CII-SR-464 à 466 en erreur et vérifient les listes de codes avec leurs propres listes.
+
+Les CII-SR-475 et 476 que lèvent KoSIT et Mustang sur les factures à plusieurs documents 916 viennent d'un contexte erroné de CEN 1.3.16 (eInvoicing-EN16931#508), corrigé en 1.3.17, la version que suit le package. Ce sont des avertissements : elles sortent de la comparaison des erreurs.
+
+Le rapport du job donne aussi, pour chaque facture invalide du corpus, les erreurs levées par le package et par chaque référence ; `TestOfficialNegativeCases` fige ces verdicts. La suite de tests KoSIT ne contient que des factures valides.
+
+### Reproduire
+
+`conformance/fetch.sh` récupère les artefacts aux versions de la CI et affiche les variables à exporter. Il demande git, curl et pdfdetach (poppler-utils) :
 
 ```bash
-export FX_CORPUS=/chemin/vers/corpus FX_CORPUS_XML=/chemin/vers/corpus-xml
-export FX_KOSIT=/chemin/vers/xrechnung-testsuite FX_PEPPOL=/chemin/vers/peppol-bis-invoice-3
-go test -count=1 -run 'Corpus|KoSIT|Official|Files|Examples' . ./cii ./ubl ./validate ./internal/schema ./internal/rules/...
+eval "$(conformance/fetch.sh)" && go test -count=1 ./...
 ```
+
+La comparaison avec KoSIT et Mustang (`conformance/parity.sh`) demande en plus Java 17 ou plus récent et unzip.
 
 ## 7. Identifiants propres au package
 
