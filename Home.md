@@ -3,6 +3,7 @@ Bienvenue sur le wiki de **factur-x**, un package Go pour lire, valider et produ
 ## Pages
 
 - **[[Pourquoi ce projet|Pourquoi-ce-projet]]** : le contexte réglementaire (France, Allemagne, Royaume-Uni), ce qui manque dans l'écosystème Go, le périmètre et les objectifs du package.
+- **[[Ce que valide factur-x|Ce-que-valide-factur-x]]** : les normes et jeux de règles appliqués aujourd'hui par la branche `main` (schéma Factur-X 1.09.2, EN 16931 1.3.17, Factur-X, BR-FR, BR-DE, Peppol, Chorus Pro, conteneur PDF/A), avec la version de chaque artefact, le nombre de règles, les profils, les limites et les tests sur le corpus officiel.
 - **[[Benchmarks]]** : temps de réponse, mémoire et taux de réussite de factur-x et des librairies Go existantes, mesurés sur le corpus officiel.
 - **[[Grille de la norme|Grille-de-la-norme]]** : les 73 critères tirés des textes officiels (Factur-X 1.09.2, EN 16931, réforme française, XRechnung, Peppol), ce que factur-x en couvre et ce qui lui reste à faire, et ce que couvre chaque librairie.
 

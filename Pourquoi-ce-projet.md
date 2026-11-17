@@ -67,6 +67,8 @@ Ce qui ressort :
   - contrôles du conteneur : cohérence entre le profil du XML, le XMP et le nom de fichier.
 - **Préparer le Royaume-Uni** : lecture et écriture UBL 2.1 au format Peppol BIS Billing 3.0.
 
+Ce que la branche `main` valide aujourd'hui, jeu de règles par jeu de règles, est sur la page [[Ce que valide factur-x|Ce-que-valide-factur-x]].
+
 ### Exigences non fonctionnelles
 
 - **Rapide.** Faire mieux que la meilleure librairie actuelle sur chaque opération : par exemple 40 µs au plus pour extraire le XML d'un PDF de 149 Ko (75 µs aujourd'hui), 100 µs au plus pour parser et valider entièrement une facture EN 16931 de 13 Ko, règles françaises comprises (132 µs aujourd'hui sans ces règles), 150 µs au plus pour l'injection (545 µs aujourd'hui). Mesuré le 16 novembre 2026, factur-x atteint tous ces objectifs : 28 µs pour l'extraction, 32,5 µs pour parser et valider avec les règles françaises, 80 µs pour l'injection. Les objectifs et les résultats détaillés sont sur la page [[Benchmarks]].
