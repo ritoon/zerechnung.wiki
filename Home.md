@@ -7,5 +7,6 @@ Bienvenue sur le wiki de **ZeRechnung**, un package Go pour lire, valider et pro
 - **[[Benchmarks]]** : temps de réponse, mémoire et taux de réussite de ZeRechnung et des librairies Go existantes, mesurés sur le corpus officiel.
 - **[[Benchmarks : autres langages|Benchmarks-autres-langages]]** : la même comparaison face à 32 librairies TypeScript, Python et Rust (temps de réponse, exactitude sur le corpus officiel, normes réellement appliquées), et le meilleur de chaque langage pour chaque opération.
 - **[[Grille de la norme|Grille-de-la-norme]]** : les 76 critères tirés des textes officiels (Factur-X 1.09.2, EN 16931, réforme française, XRechnung, Peppol, NLCIUS), ce que ZeRechnung en couvre et ce qui lui reste à faire, et ce que couvre chaque librairie.
+- **[[Normes européennes par pays|Normes-europeennes-par-pays]]** : pour chaque pays d'Europe (UE, EEE, Suisse, Royaume-Uni, Balkans occidentaux, Turquie, Ukraine, Moldavie), les normes et obligations de facturation électronique obsolètes, en vigueur et en cours de mise en place (B2G, B2B, e-reporting), avec leurs dates, un calendrier des prochaines échéances et les liens vers les textes officiels.
 
 Recherche menée en novembre 2026 ; les versions de référence sont indiquées sur chaque page.
