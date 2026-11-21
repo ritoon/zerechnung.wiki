@@ -356,79 +356,83 @@ Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans 
 
 ## 5. Matrice : qui couvre quoi
 
-Légende : ✅ complet · 🟡 partiel · ❌ absent · `·` hors périmètre de la librairie · `?` non évalué. Les abréviations des colonnes renvoient au [tableau des librairies](#librairies-évaluées-en-détail) ; la colonne **ZeRechnung** est ce projet, noté sur les 76 critères à la [section 4](#4-zerechnung-face-à-la-grille). Les critères ajoutés en dernier (X18, X19, P11, R8, W4 à W6, FR9 à FR15, DE4 à DE6, UK2, NL1 à NL3) ne sont pas notés librairie par librairie ; la ligne FR6 donne le décompte des règles BR-FR, qui les recouvre en grande partie.
+Légende : ✅ complet · 🟡 partiel · ❌ absent · `·` hors périmètre de la librairie · `?` non évalué. Les abréviations des colonnes renvoient au [tableau des librairies](#librairies-évaluées-en-détail) ; la colonne **ZeRechnung** est ce projet, noté sur les 76 critères à la [section 4](#4-zerechnung-face-à-la-grille). Les critères ajoutés en dernier (X18, X19, P11, R8, W4 à W6, FR9 à FR15, DE4 à DE6, UK2, NL1 à NL3) ne sont pas notés librairie par librairie ; la ligne FR6 donne le décompte des règles BR-FR, qui les recouvre en grande partie. Dans les quatre premiers tableaux, les colonnes sont classées par score décroissant, de gauche à droite : ✅ vaut +2, 🟡 +1, ❌ −1, `?` et `·` 0 ; pour FR6, 59 règles valent ✅, de 1 à 58 🟡 et 0 ❌. À score égal, la librairie qui a le plus de ✅ passe devant, puis celle qui a le moins de ❌.
 
 ### Données XML
 
-| | ZeRechnung | speedata | andee | dotwave | gobl.de | angelo | papierl. | DCNWS | pdf0 | litho | kanjo | taha | fX |
+| | ZeRechnung | litho | pdf0 | papierl. | speedata | DCNWS | kanjo | angelo | gobl.de | taha | andee | fX | dotwave |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| X1 CII D22B/D16B | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | 🟡 | ✅ |
-| X2 MINIMUM | ✅ | ✅ | ❌ | ❌ | ? | ✅ | ❌ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ❌ |
-| X3 BASIC WL | ✅ | ✅ | ❌ | ❌ | ? | ✅ | ❌ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ❌ |
-| X4 BASIC | ✅ | ✅ | ❌ | ❌ | 🟡 | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ❌ |
-| X5 EN 16931 | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| X6 EXTENDED | ✅ 1.09.2 | 🟡 | ❌ | ❌ | 🟡 | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | 🟡 |
+| X1 CII D22B/D16B | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ | ✅ |
+| X2 MINIMUM | ✅ | ✅ | ✅ | ❌ | ✅ | 🟡 | 🟡 | ✅ | ? | 🟡 | ❌ | ❌ | ❌ |
+| X3 BASIC WL | ✅ | ✅ | ✅ | ❌ | ✅ | 🟡 | 🟡 | ✅ | ? | 🟡 | ❌ | ❌ | ❌ |
+| X4 BASIC | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ❌ | ❌ | ❌ |
+| X5 EN 16931 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 |
+| X6 EXTENDED | ✅ 1.09.2 | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ❌ | 🟡 | ❌ |
 | X7 EXTENDED-CTC-FR | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| X8 XRECHNUNG | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ? | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ? | ❌ |
-| X9 BT-24 et détection | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 |
-| X10 XSD par profil | ✅ 1.09.2, D16B, UBL 2.1 | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | 🟡 | ❌ | ✅ | ❌ | ❌ | ❌ |
-| X11 Règles EN 16931 | ✅ CII et UBL, schematrons Factur-X 1.09.2 | 🟡 182/200 | 🟡 ~254 | ❌ | 🟡 28 | 🟡 | ✅ officiel | ✅ CEN | ✅ | ✅ officiel | 🟡 | 🟡 60 | 🟡 |
-| X12 Restrictions par profil | ✅ | 🟡 | ❌ | ❌ | ? | ? | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ? |
-| X13 Listes de codes | ✅ | ❌ | ✅ | 🟡 | ? | ? | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 |
-| X14 Arithmétique | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | ✅ | 🟡 float64 | ✅ | ✅ | ✅ | 🟡 | 🟡 float64 |
-| X15 Types de document | ✅ | ✅ | ✅ | 🟡 | ? | ? | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 |
-| X16 UBL 2.1 | ✅ | ✅ | ✅ | 🟡 | ✅ | ? | 🟡 | ✅ | ? | ❌ | ✅ | 🟡 | ❌ |
-| X17 Pièces jointes BG-24 | ✅ | ✅ | ✅ | ❌ | ✅ | ? | ? | 🟡 | ? | 🟡 | ✅ | ✅ | ❌ |
+| X8 XRECHNUNG | ✅ | ✅ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ? | 🟡 | ? | ✅ | ❌ | 🟡 |
+| X9 BT-24 et détection | 🟡 | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| X10 XSD par profil | ✅ 1.09.2, D16B, UBL 2.1 | ✅ | ❌ | ✅ | ❌ | 🟡 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| X11 Règles EN 16931 | ✅ CII et UBL, schematrons Factur-X 1.09.2 | ✅ officiel | ✅ | ✅ officiel | 🟡 182/200 | ✅ CEN | 🟡 | 🟡 | 🟡 28 | 🟡 60 | 🟡 ~254 | 🟡 | ❌ |
+| X12 Restrictions par profil | ✅ | ✅ | ✅ | ✅ | 🟡 | ❌ | ❌ | ? | ? | ❌ | ❌ | ? | ❌ |
+| X13 Listes de codes | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | 🟡 | ? | ? | 🟡 | ✅ | 🟡 | 🟡 |
+| X14 Arithmétique | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 float64 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 float64 | ✅ |
+| X15 Types de document | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ? | ? | 🟡 | ✅ | 🟡 | 🟡 |
+| X16 UBL 2.1 | ✅ | ❌ | ? | 🟡 | ✅ | ✅ | ✅ | ? | ✅ | 🟡 | ✅ | ❌ | 🟡 |
+| X17 Pièces jointes BG-24 | ✅ | 🟡 | ? | ? | ✅ | 🟡 | ✅ | ? | ✅ | ✅ | ✅ | ❌ | ❌ |
+| **Score** | **33** | **25** | **23** | **21** | **21** | **19** | **17** | **14** | **13** | **12** | **10** | **2** | **1** |
 
 gopdfattach et pdfcpu traitent le XML comme un fichier opaque : critères X hors périmètre.
 
 ### Conteneur PDF
 
-| | ZeRechnung | speedata | andee | dotwave | angelo | DCNWS | pdf0 | litho | kanjo | taha | fX | gopdfatt. | pdfcpu |
+| | ZeRechnung | litho | pdf0 | DCNWS | andee | angelo | dotwave | gopdfatt. | kanjo | fX | taha | pdfcpu | speedata |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| P1 Injection dans un PDF existant | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ PDF neuf | ❌ PDF neuf | ✅ | 🟡 bas niveau |
-| P2 Nom du fichier | ✅ | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ? | ? | 🟡 | 🟡 |
-| P3 AFRelationship et `/AF` | ✅ | ❌ | ✅ | 🟡 `/AF` écrasé | 🟡 `/AF` remplacé | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 |
-| P4 FileSpec | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 CheckSum faux | 🟡 |
-| P5 XMP `fx:` | ✅ | ❌ | 🟡 | 🟡 | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | 🟡 | ✅ | 🟡 manuel |
-| P6 `pdfaid` | ✅ | ❌ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | 🟡 | ❌ |
-| P7 Autres prérequis PDF/A-3 | ✅ | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ❌ | ❌ | 🟡 | ❌ | ❌ |
-| P8 Conversion ou rejet | ✅ conversion partielle, rejet du reste | ❌ | 🟡 | ❌ | ? | 🟡 | 🟡 | ✅ | ? | ❌ | ? | ❌ | ❌ |
-| P9 Validation PDF/A | ✅ PDF/A-2 et PDF/A-3 (B), sans rendu | ❌ | ❌ | ❌ | ? | 🟡 | ✅ | ✅ | 🟡 veraPDF externe | ❌ | ? | ❌ | ❌ |
-| P10 Mise à jour incrémentale | ✅ | ❌ | 🟡 perd les flux d'objets | 🟡 | ❌ | ❌ réécrit, écrase `/Names` | ✅ | ✅ | 🟡 perd les flux d'objets | · | · | 🟡 | 🟡 |
+| P1 Injection dans un PDF existant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ PDF neuf | ❌ PDF neuf | 🟡 bas niveau | ❌ |
+| P2 Nom du fichier | ✅ | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ? | ? | 🟡 | ❌ |
+| P3 AFRelationship et `/AF` | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 `/AF` remplacé | 🟡 `/AF` écrasé | ✅ | ✅ | ✅ | ✅ | 🟡 | ❌ |
+| P4 FileSpec | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 CheckSum faux | ✅ | 🟡 | ✅ | 🟡 | ❌ |
+| P5 XMP `fx:` | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | 🟡 | ✅ | ❌ | 🟡 | ✅ | 🟡 manuel | ❌ |
+| P6 `pdfaid` | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | ❌ | ✅ | ✅ | ❌ | ❌ |
+| P7 Autres prérequis PDF/A-3 | ✅ | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ❌ | 🟡 | ❌ | ❌ | ❌ |
+| P8 Conversion ou rejet | ✅ conversion partielle, rejet du reste | ✅ | 🟡 | 🟡 | 🟡 | ? | ❌ | ❌ | ? | ? | ❌ | ❌ | ❌ |
+| P9 Validation PDF/A | ✅ PDF/A-2 et PDF/A-3 (B), sans rendu | ✅ | ✅ | 🟡 | ❌ | ? | ❌ | ❌ | 🟡 veraPDF externe | ? | ❌ | ❌ | ❌ |
+| P10 Mise à jour incrémentale | ✅ | ✅ | ✅ | ❌ réécrit, écrase `/Names` | 🟡 perd les flux d'objets | ❌ | 🟡 | 🟡 | 🟡 perd les flux d'objets | · | · | 🟡 | ❌ |
+| **Score** | **20** | **19** | **17** | **13** | **11** | **10** | **9** | **7** | **6** | **6** | **4** | **2** | **−10** |
 
 gobl.de (pas de PDF) et papierleicht (validateur) sont hors périmètre pour P1 à P8. papierleicht ne valide pas le PDF/A (P9 ❌).
 
 ### Lecture et écriture
 
-| | ZeRechnung | speedata | andee | dotwave | gobl.de | angelo | papierl. | DCNWS | pdf0 | litho | kanjo | taha | fX | gopdfatt. | pdfcpu |
+| | ZeRechnung | DCNWS | kanjo | andee | speedata | dotwave | angelo | fX | gobl.de | pdf0 | taha | litho | papierl. | gopdfatt. | pdfcpu |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| R1 Extraction | ✅ | 🟡 via pdfdisassembler | ✅ | ✅ | · | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 regex | ✅ | 🟡 | ✅ |
-| R2 `/AF` et arbre | ✅ | 🟡 | 🟡 | 🟡 | · | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 |
-| R3 XMP et cohérence | ✅ | ❌ | ❌ | ❌ | · | ? | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ? | 🟡 | ❌ |
-| R4 Modèle typé | ✅ EN 16931 et EXTENDED | ✅ ~150 BT | ✅ | 🟡 ~45 BT | 🟡 GOBL | ? | ❌ | ✅ ~150 BT | ❌ | ❌ | ✅ | ✅ 168 BT | 🟡 | · | · |
-| R5 ZUGFeRD 1.0 | ✅ lu, réécrit en Factur-X | ❌ | ❌ | ❌ | ? | ? | ❌ | 🟡 | 🟡 | 🟡 | ✅ | ? | ? | · | · |
-| R6 XML seul | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ❌ | ✅ | ✅ | ✅ | · | · |
-| R7 Lecture UBL | ✅ | ✅ | ✅ | ✅ | ✅ | ? | 🟡 | ✅ | ? | ❌ | ✅ | 🟡 | ? | · | · |
-| W1 Modèle ou builder | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | · | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | · | · |
-| W2 CII selon le profil | ✅ | 🟡 | ❌ | ❌ | ? | ? | · | 🟡 | ❌ | ❌ | 🟡 | ? | ? | · | · |
-| W3 Factur-X complet | ✅ | ❌ | 🟡 | 🟡 | ❌ | 🟡 | · | ✅ | 🟡 | ✅ | 🟡 | ❌ | ? | 🟡 | ❌ |
+| R1 Extraction | ✅ | ✅ | ✅ | ✅ | 🟡 via pdfdisassembler | ✅ | ✅ | ✅ | · | ✅ | 🟡 regex | ✅ | ✅ | 🟡 | ✅ |
+| R2 `/AF` et arbre | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | · | ✅ | ❌ | ✅ | ✅ | 🟡 | 🟡 |
+| R3 XMP et cohérence | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ? | ? | · | ✅ | ❌ | ✅ | ❌ | 🟡 | ❌ |
+| R4 Modèle typé | ✅ EN 16931 et EXTENDED | ✅ ~150 BT | ✅ | ✅ | ✅ ~150 BT | 🟡 ~45 BT | ? | 🟡 | 🟡 GOBL | ❌ | ✅ 168 BT | ❌ | ❌ | · | · |
+| R5 ZUGFeRD 1.0 | ✅ lu, réécrit en Factur-X | 🟡 | ✅ | ❌ | ❌ | ❌ | ? | ? | ? | 🟡 | ? | 🟡 | ❌ | · | · |
+| R6 XML seul | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ❌ | ✅ | · | · |
+| R7 Lecture UBL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ? | ? | ✅ | ? | 🟡 | ❌ | 🟡 | · | · |
+| W1 Modèle ou builder | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ | · | · | · |
+| W2 CII selon le profil | ✅ | 🟡 | 🟡 | ❌ | 🟡 | ❌ | ? | ? | ? | ❌ | ? | ❌ | · | · | · |
+| W3 Factur-X complet | ✅ | ✅ | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ? | ❌ | 🟡 | ❌ | ✅ | · | 🟡 | ❌ |
+| **Score** | **20** | **17** | **14** | **9** | **8** | **8** | **8** | **8** | **6** | **6** | **5** | **4** | **4** | **4** | **1** |
 
 ### Règles nationales
 
-| | ZeRechnung | speedata | andee | dotwave | gobl.de | angelo | papierl. | DCNWS | pdf0 | litho | kanjo | taha | fX |
+| | ZeRechnung | DCNWS | speedata | fX | kanjo | andee | angelo | taha | gobl.de | papierl. | litho | pdf0 | dotwave |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| FR1 SIREN | ✅ | 🟡 | 🟡 | ❌ | · | ✅ | ❌ | ✅ | ❌ | ❌ | ✅ | 🟡 | ✅ |
-| FR2/FR3 BT-23 cadre de facturation | ✅ | 🟡 | 🟡 | ❌ forcé Peppol | · | ✅ | ❌ | 🟡 | ❌ | ❌ | ❌ | 🟡 | ✅ |
-| FR4 TVA sur les débits | ✅ | 🟡 | 🟡 | ? | · | ? | ❌ | ❌ | ❌ | ❌ | 🟡 | ? | ? |
-| FR5 Livraison | ✅ | ✅ | ✅ | 🟡 | · | ? | ❌ | ✅ | ❌ | ❌ | ✅ | ✅ | 🟡 BT-72 faux |
-| FR6 Règles BR-FR (sur 59) | 59 | 0 | 0 | 0 | · | 26 | 0 | 0 | 0 | 0 | 1 | 3 | 4 |
-| FR7 Profils admis en France | ✅ | ❌ | ❌ | ❌ | · | 🟡 | ❌ | ❌ | ❌ | ❌ | ? | ? | 🟡 |
-| FR8 Chorus Pro | ✅ | 🟡 | ? | ? | · | ? | ❌ | 🟡 | ❌ | ❌ | ? | 🟡 | 🟡 |
-| DE1 XRechnung 3.0.2 (BR-DE) | ✅ 52 CII, 57 UBL, XSD D16B | 🟡 26/49 | 🟡 23/37 | 🟡 | 🟡 ~22 | ? | ✅ 31 | ✅ | 🟡 31 | ✅ | ❌ | ? | ? |
-| DE2 ZUGFeRD 2.4 à 2.5.2 | ✅ 2.5.2 | 🟡 | ? | ? | 🟡 | ? | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ? | ? |
-| DE3 Parité KoSIT et Mustang | ✅ prouvée en CI | 🟡 | 🟡 | ❌ | 🟡 | ❌ | ✅ prouvée en CI | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ❌ |
-| UK1 Peppol BIS 3.0 | ✅ 90 CII, 165 UBL | 🟡 9/84 | 🟡 15/23 | ? | ? | ? | ❌ | ✅ | ? | 🟡 | 🟡 | ? | ? |
+| FR1 SIREN | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | ✅ | 🟡 | · | ❌ | ❌ | ❌ | ❌ |
+| FR2/FR3 BT-23 cadre de facturation | ✅ | 🟡 | 🟡 | ✅ | ❌ | 🟡 | ✅ | 🟡 | · | ❌ | ❌ | ❌ | ❌ forcé Peppol |
+| FR4 TVA sur les débits | ✅ | ❌ | 🟡 | ? | 🟡 | 🟡 | ? | ? | · | ❌ | ❌ | ❌ | ? |
+| FR5 Livraison | ✅ | ✅ | ✅ | 🟡 BT-72 faux | ✅ | ✅ | ? | ✅ | · | ❌ | ❌ | ❌ | 🟡 |
+| FR6 Règles BR-FR (sur 59) | 59 | 0 | 0 | 4 | 1 | 0 | 26 | 3 | · | 0 | 0 | 0 | 0 |
+| FR7 Profils admis en France | ✅ | ❌ | ❌ | 🟡 | ? | ❌ | 🟡 | ? | · | ❌ | ❌ | ❌ | ❌ |
+| FR8 Chorus Pro | ✅ | 🟡 | 🟡 | 🟡 | ? | ? | ? | 🟡 | · | ❌ | ❌ | ❌ | ? |
+| DE1 XRechnung 3.0.2 (BR-DE) | ✅ 52 CII, 57 UBL, XSD D16B | ✅ | 🟡 26/49 | ? | ❌ | 🟡 23/37 | ? | ? | 🟡 ~22 | ✅ 31 | ✅ | 🟡 31 | 🟡 |
+| DE2 ZUGFeRD 2.4 à 2.5.2 | ✅ 2.5.2 | 🟡 | 🟡 | ? | 🟡 | ? | ? | ? | 🟡 | ✅ | 🟡 | ✅ | ? |
+| DE3 Parité KoSIT et Mustang | ✅ prouvée en CI | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ❌ | ❌ | 🟡 | ✅ prouvée en CI | 🟡 | 🟡 | ❌ |
+| UK1 Peppol BIS 3.0 | ✅ 90 CII, 165 UBL | ✅ | 🟡 9/84 | ? | 🟡 | 🟡 15/23 | ? | ? | ? | ❌ | 🟡 | ? | ? |
+| **Score** | **22** | **9** | **8** | **7** | **7** | **6** | **5** | **5** | **3** | **−2** | **−2** | **−3** | **−3** |
 
 ### Non fonctionnel
 
