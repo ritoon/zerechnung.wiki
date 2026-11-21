@@ -401,7 +401,7 @@ error [syntax] XSD-TYPE: Data: value "20/11/2026" is not a valid p:DataFatturaTy
 - Non invia le fatture allo SdI e non gestisce le ricevute e le notifiche dello SdI.
 - Non applica i controlli dello SdI (codici di errore 00xxx). Controlla FatturaPA rispetto al suo schema XSD, senza verificare la firma; le regole della CIUS-IT si applicano alla versione CII o UBL della fattura.
 - Non apre i file firmati `.p7m`, e `fatturapa.Marshal` scrive una fattura per file.
-- Non applica le regole delle estensioni italiane (BR-IT-DE-*).
+- Verifica le regole delle estensioni italiane (BR-IT-DE, appendice 3) sulla fattura domestica UBL, ma non riporta queste estensioni nei blocchi nazionali `invoice.Italy` alla lettura e non le scrive in UBL.
 - Le limitazioni comuni a tutti i paesi sono su [[Coverage and accuracy|Coverage-and-accuracy#limitations]] (in inglese).
 
 ## Per approfondire

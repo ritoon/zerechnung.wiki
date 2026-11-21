@@ -24,6 +24,7 @@ Deux syntaxes sont validées : **CII** (UN/CEFACT CrossIndustryInvoice, D22B en 
 | `GermanyProfile` | Profils acceptés par le BMF (BMF-Schreiben du 15/10/2024) | — | 1 | 1 / 0 / 0 | sur option |
 | `ChorusPro` | Spécifications externes Chorus Pro, annexe EDI | V4.23 | 8 | 8 / 0 / 0 | sur option |
 | `Peppol` | Schematrons Peppol BIS Billing 3.0, CII et UBL (`PEPPOL-EN16931-CII.sch`, `PEPPOL-EN16931-UBL.sch`) | 3.0.21 (inchangés en 3.0.22) | 166 : 90 en CII, 165 en UBL | 139 / 27 / 0 | d'office pour un BT-24 Peppol, sinon sur option |
+| `Italy` | *Regole tecniche* italiennes (art. 3 du d.lgs. 148/2018), appendices 2 (CIUS-IT) et 3 (extensions EXT-IT), sans schematron officiel ; XSD FatturaPA pour les listes de codes | 2.7 (règles inchangées depuis 2.5) ; 1.2.4 | 109 : 59 règles CIUS-IT, 45 règles des extensions (BR-IT-DE), 5 contrôles d'identifiants | 101 / 8 / 0 | d'office pour un BT-24 CIUS-IT, sinon sur option |
 | Conteneur PDF (`zerechnung.Check`, `CheckContainer`) | Spécification Factur-X 1.08 et 1.09 (§ 5.3, § 6.2.2) ; ISO 19005-2, 19005-3 et 19005-4 | — | 72 contrôles (PDF-01 à PDF-72) | 57 / 15 / 0 | pour tout PDF |
 
 `validate.Catalog(set)` renvoie les règles d'un ensemble de jeux, CII et UBL confondus, sans doublon quand un identifiant existe dans les deux syntaxes : 2 124 pour `Default` (schéma, EN 16931, Factur-X), 2 565 avec tous les jeux. `zerechnung rules [-fr] [-de] [-choruspro] [-peppol]` les affiche. Les 72 contrôles du conteneur sont dans `zerechnung.ContainerCatalog`.
@@ -50,9 +51,9 @@ Deux syntaxes sont validées : **CII** (UN/CEFACT CrossIndustryInvoice, D22B en 
 
 | Option | Jeux appliqués |
 |---|---|
-| `nil` ou `&validate.Options{}` | `Schema`, `EN16931`, `FacturX` ; plus `Germany` si BT-24 est XRECHNUNG, `Peppol` si BT-24 est l'identifiant Peppol BIS Billing 3.0 |
+| `nil` ou `&validate.Options{}` | `Schema`, `EN16931`, `FacturX` ; plus `Germany` si BT-24 est XRECHNUNG, `Peppol` si BT-24 est l'identifiant Peppol BIS Billing 3.0, `Italy` si BT-24 est un identifiant CIUS-IT |
 | `Auto: true` | En plus : `France` pour un vendeur en France (BT-40 = `FR`), `GermanyProfile` pour un vendeur en Allemagne (BT-40 = `DE`) ; `Check` y ajoute l'`/AFRelationship` du pays (PDF-14, PDF-40). `Auto` n'ajoute jamais `Peppol`, ni `Germany` à une facture ZUGFeRD |
-| `Rules: …` | Les jeux demandés (`validate.Default \| validate.France`, etc.), plus toujours `Germany` pour une facture XRECHNUNG et `Peppol` pour une facture Peppol, plus ceux d'`Auto` si l'option est mise |
+| `Rules: …` | Les jeux demandés (`validate.Default \| validate.France`, etc.), plus toujours `Germany` pour une facture XRECHNUNG, `Peppol` pour une facture Peppol et `Italy` pour une facture CIUS-IT, plus ceux d'`Auto` si l'option est mise |
 | `RejectBasicWL: true` | Avec `France`, BASIC WL devient une erreur (FR-PROFILE-03) |
 | `PublicBuyer{ServiceCodeRequired, EngagementRequired}` | Paramétrage de l'acheteur public dans l'annuaire Chorus Pro, lu par `ChorusPro` |
 | `Profile: invoice.ProfileBasic` | Valide contre ce profil plutôt que celui que déclare BT-24 |
@@ -134,6 +135,16 @@ Depuis la [PR #37](https://github.com/ritoon/zerechnung/pull/37), l'ajout de `Ge
 - **Profils** : appliqué d'office quand BT-24 est `urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0` (profil `invoice.ProfilePeppol`, contrôlé contre le XSD EN 16931), sinon seulement sur demande (`validate.Peppol`, `zerechnung validate -peppol`). Jamais par `Auto` : la plupart des factures Factur-X et ZUGFeRD valides n'ont ni BT-23 Peppol, ni adresse électronique, ni référence acheteur.
 - **Limites** : chaque schematron est reproduit tel qu'écrit. En UBL, le pays du vendeur des règles norvégiennes, italiennes et grecques est le préfixe de son identifiant de TVA, son adresse seulement à défaut ; PEPPOL-EN16931-R080 ne porte que sur un avoir, DK-R-005 à 011 que sur une facture ; DK-R-003 y est une erreur, un avertissement en CII. Le schematron CII vise parfois l'UBL plus que le CII : l'identifiant de TVA est cherché avec le `schemeID` `VAT` de l'UBL (en CII, c'est donc l'adresse du vendeur qui décide des règles norvégiennes et italiennes, et NO-R-001, SE-R-001, SE-R-002 ne voient pas un identifiant `VA`) ; PEPPOL-EN16931-P0100 vise `ram:ExchangedDocument`, absent d'une facture CII ; DK-R-007 cherche le mandat de prélèvement sous le moyen de paiement.
 
+### Italie (`Italy`)
+
+- **Référence** : *Regole tecniche* de l'art. 3, alinéa 1, du d.lgs. 148/2018, version **2.7** (applicable au 11/01/2027 ; règles inchangées depuis la 2.5, à la référence légale de BR-IT-DE-004 près), appendice 2 (CIUS-IT) et appendice 3 (extensions EXT-IT de la facture domestique) ; aucun schematron officiel, les règles sont écrites d'après les tableaux, le texte italien prévalant.
+- **Catalogue** : 109 identifiants (101 erreurs, 8 avertissements) :
+  - 59 des 61 règles CIUS-IT de l'appendice 2 (BR-IT, BR-IT-DC) : longueurs et jeux de caractères, adresses et provinces, identifiants, moyens de paiement, catégories de TVA, split payment ; 3 en avertissement parce qu'elles ne décident que du mappage par le SDI ([PR #76](https://github.com/ritoon/zerechnung/pull/76)) ;
+  - les 45 règles des extensions de l'appendice 3 (BR-IT-DE-001 à 042, 050 à 052), en erreur : extensions UBL reconnues par leur URI `urn:fdc:agid.gov.it:fatturapa:…` (documentation AgID) et éléments UBL hors EN 16931 de l'appendice 4.2 (retenues, établissement stable et tiers intermédiaire du vendeur, représentant fiscal, transporteur, expédition, documents de transport…) ; listes de codes du XSD FatturaPA 1.2.4 ([PR #82](https://github.com/ritoon/zerechnung/pull/82)) ;
+  - 5 contrôles d'identifiants en avertissement : identifiant de spécification (IT-PROFILE-01), Partita IVA (IT-PIVA-01/02), Codice Fiscale (IT-CF-01/02).
+- **Profils** : appliqué d'office quand BT-24 est un identifiant CIUS-IT, transfrontalier ou suivi de l'extension EXT-IT (profil `invoice.ProfileCIUSIT`), sinon seulement sur demande (`validate.Italy`, `zerechnung validate -it`) ; jamais par `Auto`. Les règles BR-IT-DC et BR-IT-DE ne visent qu'un vendeur en Italie (BT-40). En UBL, les règles de l'appendice 2 tournent sur la vue CII du document, celles des extensions sur l'UBL lui-même ; BR-IT-DE-052 s'applique aussi au CII.
+- **Limites** : BR-IT-DC-291 et BR-IT-DC-480 dépendent de faits absents de la facture. Les règles propres à la documentation AgID (BR-IT-DE-043 à 049…) ne sont pas vérifiées. L'appendice 3 contredit le schéma UBL 2.1 (plusieurs remises dans une seule `ext:ExtensionContent` : XSD-COUNT) et l'appendice 4.2 (`NA` ou `0` pour BR-IT-DE-040, la règle est suivie). Aucune parité n'est mesurable, faute d'artefact exécutable officiel.
+
 ### Chorus Pro (`ChorusPro`)
 
 - **Référence** : spécifications externes Chorus Pro, annexe EDI **V4.23** (règles G1.05, G2.06, G2.07, G2.16 à G2.19, G2.29, G3.01, G3.03, G3.04, S2.04, S2.13), annexe des messages d'erreur V3.02, dossier Chorus Pro des spécifications externes DGFiP v3.1 (numéro de facture de 20 caractères au plus en B2G après la réforme).
@@ -159,7 +170,7 @@ Depuis la [PR #37](https://github.com/ritoon/zerechnung/pull/37), l'ajout de `Ge
 
 | Sujet | État dans `main` | Issue |
 |---|---|---|
-| Contenu des extensions UBL (`ext:ExtensionContent`) | Espace de noms et nombre des éléments vérifiés, contenu non (xmldsig, XAdES non compilés) | — |
+| Contenu des extensions UBL (`ext:ExtensionContent`) | Espace de noms et nombre des éléments vérifiés, contenu non (xmldsig, XAdES non compilés), sauf celui des extensions italiennes EXT-IT, que vérifient les règles BR-IT-DE du jeu `Italy` pour un vendeur en Italie | — |
 | XML ZUGFeRD 1.0 (`CrossIndustryDocument`) | Lu et réécrit en Factur-X ([PR #41](https://github.com/ritoon/zerechnung/pull/41)), pas écrit en ZUGFeRD 1.0 ; ni XSD ZUGFeRD 1.0, ni règles métier : contrôle structurel minimal (ZF1-01 à ZF1-04) | [#13](https://github.com/ritoon/zerechnung/issues/13) (fermée) |
 | Motif métier du schematron EXTENDED-CTC-FR (BR-FREXT…) | Non appliqué : une facture EXTENDED-CTC-FR reçoit les règles métier de la XSLT Factur-X EXTENDED. En UBL, elle reçoit les règles UBL du CEN, pas celles du schematron UBL EXTENDED-CTC-FR | — |
 | Conformité PDF/A complète | Exigences de PDF/A-2 et PDF/A-3 de niveau B vérifiées sans rendu, contenu des pages et programmes de police compris (PDF-41 à PDF-69, PDF-71 et PDF-72, [PR #63](https://github.com/ritoon/zerechnung/pull/63) et [PR #73](https://github.com/ritoon/zerechnung/pull/73)) ; non vérifiés : programmes de police Type 1, types de valeur des schémas d'extension XMP, niveaux A et U (hors périmètre), une partie des exigences de PDF/A-4. La conversion en PDF/A-3 (`ConvertPDFA`) est partielle : ce qui demande un moteur PDF (police à incorporer, DeviceCMYK sans profil, annotation sans apparence…) est refusé | [#8](https://github.com/ritoon/zerechnung/issues/8) (fermée), [#62](https://github.com/ritoon/zerechnung/issues/62) (fermée), [#65](https://github.com/ritoon/zerechnung/issues/65) (fermée) |

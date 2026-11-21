@@ -736,7 +736,7 @@ ZeRechnung valide le CII (Factur-X, ZUGFeRD, XRechnung) et l'UBL 2.1, et lit, é
 | XRechnung 3.0.x | Allemagne ; Luxembourg (B2G) | jeu `Germany` (XRechnung 3.0.2) |
 | Peppol BIS Billing 3.0, avec les règles nationales que la spécification Peppol prévoit pour le Danemark, la Grèce, l'Islande, l'Italie, la Norvège et la Suède | Belgique, Danemark, Grèce (B2G), Irlande, Islande, Lettonie, Lituanie, Luxembourg, Norvège, Pays-Bas, Slovaquie, Suède ; UBL de l'Autriche et du Royaume-Uni (B2G) | jeu `Peppol` (3.0.21 ; schematrons inchangés en 3.0.22) |
 | NLCIUS (SI-UBL 2.0, NLCIUS-CII, G-rekening) | Pays-Bas | jeu `Netherlands` |
-| CIUS-IT, en UBL ou CII | Italie (B2G) | jeu `Italy` (*Regole tecniche* 2.7, appendice 2 ; sans les extensions EXT-IT) |
+| CIUS-IT, en UBL ou CII | Italie (B2G) | jeu `Italy` (*Regole tecniche* 2.7, appendices 2 et 3 : règles CIUS-IT et extensions EXT-IT de la facture domestique en UBL) |
 | FatturaPA 1.2 (FPA12, FPR12) | Italie (B2G, B2B, B2C) | paquet `fatturapa` : lecture et écriture ; jeu `Schema` : XSD FatturaPA 1.2.4 ; converti en CII, le jeu `Italy` s'applique ; pas de contrôles du SDI |
 | EN 16931 en UBL ou en CII, sans règles nationales | Espagne (B2B en UBL ou CII), Bulgarie (projet), Chypre, Malte, Liechtenstein ; B2G de l'Estonie, de la Hongrie et de la Tchéquie | jeu `EN16931` (artefacts CEN 1.3.17) |
 | CIUS nationale d'EN 16931 en UBL ou CII, non implémentée | CIUS-RO, CIUS croate, CIUS-PT, CIUS serbe, transposition slovaque de Peppol BIS | les règles EN 16931 s'appliquent, pas les règles nationales |

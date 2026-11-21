@@ -12,6 +12,7 @@ How ZeRechnung validates invoices, which rules apply when, and how to pick them.
 - [France: B2G invoices for Chorus Pro](#france-b2g-invoices-for-chorus-pro)
 - [Peppol BIS Billing 3.0](#peppol-bis-billing-30)
 - [NLCIUS (the Netherlands)](#nlcius-the-netherlands)
+- [CIUS-IT (Italy)](#cius-it-italy)
 - [Command line](#command-line)
 
 ## Validating a PDF or an XML file
@@ -41,11 +42,12 @@ The report never stops at the first error. Each finding carries the official rul
 |---|---|
 | `nil` or `&validate.Options{}` | Schema (of the profile, CII D16B for XRECHNUNG, or UBL 2.1), EN 16931 rules and Factur-X profile rules. Also BR-DE for an XRECHNUNG invoice, Peppol for a Peppol BIS Billing 3.0 invoice and BR-NL for an NLCIUS invoice (CII or UBL). |
 | `Auto: true` | Adds the rules of the seller's country (BT-40): BR-FR and the profiles admitted in France for a seller in France, the profiles the BMF accepts for a seller in Germany. `Check` also applies the `/AFRelationship` admitted in that country. |
-| `Rules: validate.Default \| validate.France` | Picks the rule sets explicitly (`France`, `Germany`, `GermanyProfile`, `ChorusPro`, `Peppol`, `Netherlands`). BR-DE for XRECHNUNG, Peppol for a Peppol invoice and BR-NL for an NLCIUS invoice are always added. |
+| `Rules: validate.Default \| validate.France` | Picks the rule sets explicitly (`France`, `Germany`, `GermanyProfile`, `ChorusPro`, `Peppol`, `Netherlands`, `Italy`). BR-DE for XRECHNUNG, Peppol for a Peppol invoice and BR-NL for an NLCIUS invoice are always added. |
 | `RejectBasicWL: true` | With the French rules, reports BASIC WL as an error (FR-PROFILE-03). |
 | `Rules: ... \| validate.ChorusPro` | Adds the Chorus Pro B2G checks (see below). |
 | `Rules: ... \| validate.Peppol` | Adds the Peppol BIS Billing 3.0 rules to an invoice that does not declare itself Peppol. |
 | `Rules: ... \| validate.Netherlands` | Adds the Dutch NLCIUS rules to an invoice that does not declare itself NLCIUS. |
+| `Rules: ... \| validate.Italy` | Adds the Italian CIUS-IT rules to an invoice that does not declare itself CIUS-IT. |
 | `Profile: invoice.ProfileBasic` | Validates against this profile instead of the one declared in BT-24. |
 | `Hybrid: true` | The XML comes from a Factur-X PDF: an EN 16931 invoice gets the Factur-X schematron of its profile instead of the CEN rules (see below). `zerechnung.Check` and `zerechnung.Create` set it, and so does `zerechnung validate -hybrid`. |
 
@@ -62,13 +64,14 @@ The rule sets are bit flags:
 | `ChorusPro` | French B2G checks for Chorus Pro (CPRO-*) |
 | `Peppol` | Peppol BIS Billing 3.0 rules and their national rules |
 | `Netherlands` | Dutch NLCIUS rules (BR-NL), and for UBL the SI-UBL 2.0 version check and the G-account rules (BR-GA) |
+| `Italy` | Italian CIUS-IT rules (BR-IT) and the rules of its extensions (BR-IT-DE), the specification identifier check (IT-PROFILE-01), Partita IVA and Codice Fiscale (IT-PIVA-*, IT-CF-*) |
 | `Default` | `Schema \| EN16931 \| FacturX`, used when `Rules` is zero |
 
 ## UBL invoices
 
 `validate.XML` checks a UBL 2.1 `Invoice` or `CreditNote` against the OASIS UBL 2.1 XSD of its document, with the same XSD-* rules as CII. It then applies the EN 16931 artefacts for UBL: business rules and code lists in their UBL contexts, and the syntax rules UBL-CR (elements and attributes EN 16931 does not use, as warnings), UBL-SR (cardinalities) and UBL-DT (data types).
 
-The Factur-X profile rules are specific to CII and do not apply. BR-FR, BR-DE, Peppol and BR-NL follow the UBL schematrons of their sets, with their identifiers, contexts and messages, and run on the UBL document itself. The Chorus Pro rules run on a CII view of the document. Every finding is located in the UBL.
+The Factur-X profile rules are specific to CII and do not apply. BR-FR, BR-DE, Peppol and BR-NL follow the UBL schematrons of their sets, with their identifiers, contexts and messages, and run on the UBL document itself. The Chorus Pro and CIUS-IT rules run on a CII view of the document, except the rules of the Italian extensions (BR-IT-DE), which read the UBL document itself. Every finding is located in the UBL.
 
 A Factur-X PDF that embeds a UBL invoice is refused: Factur-X requires CII.
 
@@ -214,13 +217,41 @@ The `nlcius` pattern applies as to any SI-UBL 2.0 invoice. These artefacts also 
 
 The NPa publishes no G-account extension for NLCIUS-CII, so a CII invoice that declares it gets the NLCIUS rules only. Reading and writing the extension data is described in [[Reading invoices|Reading-invoices#the-nlcius-g-account-extension]].
 
+## CIUS-IT (Italy)
+
+The `Italy` set applies the Italian technical rules (*Regole tecniche* of art. 3 of d.lgs. 148/2018, version 2.7, whose rules have not changed since 2.5 but for one legal reference). They publish no schematron: the rules are written from their tables, with their identifiers, and the Italian text prevails where the English translation differs.
+
+- The CIUS-IT rules of appendix 2 (BR-IT, BR-IT-DC): 59 of the 61 rules, on lengths and character sets, addresses and provinces, identifiers, payment means, VAT categories and split payment. BR-IT-DC-291 and BR-IT-DC-480 depend on facts the invoice does not carry. Three rules that only decide how the SDI maps a value are warnings (BR-IT-DC-150, BR-IT-220, BR-IT-250).
+- The rules of the Italian extensions of appendix 3 (BR-IT-DE-001 to 042, 050 to 052), see below.
+- Checks specific to ZeRechnung, as warnings: the specification identifier against the countries of the parties (IT-PROFILE-01), the format and check character of the Partita IVA (IT-PIVA-01/02) and of the Codice Fiscale (IT-CF-01/02).
+
+The rules marked IT in the tables (BR-IT-DC, BR-IT-DE) apply only to a seller in Italy (BT-40). On a UBL invoice, the rules of appendix 2 run on a CII view of the document; every finding is located in the UBL.
+
+### When it applies
+
+It applies automatically when BT-24 is a CIUS-IT identifier (`urn:cen.eu:en16931:2017#compliant#urn:fatturapa.gov.it:CIUS-IT:2.0.0`, profile `invoice.ProfileCIUSIT`), alone (cross-border invoice) or followed by the Italian extension (`#conformant#urn:fatturapa.gov.it:EXT-IT:1.0.0`, domestic invoice), whatever the sets in `Rules`. Otherwise only on request (`Rules: validate.Default | validate.Italy`, `zerechnung validate -it`). `Auto` never adds it.
+
+### The Italian extensions (EXT-IT)
+
+The domestic invoice of an Italian seller carries FatturaPA data that no business term holds. Appendix 4.2 gives its UBL layout: UBL extensions (`ext:UBLExtension`) and UBL elements outside EN 16931. The 45 rules of appendix 3 check them, as errors ([PR #82](https://github.com/ritoon/zerechnung/pull/82)):
+
+- the extensions, recognised by their URI: `urn:fdc:agid.gov.it:fatturapa:` followed by `SoggettoEmittente` (BR-IT-DE-001), `TipoDocumento` (002), `TipoRitenuta` (003), `Art73` (004), `RiepilogoIVA:Arrotondamento` (005) or `ScontoMaggiorazione` (006 to 008), possibly followed by `::` and an index (`TipoRitenuta::2` for the second withholding). The technical rules do not give these URIs: they come from the AgID documentation of the domestic invoice;
+- the withholdings, `cac:WithholdingTaxTotal` (009 to 013): one or two, each with its type, amount, category S, rate, scheme SWT and reason for payment;
+- the main invoice (`cac:BillingReference/cac:AdditionalDocumentReference`) and the transport documents, with their dates (014 to 016, 040 to 042);
+- the tax regime, the permanent establishment (`cac:AgentParty`) and the third-party intermediary (`cac:ServiceProviderParty`) of the seller (017 to 023, 050, 051);
+- the identifiers of the tax representative (024, 025), the carrier, pickup and shipment of the delivery (026 to 035), the delivery terms (036), the early payment discount and late payment penalty (037, 038) and the order number of a line (039).
+
+The code lists (document types, withholding types, tax regimes, issuers) are those of the FatturaPA 1.2.4 schema. BR-IT-DE-052, written with business terms, applies to both syntaxes: an invoice line that references a purchase order line (BT-132) needs a purchase order reference, in the header (BT-13) or in the line. The other rules apply to UBL only, the only syntax appendix 4.2 extends. The EN 16931 syntax rules report these extensions and elements as UBL-CR warnings.
+
+Two points of appendix 3 contradict other texts. The extension `ScontoMaggiorazione` holds one or more `cac:AllowanceCharge`, but the UBL 2.1 schema admits a single element in an `ext:ExtensionContent`: an extension with two discounts gets XSD-COUNT. BR-IT-DE-040 requires `NA` as the transport document line reference, where the table of appendix 4.2 says `0`: ZeRechnung follows the rule. The AgID documentation adds rules that appendix 3 does not have (BR-IT-DE-043 to 049 among them): they are not checked.
+
 ## Command line
 
 ```text
-zerechnung validate [-fr] [-de] [-peppol] [-nl] [-auto] [-reject-basicwl]
+zerechnung validate [-fr] [-de] [-peppol] [-nl] [-it] [-auto] [-reject-basicwl]
                     [-choruspro [-service-required] [-engagement-required]]
                     [-profile p] [-hybrid] [-json] invoice.pdf|invoice.xml
-zerechnung rules [-fr] [-de] [-choruspro] [-peppol] [-nl]
+zerechnung rules [-fr] [-de] [-choruspro] [-peppol] [-nl] [-it]
 ```
 
-`validate` accepts a PDF, or a CII, UBL or FatturaPA XML file. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol invoice or BR-NL from an NLCIUS invoice. `-json` prints the report as JSON. `rules` lists the rules of the selected sets.
+`validate` accepts a PDF, or a CII, UBL or FatturaPA XML file. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`, `-it`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol invoice, BR-NL from an NLCIUS invoice or BR-IT from a CIUS-IT invoice. `-json` prints the report as JSON. `rules` lists the rules of the selected sets.
