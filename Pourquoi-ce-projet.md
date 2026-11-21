@@ -80,7 +80,7 @@ Ce que la branche `main` valide aujourd'hui, jeu de règles par jeu de règles, 
 ### Hors périmètre
 
 - Générer le rendu PDF d'une facture.
-- Convertir un PDF quelconque en PDF/A-3. Le package détecte un PDF non conforme et le signale ; la conversion complète reste le travail d'un outil spécialisé.
+- Convertir un PDF quelconque en PDF/A-3. Le package détecte un PDF non conforme et le signale, et peut refuser à l'écriture un hôte qui ne déclare pas PDF/A ; la conversion complète reste le travail d'un outil spécialisé.
 - La transmission via une plateforme agréée, l'annuaire, les statuts de cycle de vie CDAR et l'e-reporting.
 
 ## Pourquoi ne pas contribuer à une librairie existante ?
