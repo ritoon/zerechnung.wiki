@@ -75,7 +75,7 @@ Une ligne par pays. « Émission » : les fournisseurs doivent envoyer des factu
 | [Autriche](#autriche-at) | émission depuis 2014 (Fédération) | — | — | ebInterface, Peppol BIS | ebInterface 7.0, sans date |
 | [Belgique](#belgique-be) | émission depuis 2022-2023 | depuis le 01/01/2026 | 01/01/2028 (en cours d'adoption) | Peppol BIS | 01/01/2028 |
 | [Bulgarie](#bulgarie-bg) | réception depuis 2019 | 01/07/2028 (en cours d'adoption) | SAF-T depuis 2026 | EN 16931 (UBL, CII) | vote du projet de loi |
-| [Chypre](#chypre-cy) | réception | — | — | EN 16931 | 01/07/2030 (ViDA) |
+| [Chypre](#chypre-cy) | réception ; émission à l'étude | — | — | EN 16931, Peppol BIS | 01/07/2030 (ViDA) |
 | [Croatie](#croatie-hr) | émission depuis 2019 | depuis le 01/01/2026 | depuis 2026 | CIUS croate (UBL) | 01/01/2027 |
 | [Danemark](#danemark-dk) | émission depuis 2005 | volontaire | — | OIOUBL 2.1, Peppol BIS | 01/03/2027 |
 | [Espagne](#espagne-es) | émission depuis 2015 | 06/10/2027 et 06/10/2028 | SII depuis 2017 | Facturae, UBL, CII | 01/01/2027 (VERI\*FACTU, report annoncé) |
@@ -108,14 +108,14 @@ Une ligne par pays. « Émission » : les fournisseurs doivent envoyer des factu
 | [Islande](#islande-is) | émission depuis 2020 | — | — | TS 236 (Peppol BIS) | — |
 | [Liechtenstein](#liechtenstein-li) | réception | — | — | EN 16931 | — |
 | [Macédoine du Nord](#macédoine-du-nord-mk) | 01/10/2027 (annoncé) | 01/04/2027 (annoncé) | — | e-Faktura | 01/04/2027 |
-| [Moldavie](#moldavie-md) | depuis 2023 | à confirmer | — | e-Factura | — |
+| [Moldavie](#moldavie-md) | depuis 2021 | contribuables listés par le SFS ; pas d'obligation générale | — | e-Factura | — |
 | [Monténégro](#monténégro-me) | annoncé, sans loi | fiscalisation depuis 2021 | fiscalisation | — | — |
 | [Norvège](#norvège-no) | émission depuis 2019 | émission en 2027 ; réception en 2030 | — | EHF (Peppol BIS) | 01/01/2027 |
 | [Royaume-Uni](#royaume-uni-gb) | réception depuis 2019 | 01/04/2029 | — | Peppol, norme à choisir | printemps 2027 (loi) |
 | [Serbie](#serbie-rs) | depuis 2022 | depuis 2023 | TVA pré-remplie en 2027 | UBL 2.1 (CIUS serbe) | 01/01/2027 |
 | [Suisse](#suisse-ch) | émission depuis 2016 (Confédération, au-delà de CHF 5 000) | — | — | QR-facture, eBill | — |
 | [Turquie](#turquie-tr) | non étudié | e-Fatura depuis 2010, selon le chiffre d'affaires | e-Arşiv | UBL-TR | 01/01/2027 |
-| [Ukraine](#ukraine-ua) | non étudié | factures fiscales de TVA enregistrées depuis 2011 | SAF-T UA | XML national | — |
+| [Ukraine](#ukraine-ua) | non étudié | factures fiscales de TVA électroniques, enregistrées depuis 2015 | SAF-T UA sur demande | XML national | — |
 
 ## 4. Calendrier des prochaines échéances
 
@@ -357,12 +357,15 @@ Déclaration des factures dans myDATA depuis 2020-2021. Facture électronique B2
 
 ### Chypre (CY)
 
-Seule la réception B2G est imposée. Sources secondaires seulement.
+Seule la réception B2G est imposée, en Peppol BIS Billing 3.0. Une obligation d'émission par les fournisseurs du secteur public est à l'étude.
 
 | Norme ou système | Périmètre | Statut | Dates | Référence |
 |---|---|---|---|---|
-| Réception des factures EN 16931 (transposition de la directive 2014/55/UE, 2019) | B2G | en vigueur | 18/04/2019 ; 18/04/2020 pour les entités infra-centrales | [Sovos](https://sovos.com/vat/tax-rules/cyprus-e-invoicing/) (secondaire) |
-| Facture électronique B2B | B2B | facultative avec l'accord de l'acheteur | ViDA : 01/07/2030 pour l'intra-UE | [Sovos](https://sovos.com/vat/tax-rules/cyprus-e-invoicing/) (secondaire) |
+| Réception des factures EN 16931 (loi du 26/06/2019 transposant la directive 2014/55/UE) ; Peppol BIS Billing 3.0, sans CIUS nationale | B2G | en vigueur | 18/04/2019 ; 18/04/2020 pour les entités infra-centrales | [CE, eInvoicing in Cyprus](https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108880/eInvoicing+in+Cyprus) |
+| Émission obligatoire par les fournisseurs (projet de loi modifiant la loi de 2019) | B2G | annoncé | consultation close le 28/03/2025 ; aucun texte adopté | [CE, eInvoicing in Cyprus](https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108880/eInvoicing+in+Cyprus) ; [OEB, projet de loi](https://www.oeb.org.cy/en/bill-entitled-law-amending-the-law-on-the-issuance-of-electronic-invoices-in-the-context-of-public-procurement-of-2019/) (secondaire) |
+| Facture électronique B2B | B2B | aucune obligation | ViDA : 01/07/2030 pour l'intra-UE | [CE, eInvoicing in Cyprus](https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108880/eInvoicing+in+Cyprus) |
+
+- Le ministère des Finances gère la réception ; la plateforme nationale est facultative pour les fournisseurs, qui peuvent passer par Peppol. Ni B2C ni déclaration en temps réel.
 
 ### Malte (MT)
 
@@ -370,8 +373,8 @@ Seule la réception B2G est imposée.
 
 | Norme ou système | Périmètre | Statut | Dates | Référence |
 |---|---|---|---|---|
-| Electronic Invoicing in Public Procurement Regulations 2018 (LN 404/2018) | B2G, réception des factures EN 16931 | en vigueur | publiées le 30/11/2018 | [Legislation.mt, LN 404/2018](https://legislation.mt/eli/ln/2018/404/eng) |
-| Facture électronique B2B | B2B | aucune obligation | ViDA : 01/07/2030 pour l'intra-UE | [Sovos](https://sovos.com/vat/tax-rules/malta-e-invoicing/) (secondaire) |
+| Electronic Invoicing in Public Procurement Regulations 2018 (LN 404/2018) ; Peppol BIS Billing 3.0, sans CIUS nationale | B2G, réception des factures EN 16931 | en vigueur | publiées le 30/11/2018 | [Legislation.mt, LN 404/2018](https://legislation.mt/eli/ln/2018/404/eng) ; [CE, eInvoicing in Malta](https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108894/eInvoicing+in+Malta) |
+| Facture électronique B2B | B2B | aucune obligation | ViDA : 01/07/2030 pour l'intra-UE | [CE, eInvoicing in Malta](https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108894/eInvoicing+in+Malta) |
 
 ### Croatie (HR)
 
@@ -593,14 +596,15 @@ B2G obligatoire depuis 2025 en Peppol BIS Billing 3.0. Le B2B et sa déclaration
 
 ### Lituanie (LT)
 
-B2G obligatoire depuis 2017, via SABIS depuis 2024 ; registres de factures déclarés chaque mois (i.SAF) depuis 2016. Pas d'obligation B2B. Les sites officiels lituaniens refusent les accès automatisés : une partie des sources est secondaire.
+B2G obligatoire depuis 2017, via SABIS depuis 2024 ; registres de factures déclarés chaque mois (i.SAF) depuis 2016. Pas d'obligation B2B. Le ministère des Finances et la page officielle de SABIS refusent les accès automatisés : la fiche de la Commission les remplace.
 
 | Norme ou système | Périmètre | Statut | Dates | Référence |
 |---|---|---|---|---|
 | eSąskaita | B2G | obsolète | 01/07/2017 → 30/08/2024 | [CE, eInvoicing in Lithuania](https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/eInvoicing+in+Lithuania) |
 | **SABIS** (Peppol BIS Billing 3.0, UBL et CII) | B2G | en vigueur | 01/09/2024 ; factures sur contrat oral via SABIS depuis le 01/01/2025 | [CE, eInvoicing in Lithuania](https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/eInvoicing+in+Lithuania) |
-| i.SAF, registres des factures émises et reçues | e-reporting | en vigueur | 01/10/2016, mensuel | [EDICOM](https://edicomgroup.com/blog/automate-reporting-of-issued-and-received-invoices-with-the-i-saf-system-in-lithuania) (secondaire) |
-| i.VAZ (lettres de voiture), i.SAF-T (sur demande) | e-reporting | en vigueur | — | [EDICOM](https://edicomgroup.com/blog/automate-reporting-of-issued-and-received-invoices-with-the-i-saf-system-in-lithuania) (secondaire) |
+| i.SAF, registres des factures émises et reçues | e-reporting | en vigueur | 01/10/2016, mensuel | [VMI, i.SAF](https://imas.vmi.lt/isaf/aboutIsaf/) ; date et fréquence : [EDICOM](https://edicomgroup.com/blog/automate-reporting-of-issued-and-received-invoices-with-the-i-saf-system-in-lithuania) (secondaire) |
+| i.VAZ, lettres de voiture électroniques | e-reporting | en vigueur | — | [VMI, i.VAZ](https://imas.vmi.lt/ivaz/aboutIvaz/) |
+| i.SAF-T, fichier d'audit fiscal sur demande | e-reporting | en vigueur | — | [VMI, i.SAF-T](https://imas.vmi.lt/isaf/dynamicPage/aboutIsaft) |
 | Obligation B2B domestique | B2B | évoquée, sans texte | la Commission cite un objectif au 01/01/2028 sans en préciser le périmètre | [CE, eInvoicing in Lithuania](https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/eInvoicing+in+Lithuania) |
 
 ## 9. Irlande et Royaume-Uni
@@ -659,7 +663,9 @@ Fiscalisation et facture électronique centralisées depuis 2021, en B2G, B2B et
 
 | Norme ou système | Périmètre | Statut | Dates | Référence |
 |---|---|---|---|---|
-| Fiscalisation et facture électronique (loi 87/2019, modifiée en dernier par la loi 83/2025) ; UBL 2.1 ou CII en référence à EN 16931 | B2G, B2B, B2C | en vigueur | B2G le 01/01/2021 ; B2B le 01/07/2021 ; B2C le 01/09/2021 | [Sovos](https://sovos.com/vat/tax-rules/albania-e-invoicing/) (secondaire) |
+| Fiscalisation et facture électronique (loi 87/2019, décision du Conseil des ministres 239/2020, instruction n° 20 du 01/06/2020) ; UBL 2.1 ou CII 16B, selon la directive 2014/55/UE | B2G, B2B, B2C | en vigueur | B2G le 01/01/2021 ; B2B le 01/07/2021 ; B2C le 01/09/2021 | [Direction générale des impôts, fiscalisation](https://tatime.gov.al/fiskalizimi/) ; [PwC, calendrier](https://www.pwc.com/al/en/Law_on_fiscalization.pdf) (secondaire) |
+
+- Le site de l'administration fiscale publie les textes et les spécifications, mais plus le calendrier de 2021 : les dates viennent de PwC.
 
 ### Monténégro (ME)
 
@@ -667,8 +673,10 @@ Fiscalisation en temps réel depuis 2021. La facture électronique structurée e
 
 | Norme ou système | Périmètre | Statut | Dates | Référence |
 |---|---|---|---|---|
-| Fiscalisation électronique (Sl. list CG 46/2019) | B2C, B2B | en vigueur | 01/01/2021 (reportée du 01/01/2020) ; adhésion au plus tard le 01/06/2021 | [Paragraf, 29/03/2021](https://www.paragraf.me/dnevne-vijesti/29032021/29032021-vijest2.html) (secondaire) |
+| Fiscalisation électronique (loi sur la fiscalisation, Sl. list CG 46/2019, 73/2019 et 8/2021) | B2C, B2B | en vigueur | 01/01/2021 (reportée du 01/01/2020) ; adhésion au plus tard le 01/06/2021 | [gov.me, projet e-Faktura](https://www.gov.me/clanak/efaktura) ; [Paragraf, 29/03/2021](https://www.paragraf.me/dnevne-vijesti/29032021/29032021-vijest2.html) (secondaire) |
 | Facture électronique structurée, plateforme sous licence du SEF serbe | B2G, B2B | annoncée, sans loi | licence signée le 31/10/2023 | [Unija](https://unija.com/sr/srbija-i-crna-gora-licenca-za-e-fakture/) (secondaire) |
+
+- Malgré son nom, le projet e-Faktura du ministère de l'Administration publique fournit des logiciels de fiscalisation gratuits aux assujettis payés uniquement sans espèces ; ce n'est pas une facture électronique structurée.
 
 ### Bosnie-Herzégovine (BA)
 
@@ -676,8 +684,10 @@ Pas de régime au niveau de l'État. La Fédération a adopté en 2026 une loi q
 
 | Norme ou système | Périmètre | Statut | Dates | Référence |
 |---|---|---|---|---|
-| Fédération : loi sur la fiscalisation des transactions (Sl. novine FBiH 9/2026), facture conforme à EN 16931 | B2C, B2B, B2G | en cours de mise en place | application au plus tard 18 mois après l'entrée en vigueur (vers août 2027) ; mise en conformité B2B et B2G dans les trois ans | [Paragraf, 17/02/2026](https://www.paragraf.ba/dnevne-vijesti/17022026/17022026-vijest2.html) (secondaire) |
+| Fédération : loi sur la fiscalisation des transactions (Sl. novine FBiH 9/2026) ; facture électronique structurée conforme à EN 16931 (art. 12), échangée par la plateforme centrale de fiscalisation (CPF) | B2C, B2B, B2G | en cours de mise en place | application au plus tard 18 mois après le mois d'entrée en vigueur (vers août 2027) ; mise en conformité dans les deux ans (B2C) et les trois ans (B2B, B2G) qui suivent | [Parlement FBiH, loi adoptée](https://parlamentfbih.gov.ba/v2/userfiles/file/Usvojeni%20materijali_2026/Zakon_fisk_transak%20-%20BOS.pdf) ; [Porezna uprava FBiH, 18/05/2026](https://pufbih.ba/v1/public/upload/javne%20nabavke/18052026istrazivanje/18_05_2026_Poziv%20za%20istrazivanje%20trzista_BHS-Final.pdf) |
 | Republika Srpska : loi sur la fiscalisation (2022) | B2C | en vigueur | — | [Paragraf, loi](https://www.paragraf.ba/propisi/republika-srpska/zakon-o-fiskalizaciji.html) (secondaire) |
+
+- Fédération : la facture électronique est obligatoire en B2B quand le paiement se fait sans espèces ou en partie sans espèces (art. 15), et pour toutes les factures aux organismes publics (art. 16). La loi entre en vigueur le huitième jour après sa publication et s'applique dès l'adoption des règlements d'application, attendus dans les 180 jours (art. 88 et 90). « Vers août 2027 » suppose une entrée en vigueur en février 2026 ([Paragraf, 17/02/2026](https://www.paragraf.ba/dnevne-vijesti/17022026/17022026-vijest2.html), secondaire).
 
 ### Turquie (TR)
 
@@ -692,20 +702,25 @@ Système national e-Fatura en UBL-TR depuis 2010, obligatoire au-delà d'un seui
 
 ### Ukraine (UA)
 
-Enregistrement centralisé des factures fiscales de TVA ; pas de facture commerciale électronique obligatoire. Les sites officiels ukrainiens n'ont pas pu être consultés : sources secondaires seulement.
+Factures fiscales de TVA exclusivement électroniques et enregistrées dans un registre central depuis 2015 ; pas de facture commerciale électronique obligatoire.
 
 | Norme ou système | Périmètre | Statut | Dates | Référence |
 |---|---|---|---|---|
-| Facture fiscale électronique (податкова накладна) enregistrée dans le registre unifié (ЄРПН) | B2B entre assujettis à la TVA | en vigueur | depuis 2011 | [EDICOM](https://edicomgroup.com/electronic-invoicing/ukraine) (secondaire) |
-| SAF-T UA | e-reporting sur demande | en vigueur pour les grandes entreprises | 01/01/2025 ; tous les assujettis au 01/01/2027 (non vérifié) | [EDICOM](https://edicomgroup.com/electronic-invoicing/ukraine) (secondaire) |
+| Facture fiscale électronique (податкова накладна) enregistrée dans le registre unifié (ЄРПН), avec le système d'administration électronique de la TVA | B2B entre assujettis à la TVA | en vigueur | factures exclusivement électroniques depuis le 01/01/2015 ; administration électronique de la TVA en test du 01/01 au 01/07/2015, permanente ensuite | [DFS, lettre du 19/01/2015](https://tax.gov.ua/zakonodavstvo/podatki-ta-zbori/zagalnoderjavni-podatki/podatok-na-dodanu-vartist/listi/arhiv/2015-rik/print-179740.html) |
+| SAF-T UA (XML fondé sur le SAF-T de l'OCDE) | e-reporting : grandes entreprises, sur demande lors d'un contrôle | en vigueur | remise dans les deux jours ouvrés suivant la demande | [DPS, SAF-T UA](https://wvp.tax.gov.ua/media-ark/news-ark/927500.html) ; [DPS, questions-réponses du 30/12/2025](https://tax.gov.ua/baneryi/saf-t-ua/rozyasnennya--pitannya-vidpovidi/967695.html) |
+
+- Un projet de loi du ministère des Finances de 2021 prévoyait un dépôt annuel du SAF-T, par les grandes entreprises au 01/01/2025 puis par tous les assujettis au 01/01/2027. Les explications de la DPS publiées en 2025 décrivent toujours une remise sur demande, au titre de l'article 85.2 du Code des impôts et de l'arrêté du ministère des Finances n° 1393 du 07/11/2011.
 
 ### Moldavie (MD)
 
-Plateforme nationale e-Factura, obligatoire en B2G. Le calendrier B2B n'a pas pu être confirmé par une source officielle.
+Plateforme nationale e-Factura du Service fiscal d'État (SFS), obligatoire dans des cas précis : marchés publics, contribuables inscrits sur une liste du SFS, carburants. Aucune obligation B2B générale n'est adoptée.
 
 | Norme ou système | Périmètre | Statut | Dates | Référence |
 |---|---|---|---|---|
-| e-Factura (administration fiscale, XML national signé) | B2G ; B2B | B2G en vigueur ; B2B à confirmer | facultative depuis 2014 ; B2G obligatoire depuis 2023 ; B2B obligatoire au 01/10/2026 selon Sovos, non confirmé | [Sovos](https://sovos.com/vat/tax-rules/moldova-e-invoicing/) (secondaire) |
+| e-Factura, facture signée électroniquement dans le système du SFS ; cas obligatoires du Code fiscal (art. 117, al. 1¹ à 1⁵) | B2G ; B2B pour les contribuables listés et certains secteurs | en vigueur | marchés publics depuis le 01/01/2021 | [Agence des marchés publics, communiqué](https://tender.gov.md/ro/content/comunicat-privind-utilizarea-obligatorie-%C3%AEn-cadrul-achizi%C8%9Biilor-publice-serviciului-1) ; [SFS, liste des contribuables obligés](https://sfs.md/ro/route.e-invoice-users) ; [WizContabil, 21/10/2026](https://wizcontabil.com/resurse/facturare-electronica) (secondaire) |
+| Obligation B2B générale | B2B | aucune obligation | le 01/10/2026 cité par plusieurs éditeurs ne repose sur aucun texte publié | [WizContabil, 21/10/2026](https://wizcontabil.com/resurse/facturare-electronica) (secondaire) |
+
+- sfs.md, legis.md et tender.gov.md refusent les accès automatisés : la liste du SFS et le communiqué de l'Agence des marchés publics n'ont été lus que dans les extraits d'un moteur de recherche.
 
 ## 11. Ce que cela implique pour ZeRechnung
 
@@ -735,11 +750,11 @@ EN 16931-1:2026 et les liaisons CEN/TS 16931-3-2 et 3-3 de 2026 entraîneront de
 8. **Royaume-Uni** : la norme de contenu n'est pas choisie ; Peppol est seulement confirmé comme réseau.
 9. **Danemark** : le calendrier de Nemhandel Faktura (4) dépend de la publication de Peppol BIS 4.
 10. **Hongrie** : aucune date légale pour la facture B2B ; l'eÁFA obligatoire n'est qu'une proposition.
-11. **Sources secondaires seulement** pour Chypre, Malte, une partie de la Lituanie, l'Albanie, le Monténégro, la Bosnie-Herzégovine, l'Ukraine et la Moldavie. Le calendrier B2B moldave (01/10/2026) n'est confirmé par aucun texte officiel.
+11. **Sources encore partielles** : les sites officiels moldaves refusent les accès automatisés, et la Moldavie repose sur des extraits de moteur de recherche et une source secondaire ; la date du 01/10/2026 pour une obligation B2B, reprise par plusieurs éditeurs, ne correspond à aucun texte publié. Au Monténégro, la facture électronique structurée n'a ni loi ni source officielle. En Albanie, les dates de 2021 viennent d'un cabinet.
 
 ## 13. Méthode et sources
 
-- **Recherche** : menée en novembre 2026, pays par pays, à partir des textes officiels (journaux officiels, administrations fiscales, plateformes publiques, organismes de normalisation, autorités Peppol). Chaque lien a été ouvert pour vérifier qu'il répond et qu'il dit ce que le tableau affirme. Quand un site officiel refusait les accès automatisés (AADE en Grèce, sites lituaniens, nra.bg, regjeringen.no, sites ukrainiens et moldaves, entre autres), une source secondaire a été retenue et signalée comme telle.
+- **Recherche** : menée en novembre 2026, pays par pays, à partir des textes officiels (journaux officiels, administrations fiscales, plateformes publiques, organismes de normalisation, autorités Peppol). Chaque lien a été ouvert pour vérifier qu'il répond et qu'il dit ce que le tableau affirme, sauf les pages moldaves signalées comme telles. Quand un site officiel refusait les accès automatisés (AADE en Grèce, ministère des Finances lituanien, nra.bg, regjeringen.no, sites moldaves, entre autres), une source secondaire a été retenue et signalée comme telle. Une seconde passe, le 21/11/2026, a remplacé par des sources officielles les sources secondaires de Chypre, Malte, la Lituanie, l'Albanie, la Bosnie-Herzégovine et l'Ukraine.
 - **Sources transversales** :
   - [Commission européenne, eInvoicing](https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/eInvoicing) et [fiches pays 2026](https://ec.europa.eu/digital-building-blocks/sites/spaces/einvoicingCFS/pages/956171270/2026+eInvoicing+Country+factsheets)
   - [Commission européenne, VAT in the Digital Age](https://taxation-customs.ec.europa.eu/taxation/vat/vat-digital-age-vida_en)
