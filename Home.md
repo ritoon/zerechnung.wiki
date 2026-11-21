@@ -3,7 +3,7 @@ Welcome to the wiki of ZeRechnung, a Go package that creates, reads and validate
 ## Guides
 
 - [[Creating invoices|Creating-invoices]]: `Create` and `Embed` step by step, PDF/A requirements, supporting documents, `/AFRelationship` by country, French VAT on debits.
-- [[Reading invoices|Reading-invoices]]: reading PDFs, CII and UBL, how unknown data is kept, converting between CII and UBL, ZUGFeRD 1.0.
+- [[Reading invoices|Reading-invoices]]: reading PDFs, CII and UBL, how unknown data is kept, converting between CII and UBL, FatturaPA, Facturae, ZUGFeRD 1.0.
 - [[Validating invoices|Validating-invoices]]: options and rule sets, Factur-X or CEN rules, profiles by country, Leitweg-ID, Chorus Pro, Peppol, NLCIUS, command line.
 - [[Coverage and accuracy|Coverage-and-accuracy]]: supported profiles, every rule set with its source, results against KoSIT, Mustang and the Dutch validators, limitations.
 - [[Testing]]: running the tests, fuzzing, and the conformance suite against the official artefacts.
@@ -28,7 +28,7 @@ Bienvenue sur le wiki de **ZeRechnung**, un package Go pour lire, valider et pro
 - **[[Ce que valide ZeRechnung|Ce-que-valide-ZeRechnung]]** : les normes et jeux de règles appliqués aujourd'hui par la branche `main`, en CII et en UBL 2.1 (schémas Factur-X 1.09.2 et UBL 2.1, EN 16931 1.3.17, Factur-X, BR-FR, BR-DE, Peppol, Chorus Pro, conteneur PDF/A), avec la version de chaque artefact, le nombre de règles, les profils, les limites et les tests sur le corpus officiel.
 - **[[Benchmarks]]** : temps de réponse, mémoire et taux de réussite de ZeRechnung et des librairies Go existantes, mesurés sur le corpus officiel.
 - **[[Benchmarks : autres langages|Benchmarks-autres-langages]]** : la même comparaison face à 32 librairies TypeScript, Python et Rust (temps de réponse, exactitude sur le corpus officiel, normes réellement appliquées), et le meilleur de chaque langage pour chaque opération.
-- **[[Grille de la norme|Grille-de-la-norme]]** : les 80 critères tirés des textes officiels (Factur-X 1.09.2, EN 16931, réforme française, XRechnung, Peppol, NLCIUS, CIUS-IT), ce que ZeRechnung en couvre et ce qui lui reste à faire, et ce que couvre chaque librairie.
+- **[[Grille de la norme|Grille-de-la-norme]]** : les 84 critères tirés des textes officiels (Factur-X 1.09.2, EN 16931, réforme française, XRechnung, Peppol, NLCIUS, CIUS-IT, Facturae), ce que ZeRechnung en couvre et ce qui lui reste à faire, et ce que couvre chaque librairie.
 - **[[Normes européennes par pays|Normes-européennes-par-pays]]** : pour chaque pays d'Europe (UE, EEE, Suisse, Royaume-Uni, Balkans occidentaux, Turquie, Ukraine, Moldavie), les normes et obligations de facturation électronique obsolètes, en vigueur et en cours de mise en place (B2G, B2B, e-reporting), avec leurs dates, un calendrier des prochaines échéances et les liens vers les textes officiels.
 
 Recherche menée en novembre 2026 ; les versions de référence sont indiquées sur chaque page.

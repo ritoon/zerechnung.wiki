@@ -1,4 +1,4 @@
-How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML, FatturaPA XML and old ZUGFeRD 1.0 files.
+How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML, FatturaPA XML, Facturae XML and old ZUGFeRD 1.0 files.
 
 ## Contents
 
@@ -8,6 +8,7 @@ How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL 
 - [Nothing is dropped silently](#nothing-is-dropped-silently)
 - [UBL](#ubl)
 - [FatturaPA](#fatturapa)
+- [Facturae](#facturae)
 - [ZUGFeRD 1.0](#zugferd-10)
 
 ## From a PDF
@@ -39,6 +40,7 @@ zerechnung json invoice.pdf                     # the parsed model as JSON
 inv, err := cii.Parse(xml) // CII, ZUGFeRD 1.0 included
 inv, err := ubl.Parse(xml) // UBL 2.1 Invoice or CreditNote
 inv, err := fatturapa.Parse(xml) // FatturaPA 1.2 (Italy)
+inv, err := facturae.Parse(xml)  // Facturae 3.2, 3.2.1 or 3.2.2 (Spain)
 ```
 
 `zerechnung.DetectProfile(xml)` returns the profile a CII invoice declares in BT-24, without building the model.
@@ -124,6 +126,24 @@ out, err := fatturapa.Marshal(inv, &fatturapa.MarshalOptions{Strict: true})
 - `zerechnung json` reads FatturaPA too, and prints an array for a batch.
 
 `validate.XML` and `zerechnung validate` check a FatturaPA document against its XSD 1.2.4 (see [[Validating invoices|Validating-invoices#fatturapa-documents]]), not against the SDI controls: convert it to CII to apply the CIUS-IT rules.
+
+## Facturae
+
+`facturae.Parse` reads Facturae 3.2, 3.2.1 and 3.2.2, the Spanish format of the invoices sent to public administrations through FACe and one of the four syntaxes allowed for the B2B invoice (Real Decreto 238/2026, article 7.1), into the same model. The version is given by the namespace of the root element. `facturae.Marshal` writes Facturae 3.2.2:
+
+```go
+inv, err := facturae.Parse(xml)     // the first invoice, with an issue if the file holds several
+invs, err := facturae.ParseAll(xml) // every invoice of a batch, each with the file header and the parties
+out, err := facturae.Marshal(inv, &facturae.MarshalOptions{Strict: true})
+```
+
+- No official mapping between Facturae and EN 16931 is published: the package follows its own, described in the package documentation (section *Mapping*). BT-1 is the series followed by the number; a corrective invoice (OR) reads as 384, a self-billed invoice (AF) as 389, a corrective self-billed invoice as 471.
+- What has no EN 16931 term goes to typed national blocks: `inv.Spain`, `Party.Spain`, `Line.Spain`, `VATBreakdown.Spain`, `PaymentMeans.Spain`, `AdditionalDocument.Spain`. They hold the taxes withheld (IRPF), the equivalence surcharge, the DIR3 administrative centres that FACe requires, the commercial registry data, the payments on account and the executable totals. With `Strict`, `cii.Marshal`, `ubl.Marshal` and `fatturapa.Marshal` report them as lost (`EXT Spain.SeriesCode`...), as `inv.NationalData()` lists them.
+- `facturae.Marshal` writes any invoice. When the national blocks are empty, it derives the Facturae values from EN 16931 (person type and residence from the parties, tax type from the VAT category, payment means from BT-81). A credit note is written as a corrective invoice with its amounts negated and a derived `Corrective` block (reason 16, method 01 or 02, tax period). With `Strict`, it lists the EN 16931 terms Facturae cannot carry.
+- Reading is as tolerant as for CII: any namespace prefix, unknown elements kept as extensions and written back, malformed values reported with their path and line. The XAdES signature is skipped, and none is written.
+- `zerechnung json` reads Facturae too, and prints an array for a batch.
+
+`validate.XML` and `zerechnung validate` check a Facturae document against the XSD of its version and the readability of its values (see [[Validating invoices|Validating-invoices#facturae-documents]]). The EN 16931 rules apply once the invoice is written in UBL or CII.
 
 ## ZUGFeRD 1.0
 

@@ -6,6 +6,7 @@ How ZeRechnung validates invoices, which rules apply when, and how to pick them.
 - [Options](#options)
 - [UBL invoices](#ubl-invoices)
 - [FatturaPA documents](#fatturapa-documents)
+- [Facturae documents](#facturae-documents)
 - [Factur-X or CEN rules](#factur-x-or-cen-rules)
 - [Profiles admitted by country](#profiles-admitted-by-country)
 - [Germany: Leitweg-ID and GEBA](#germany-leitweg-id-and-geba)
@@ -80,6 +81,12 @@ A Factur-X PDF that embeds a UBL invoice is refused: Factur-X requires CII.
 `validate.XML` recognises a FatturaPA 1.2 document (`p:FatturaElettronica`, FPA12 or FPR12) and checks it against the FatturaPA schema 1.2.4 of the Agenzia delle Entrate, with the same XSD-* rules as CII and UBL (the `Schema` set). The schema 1.2.3, in force until 10/01/2027, differs only by the tax regime RF21, which is therefore accepted. The tables cover the choice between `Denominazione` and `Nome` + `Cognome`, the bounds, the Latin-only patterns and the default value of `Nazione`; the content of the XML signature (`ds:Signature`) is not checked. xmllint gives the same verdicts on the test documents, the mutations and the official examples.
 
 The other sets are written for EN 16931 invoices and do not apply, and the SDI controls (codes 00xxx) are not made. To apply the CIUS-IT rules, read the document with `fatturapa.Parse` and validate the CII that `cii.Marshal` writes. `zerechnung validate` prints `Format: FatturaPA FPR12` instead of a profile, and `-json` adds a `format` field.
+
+## Facturae documents
+
+`validate.XML` recognises a Facturae document (root element `Facturae` in the namespace of version 3.2, 3.2.1 or 3.2.2) and checks it against the schema of its version, published by facturae.gob.es, with the same XSD-* rules as CII and UBL (the `Schema` set). The three schemas are compiled into one set of tables; they cover the choices between `LegalEntity` and `Individual`, between `AddressInSpain` and `OverseasAddress`, between `IBAN` and `AccountNumber`, the decimal patterns of the amounts and rates (`xs:double` with two to eight decimals) and the default value of `SchemaVersion`. The content of the XML signature (`ds:Signature`) and of the `Extensions` elements is not checked. FE-01 reports a value the `facturae` package cannot read (amount, rate, date, country code, payment means) or a document without file header, parties or invoice.
+
+Facturae is not a syntax of EN 16931, and no official mapping is published: the other sets do not apply, which the warning FE-02 says whatever the sets. To apply the EN 16931 rules, read the document with `facturae.Parse` and validate the UBL or CII that `ubl.Marshal` or `cii.Marshal` writes. There is no Spanish rule set: the AEAT business rules are a draft with no error codes, and the NIF check is not published. `zerechnung validate` prints `Format: Facturae 3.2.2` instead of a profile.
 
 ## Factur-X or CEN rules
 
@@ -254,4 +261,4 @@ zerechnung validate [-fr] [-de] [-peppol] [-nl] [-it] [-auto] [-reject-basicwl]
 zerechnung rules [-fr] [-de] [-choruspro] [-peppol] [-nl] [-it]
 ```
 
-`validate` accepts a PDF, or a CII, UBL or FatturaPA XML file. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`, `-it`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol invoice, BR-NL from an NLCIUS invoice or BR-IT from a CIUS-IT invoice. `-json` prints the report as JSON. `rules` lists the rules of the selected sets.
+`validate` accepts a PDF, or a CII, UBL, FatturaPA or Facturae XML file. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`, `-it`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol invoice, BR-NL from an NLCIUS invoice or BR-IT from a CIUS-IT invoice. `-json` prints the report as JSON. `rules` lists the rules of the selected sets.

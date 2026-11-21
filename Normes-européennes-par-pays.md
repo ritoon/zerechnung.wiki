@@ -328,7 +328,9 @@ B2G sur FACe en Facturae depuis 2015. Facture B2B obligatoire à partir du 06/10
 | TicketBAI (Álava, Gipuzkoa, Biscaye) | B2B, B2C | en vigueur | Álava en 2022 ; Gipuzkoa de 2022 à 2023 ; Biscaye de 2024 au 01/01/2026 | [Gipuzkoa, TicketBAI](https://www.gipuzkoa.eus/es/web/ogasuna/ticketbai) ; [Álava, TicketBAI](https://web.araba.eus/es/hacienda/ticketbai) |
 | **Facture électronique B2B** (loi 18/2022 « Crea y Crece », RD 238/2026, arrêté HAC/1028/2026) | B2B ; déclaration des états de facture | en cours de mise en place | 06/10/2027 (chiffre d'affaires > 8 M€) ; 06/10/2028 (les autres) ; 06/10/2029 (états des personnes physiques) | [BOE, RD 238/2026](https://www.boe.es/eli/es/rd/2026/03/25/238) ; [AEAT, arrêté HAC/1028/2026](https://sede.agenciatributaria.gob.es/Sede/iva/novedades-iva/novedades-normativa-2026/orden-hac-1028-2026-2-electronica.html) ; [AEAT, solution publique](https://sede.agenciatributaria.gob.es/Sede/todas-noticias/2026/octubre/7/solucion-publica-facturacion-electronica.html) |
 
-- Format B2B : modèle EN 16931 dans l'une des quatre syntaxes UBL, CII, EDIFACT ou Facturae. La solution publique et gratuite de l'AEAT utilise UBL ; Peppol est admis sur les plateformes privées. Les états de facture se déclarent sous quatre jours.
+- Format B2B : modèle EN 16931 dans l'une des quatre syntaxes UBL, CII, EDIFACT ou Facturae (RD 238/2026, art. 7.1), sans version imposée. La solution publique et gratuite de l'AEAT utilise UBL ; Peppol est admis sur les plateformes privées. Les états de facture se déclarent sous quatre jours.
+- Solution publique et copies fidèles que les plateformes privées lui envoient : UBL seul (annexe I de l'arrêté HAC/1028/2026). La référence est UBL 2.5, UBL 2.1 étant admis si le contenu minimal y est. Seul le document `Invoice` est accepté (types 380, 384, 388, 389 et 471), avec BT-24 `urn:cen.eu:en16931:2026#conformant#urn:aeat.es:spfe:1.0.0:extended`, une extension d'EN 16931:2026, et des éléments espagnols BT-ES et BG-ES (tiers émetteur, retenues, clé de régime de TVA, références de rectification, QR VERI\*FACTU). Les règles métier de l'AEAT (v0.1 du 19/11/2026) sont un brouillon sans codes d'erreur ni schematron, et le contrôle du NIF n'est pas publié.
+- Entre plateformes privées, les factures portent une signature électronique avancée (art. 7.3), et les plateformes convertissent entre les quatre syntaxes (art. 7.2). Aucune correspondance officielle entre Facturae et EN 16931 n'est publiée.
 - VERI\*FACTU et la facture B2B sont deux chantiers distincts ; le gouvernement veut les caler tous deux sur octobre 2028, ce qui suppose de modifier le RD 1007/2023.
 
 ### Portugal (PT)
@@ -728,7 +730,7 @@ Plateforme nationale e-Factura du Service fiscal d'État (SFS), obligatoire dans
 
 ## 11. Ce que cela implique pour ZeRechnung
 
-ZeRechnung valide le CII (Factur-X, ZUGFeRD, XRechnung) et l'UBL 2.1, et lit, écrit et valide FatturaPA. Le tableau place les formats de cette page face aux jeux de règles de la branche `main`, détaillés sur [[Ce que valide ZeRechnung|Ce-que-valide-ZeRechnung]].
+ZeRechnung valide le CII (Factur-X, ZUGFeRD, XRechnung) et l'UBL 2.1, et lit, écrit et valide FatturaPA et Facturae. Le tableau place les formats de cette page face aux jeux de règles de la branche `main`, détaillés sur [[Ce que valide ZeRechnung|Ce-que-valide-ZeRechnung]].
 
 | Cas | Pays et formats | Dans ZeRechnung |
 |---|---|---|
@@ -738,9 +740,10 @@ ZeRechnung valide le CII (Factur-X, ZUGFeRD, XRechnung) et l'UBL 2.1, et lit, é
 | NLCIUS (SI-UBL 2.0, NLCIUS-CII, G-rekening) | Pays-Bas | jeu `Netherlands` |
 | CIUS-IT, en UBL ou CII | Italie (B2G) | jeu `Italy` (*Regole tecniche* 2.7, appendices 2 et 3 : règles CIUS-IT et extensions EXT-IT de la facture domestique en UBL) |
 | FatturaPA 1.2 (FPA12, FPR12) | Italie (B2G, B2B, B2C) | paquet `fatturapa` : lecture et écriture ; jeu `Schema` : XSD FatturaPA 1.2.4 ; converti en CII, le jeu `Italy` s'applique ; pas de contrôles du SDI |
-| EN 16931 en UBL ou en CII, sans règles nationales | Espagne (B2B en UBL ou CII), Bulgarie (projet), Chypre, Malte, Liechtenstein ; B2G de l'Estonie, de la Hongrie et de la Tchéquie | jeu `EN16931` (artefacts CEN 1.3.17) |
+| Facturae 3.2, 3.2.1 et 3.2.2 | Espagne (B2G sur FACe, B2B) | paquet `facturae` : lecture des trois versions et écriture en 3.2.2, avec une correspondance EN 16931 propre au paquet ; jeu `Schema` : XSD de la version du document ; converti en UBL ou en CII, le jeu `EN16931` s'applique ; ni signature XAdES ni règles espagnoles, celles de l'AEAT n'étant qu'un brouillon |
+| EN 16931 en UBL ou en CII, sans règles nationales | Espagne (B2B en UBL ou CII entre plateformes privées ; l'UBL de la solution publique suit EN 16931:2026 et n'est pas encore écrit), Bulgarie (projet), Chypre, Malte, Liechtenstein ; B2G de l'Estonie, de la Hongrie et de la Tchéquie | jeu `EN16931` (artefacts CEN 1.3.17) |
 | CIUS nationale d'EN 16931 en UBL ou CII, non implémentée | CIUS-RO, CIUS croate, CIUS-PT, CIUS serbe, transposition slovaque de Peppol BIS | les règles EN 16931 s'appliquent, pas les règles nationales |
-| Format national hors UBL 2.1 et CII | KSeF FA(3), Online Számla, ISDOC, ebInterface, Finvoice, TEAPPSXML, OIOUBL (UBL 2.0), e-SLOG, Facturae, UBL-TR, e-Factura moldave | hors périmètre |
+| Format national hors UBL 2.1 et CII | KSeF FA(3), Online Számla, ISDOC, ebInterface, Finvoice, TEAPPSXML, OIOUBL (UBL 2.0), e-SLOG, UBL-TR, e-Factura moldave | hors périmètre |
 
 EN 16931-1:2026 et les liaisons CEN/TS 16931-3-2 et 3-3 de 2026 entraîneront de nouveaux artefacts de validation, dont dépendent aussi XRechnung 4.0, ebInterface 7.0, Nemhandel Faktura (4) et la prochaine version de Factur-X. La durée pendant laquelle l'édition 2017 restera admise n'est pas encore publiée.
 
