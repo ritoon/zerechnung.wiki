@@ -65,6 +65,7 @@ Ce qui ressort :
   - règles françaises BR-FR, toutes (FNFE v1.4.0.04) ;
   - règles allemandes BR-DE (XRechnung 3.0.2), avec un résultat identique au validateur KoSIT ;
   - contrôles du conteneur : cohérence entre le profil du XML, le XMP et le nom de fichier.
+- **Convertir** en PDF/A-3 un PDF hôte qui ne l'est pas, pour tout ce qui se convertit sans moteur PDF (output intent, XMP, éléments interdits, filtres, ressources, annotations), et refuser le reste avec ses raisons ([#62](https://github.com/ritoon/zerechnung/issues/62), [PR #68](https://github.com/ritoon/zerechnung/pull/68)).
 - **Préparer le Royaume-Uni** : lecture et écriture UBL 2.1 au format Peppol BIS Billing 3.0.
 
 Ce que la branche `main` valide aujourd'hui, jeu de règles par jeu de règles, est sur la page [[Ce que valide ZeRechnung|Ce-que-valide-ZeRechnung]].
@@ -80,7 +81,7 @@ Ce que la branche `main` valide aujourd'hui, jeu de règles par jeu de règles, 
 ### Hors périmètre
 
 - Générer le rendu PDF d'une facture.
-- Convertir un PDF quelconque en PDF/A-3. Le package vérifie les exigences de PDF/A-2 et PDF/A-3 lisibles sans rendu, signale un PDF non conforme et peut refuser à l'écriture un hôte qui ne déclare pas PDF/A ; la conversion complète reste le travail d'un outil spécialisé ([#62](https://github.com/ritoon/zerechnung/issues/62) en discute).
+- La conversion complète d'un PDF quelconque en PDF/A-3. Le package vérifie les exigences de PDF/A-2 et PDF/A-3 lisibles sans rendu et convertit ce qui ne demande pas de moteur PDF ; incorporer une police manquante, convertir des couleurs ou traiter un document signé reste le travail d'un outil spécialisé, et `ConvertPDFA` refuse ces fichiers.
 - La transmission via une plateforme agréée, l'annuaire, les statuts de cycle de vie CDAR et l'e-reporting.
 
 ## Pourquoi ne pas contribuer à une librairie existante ?

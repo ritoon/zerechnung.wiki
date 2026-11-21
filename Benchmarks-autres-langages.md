@@ -288,7 +288,7 @@ Ce relevé vient du code des librairies, pas de leur README ; les fichiers et le
 
 | Librairie | Langage | XSD | EN 16931 (CII) | Profils Factur-X | BR-FR | BR-DE (XRechnung) | Peppol BIS 3 en CII | Conteneur PDF/A-3 | UBL |
 |---|---|---|---|---|---|---|---|---|---|
-| **ZeRechnung (ce projet)** | Go | Factur-X 1.09.2, CII D16B (XRECHNUNG), UBL 2.1 | 793 assertions, CEN 1.3.17 | 544 règles (schematrons 1.09 et 1.09.2) | FNFE-MPE 1.4.0.04 | KoSIT 3.0.2, Leitweg-ID et GEBA | 3.0.21 (90 assertions) | 69 contrôles | lecture, écriture, validation EN 16931, BR-FR, BR-DE, Peppol |
+| **ZeRechnung (ce projet)** | Go | Factur-X 1.09.2, CII D16B (XRECHNUNG), UBL 2.1 | 793 assertions, CEN 1.3.17 | 544 règles (schematrons 1.09 et 1.09.2) | FNFE-MPE 1.4.0.04 | KoSIT 3.0.2, Leitweg-ID et GEBA | 3.0.21 (90 assertions) | 69 contrôles, conversion partielle | lecture, écriture, validation EN 16931, BR-FR, BR-DE, Peppol |
 | @stackforge-eu/factur-x (94 000/sem.) | TS | Factur-X 1.09 | non | XSD seul | non | non | non | non | non |
 | @e-invoice-eu/core (63 000/sem.) | TS | non | non (génération) | génération | non | génération | non | non | écriture |
 | @conformo/toolkit | TS | oui | CEN 1.3.17 (SaxonJS) | XSD seul | Flux 2, si `country: "FR"` | KoSIT 3.0.2 | UBL seulement | partiel | oui |
@@ -307,7 +307,7 @@ Aucune librairie TypeScript, Python ou Rust ne réunit les règles EN 16931 comp
 - **@conformo/toolkit** (TypeScript) : CEN, KoSIT et BR-FR, UBL, création de PDF/A-3. Il n'a pas le schematron de profil Factur-X, n'applique Peppol qu'en UBL et dépend de SaxonJS (licence Saxonica). Une validation lui prend 71 ms.
 - **erechnung-validator** (Rust) : CEN, KoSIT et schematrons Factur-X des 5 profils. Il n'a ni BR-FR, ni Peppol, ni contrôle du conteneur, ni lecture vers un modèle. Une validation lui prend 31 ms.
 
-Ce que d'autres font et que ZeRechnung ne fait pas : la **conversion en PDF/A-3** du PDF hôte (zugferd-rs, @lucaapp/zugferd-ts, @conformo/toolkit ; mcp-einvoicing-de ajoute un OutputIntent sRGB). ZeRechnung lit, écrit et valide aussi la syntaxe **UBL**, comme plusieurs de ces librairies (@conformo/toolkit, en16931, zugferd-rs, mcp-einvoicing-de, @lucaapp/zugferd-ts…), mais le banc ne mesure que le CII.
+La **conversion en PDF/A-3** du PDF hôte, que font zugferd-rs, @lucaapp/zugferd-ts et @conformo/toolkit (mcp-einvoicing-de ajoute un OutputIntent sRGB), existe aussi dans ZeRechnung depuis la [PR #68](https://github.com/ritoon/zerechnung/pull/68), après la campagne de mesure : elle est partielle, en pur Go, et refuse ce qui demanderait un moteur PDF, comme l'incorporation d'une police. Le banc ne la mesure pas. ZeRechnung lit, écrit et valide aussi la syntaxe **UBL**, comme plusieurs de ces librairies (@conformo/toolkit, en16931, zugferd-rs, mcp-einvoicing-de, @lucaapp/zugferd-ts…), mais le banc ne mesure que le CII.
 
 ## Particularités connues
 
