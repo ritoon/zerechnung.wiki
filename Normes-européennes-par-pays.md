@@ -732,8 +732,9 @@ ZeRechnung valide le CII (Factur-X, ZUGFeRD, XRechnung) et l'UBL 2.1. Le tableau
 | XRechnung 3.0.x | Allemagne ; Luxembourg (B2G) | jeu `Germany` (XRechnung 3.0.2) |
 | Peppol BIS Billing 3.0, avec les règles nationales que la spécification Peppol prévoit pour le Danemark, la Grèce, l'Islande, l'Italie, la Norvège et la Suède | Belgique, Danemark, Grèce (B2G), Irlande, Islande, Lettonie, Lituanie, Luxembourg, Norvège, Pays-Bas, Slovaquie, Suède ; UBL de l'Autriche et du Royaume-Uni (B2G) | jeu `Peppol` (3.0.21 ; schematrons inchangés en 3.0.22) |
 | NLCIUS (SI-UBL 2.0, NLCIUS-CII, G-rekening) | Pays-Bas | jeu `Netherlands` |
+| CIUS-IT, en UBL ou CII | Italie (B2G) | jeu `Italy` (*Regole tecniche* 2.7, appendice 2 ; sans les extensions EXT-IT) |
 | EN 16931 en UBL ou en CII, sans règles nationales | Espagne (B2B en UBL ou CII), Bulgarie (projet), Chypre, Malte, Liechtenstein ; B2G de l'Estonie, de la Hongrie et de la Tchéquie | jeu `EN16931` (artefacts CEN 1.3.17) |
-| CIUS nationale d'EN 16931 en UBL ou CII, non implémentée | CIUS-RO, CIUS croate, CIUS-PT, CIUS italienne (B2G), CIUS serbe, transposition slovaque de Peppol BIS | les règles EN 16931 s'appliquent, pas les règles nationales |
+| CIUS nationale d'EN 16931 en UBL ou CII, non implémentée | CIUS-RO, CIUS croate, CIUS-PT, CIUS serbe, transposition slovaque de Peppol BIS | les règles EN 16931 s'appliquent, pas les règles nationales |
 | Format national hors UBL 2.1 et CII | FatturaPA, KSeF FA(3), Online Számla, ISDOC, ebInterface, Finvoice, TEAPPSXML, OIOUBL (UBL 2.0), e-SLOG, Facturae, UBL-TR, e-Factura moldave | hors périmètre |
 
 EN 16931-1:2026 et les liaisons CEN/TS 16931-3-2 et 3-3 de 2026 entraîneront de nouveaux artefacts de validation, dont dépendent aussi XRechnung 4.0, ebInterface 7.0, Nemhandel Faktura (4) et la prochaine version de Factur-X. La durée pendant laquelle l'édition 2017 restera admise n'est pas encore publiée.
