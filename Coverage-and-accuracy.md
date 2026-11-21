@@ -50,7 +50,7 @@ The EXTENDED schema is stricter than the FNFE, whose package knows EXTENDED-CTC-
 | Netherlands (BR-NL) | CII: 32 assertions (10 errors, 22 warnings); UBL: 43 assertions (22 errors, 21 warnings), including the SI-UBL 2.0 version check (BII2-T10-R001, SI-V20-INV-R000) and the 8 G-account rules (BR-GA-0 to BR-GA-7). KVK and OIN identifiers, buyer and order references, addresses, document types, payment means, G-account, discouraged data, empty elements | NPa artefacts of 2026-05-21: NLCIUS-CII 1.0.3.13 (`NLCIUS-CII-validation.sch`), SI-UBL 2.0.3.13 (`si-ubl-2.0.sch`, `si-ubl-2.0-nlcius.sch`), G-account extension 1.0.2.13 (`si-ubl-2.0-ext-gaccount.sch`) |
 | ZUGFeRD 1.0 | 4 checks (ZF1-01 to ZF1-04): ZUGFeRD 1.0 profile identifier, readable values, data that identifies an invoice; a warning that no EN 16931, Factur-X or national rule applies | ZUGFeRD 1.0 specification (FeRD, 2014) |
 | Chorus Pro (B2G) | 8 checks (CPRO-01 to CPRO-08): SIRET of the public body, service code, engagement number, document type, invoice number | Chorus Pro external specifications (EDI annex V4.23) |
-| PDF container | 70 checks (PDF-01 to PDF-70), listed below | Factur-X 1.08 and 1.09 specification (§ 6.2.2), ISO 19005-2, 19005-3 and 19005-4, numbered like the veraPDF validation profiles for PDF/A-2b and PDF/A-3b; rules 6.1.3-4 and 6.1.3-5 of the veraPDF PDF/A-4 profile |
+| PDF container | 72 checks (PDF-01 to PDF-72), listed below | Factur-X 1.08 and 1.09 specification (§ 6.2.2), ISO 19005-2, 19005-3 and 19005-4, numbered like the veraPDF validation profiles for PDF/A-2b and PDF/A-3b; rules 6.1.3-4 and 6.1.3-5 of the veraPDF PDF/A-4 profile |
 
 Messages are those of the official artefacts. Code lists (countries, currencies, units, identifier schemes, exemption reasons...) are embedded.
 
@@ -59,7 +59,9 @@ Messages are those of the official artefacts. Code lists (countries, currencies,
 - PDF/A-3 or PDF/A-4f declared, consistent with the PDF version.
 - XMP `fx` metadata consistent with the XML; the attachment, `/AF`, `/AFRelationship` by profile and country, MIME type, encryption.
 - PDF/A prerequisites that can be checked without rendering: embedded fonts, forbidden JavaScript and actions (`/OpenAction`, links, bookmarks, `/AA`), consistency between `/Info` and the XMP (warning), `/Info` of a PDF/A-4 document (absent, or reduced to ModDate with `PieceInfo` in the catalog), supporting attachments (`/AFRelationship`, MIME type, presence in an `/AF`), filters (`LZWDecode`, `Crypt`, non-standard filters).
-- PDF/A-2 and PDF/A-3 requirements that can be checked without reading page content (PDF-41 to PDF-69, clause by clause, not applied to a PDF/A-4 document): file syntax (header, end of file, xref tables, hex strings, streams, objects, implementation limits), output intents and ICC profiles, colour spaces, graphics states, images, XObjects, font dictionaries and encodings, annotations, forms, XMP (packets, properties of predefined schemas and their value types, extension schemas), optional content, presentations.
+- PDF/A-2 and PDF/A-3 requirements, checked without rendering (PDF-41 to PDF-69, PDF-71 and PDF-72, clause by clause, not applied to a PDF/A-4 document): file syntax (header, end of file, xref tables, hex strings, streams, objects, implementation limits), output intents and ICC profiles, colour spaces, graphics states, images, XObjects, font dictionaries and encodings, annotations, forms, XMP (packets, properties of predefined schemas and their value types, extension schemas), optional content, presentations.
+- Page content, with the form XObjects, patterns, soft masks, Type 3 glyphs and annotation appearances it uses: operators and the resources they take (PDF-71), syntax and nesting of `q`, inline images, colour spaces set by the operators, overprinting, `ri`, transparency. Also the JP2 header of JPEG 2000 images, the CIDs of embedded CMaps and the `/ID` of the newest trailer of a linearized file.
+- Font programs (TrueType, CFF and OpenType) and Type 3 glyphs, read the way veraPDF reads them: every glyph the text shows exists in the program, with the width of the font dictionary to one unit, and none is `.notdef`; the `CharSet` of a subset Type 1 font and the `CIDSet` of a subset CIDFont list exactly the glyphs of the program (PDF-72); the glyph names of the `Differences` of a non-symbolic TrueType font are in the Adobe Glyph List, and its program has a (3,1) cmap (PDF-60).
 
 ## Measured accuracy
 
@@ -109,7 +111,9 @@ All 21 ZUGFeRD 1.0 XML files extracted from the PDFs of `ZUGFeRDv1/correct` are 
 
 ### PDF/A checks
 
-The container's PDF/A checks are run against the 998 PDF/A-2b and PDF/A-3b test files of the [veraPDF corpus](https://github.com/veraPDF/veraPDF-corpus), whose names give the ISO 19005 clause tested and the expected verdict. None of the 384 valid files raises a PDF/A error; the one whose `/Info` differs from the XMP (clause 6.1.5) raises PDF-35 as a warning. 515 of the 614 invalid files raise a rule of their clause. The other 99 are listed one by one in the test with their reason, which is always data ZeRechnung does not read: page content (operators, inline images, colour spaces set by an operator, transparency used without an output intent), glyphs of font programs, JPEG 2000 data. A file that changes verdict fails the test.
+The container's PDF/A checks are run against the 998 PDF/A-2b and PDF/A-3b test files of the [veraPDF corpus](https://github.com/veraPDF/veraPDF-corpus), whose names give the ISO 19005 clause tested and the expected verdict. None of the 384 valid files raises a PDF/A error; the one whose `/Info` differs from the XMP (clause 6.1.5) raises PDF-35 as a warning. 609 of the 614 invalid files raise a rule of their clause. The other 5 are listed in the test with their reason: a value type of an XMP extension schema without `pdfaType:field`, and 4 files of the PDF/A-2 identification, which PDF-04 already reports since it expects PDF/A-3 or PDF/A-4 for an invoice. A file that changes verdict fails the test.
+
+The files `ConvertPDFA` writes are checked with veraPDF 1.30.3: of the same 998 files, 836 are converted and 835 of them pass; the last one is the XMP value type above. The 162 others are refused, all invalid files but one signed document. The non-conforming PDFs the tests generate pass too once converted.
 
 ## PDF and XML readers
 
@@ -119,18 +123,22 @@ The XML reader is written for this package too: a single pass over the bytes, re
 
 ## Limitations
 
-### No PDF/A conversion
+### Partial PDF/A conversion
 
-`Embed` declares PDF/A-3 (or PDF/A-4f for a PDF 2.0) in the XMP, but touches neither fonts, colour spaces nor output intents. The host PDF must already meet PDF/A-2, PDF/A-3 or PDF/A-4 (embedded fonts, output intent), which most generators can do with an option. `EmbedOptions.RequirePDFA` refuses a host that does not declare one of these parts in its XMP, instead of declaring it PDF/A without checking.
+`Embed` declares PDF/A-3 (or PDF/A-4f for a PDF 2.0) in the XMP, but touches neither fonts, colour spaces nor output intents. With `EmbedOptions.ConvertPDFA`, a host that does not declare PDF/A is first rewritten as PDF/A-3 by `ConvertPDFA`, in pure Go and without rendering: output intent, XMP, removal of JavaScript and forbidden entries, LZW re-encoded, graphics states, images and annotations cleaned. What would need a PDF engine is refused with its reasons (`ConversionError`, wrapping `ErrNotConvertible`): a font that shows visible text without being embedded, a glyph its program lacks or whose width differs, DeviceCMYK without a CMYK profile, JPEG 2000 data PDF/A does not allow, a hidden annotation or one without an appearance, a signed document, PDF 2.0 (PDF/A-4 is not written). `EmbedOptions.RequirePDFA` instead refuses a host that does not declare PDF/A-2, PDF/A-3 or PDF/A-4 in its XMP.
 
-`Check` reports what is missing among the PDF/A-2 and PDF/A-3 requirements that can be checked without reading page content (PDF-41 to PDF-69). It does not replace a PDF/A validator such as veraPDF. It does not analyse:
+### PDF/A validation
 
-- page content (colour operators, inline images, transparency actually used);
-- font programs and the glyphs they define;
-- JPEG 2000 data;
-- the requirements of levels A and U (logical structure, Unicode mapping).
+`Check` reports what is missing among the PDF/A-2 and PDF/A-3 requirements, page content and font programs included, but it does not replace a PDF/A validator such as veraPDF. It does not check:
 
-A document that declares PDF/A-4 does not get these rules, which were written for PDF/A-2 and PDF/A-3. A font present in a page's resources without being embedded is a warning (PDF-31), because the content is not read to know whether it displays visible text. An `/Info` entry that differs from its XMP equivalent is a warning too (PDF-35): PDF/A-1 required equivalence (6.7.3), PDF/A-2 and PDF/A-3 no longer do (6.1.5), but a reader may show either value. The `/Info` of a PDF/A-4 document is not compared with the XMP: PDF-70 checks that it is absent, or contains only ModDate when the catalog has a `PieceInfo` entry (19005-4, 6.1.3).
+- Type 1 font programs (`FontFile`), and the glyphs of Type 0 fonts whose CMap is predefined but not Identity;
+- the glyphs and widths of invisible text (rendering mode 3), as veraPDF does not either;
+- the value types of XMP extension schemas;
+- the requirements of levels A and U (logical structure, Unicode mapping): Factur-X and ZUGFeRD only need level B, which `ConvertPDFA` declares unless the PDF already declares A or U, and a PDF that declares level A or U is checked as level B.
+
+A document that declares PDF/A-4 gets only part of these rules, which were written for PDF/A-2 and PDF/A-3. A font present in a page's resources without being embedded is a warning (PDF-31): whether the content draws visible text with it is not analysed. An `/Info` entry that differs from its XMP equivalent is a warning too (PDF-35): PDF/A-1 required equivalence (6.7.3), PDF/A-2 and PDF/A-3 no longer do (6.1.5), but a reader may show either value. The `/Info` of a PDF/A-4 document is not compared with the XMP: PDF-70 checks that it is absent, or contains only ModDate when the catalog has a `PieceInfo` entry (19005-4, 6.1.3).
+
+Content streams and font programs are always read: on a 149 KB invoice, this adds about 0.2 ms to `Check`.
 
 ### UBL: extensions not checked, BR-FR not compared with the official schematrons
 

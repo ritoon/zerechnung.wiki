@@ -4,7 +4,7 @@ How to turn a PDF into a Factur-X, ZUGFeRD or XRechnung hybrid invoice with ZeRe
 
 - [The short version](#the-short-version)
 - [What Create does](#what-create-does)
-- [PDF/A: what the host PDF must already be](#pdfa-what-the-host-pdf-must-already-be)
+- [PDF/A: the host PDF](#pdfa-the-host-pdf)
 - [Embedding XML you already have](#embedding-xml-you-already-have)
 - [Writing the XML only](#writing-the-xml-only)
 - [Supporting documents](#supporting-documents)
@@ -52,11 +52,33 @@ The XMP metadata is merged with what the host already has: PDF/A identification,
 
 `CreateOptions.Profile` picks the profile to write. When it is empty, `inv.Profile` is used, and EN 16931 when that is empty too.
 
-## PDF/A: what the host PDF must already be
+## PDF/A: the host PDF
 
-ZeRechnung does not convert PDFs to PDF/A. It does not touch fonts, colour spaces or output intents. The host must already meet PDF/A-2, PDF/A-3 or PDF/A-4, which most PDF generators can do with an option.
+The host should already meet PDF/A-2, PDF/A-3 or PDF/A-4, which most PDF generators can do with an option. `Embed` declares PDF/A in the XMP, but it does not touch fonts, colour spaces or output intents.
 
-By default, any host is declared PDF/A anyway, and `zerechnung.Check` reports afterwards what is missing (rules PDF-01 to PDF-70, see [[Coverage and accuracy|Coverage-and-accuracy]]).
+By default, any host is declared PDF/A anyway, and `zerechnung.Check` reports afterwards what is missing (rules PDF-01 to PDF-72, page content and font programs included, see [[Coverage and accuracy|Coverage-and-accuracy]]).
+
+### Converting a host that is not PDF/A
+
+Set `ConvertPDFA` to rewrite a host that does not declare PDF/A as PDF/A-3 before the XML is embedded:
+
+```go
+pdf, err := zerechnung.Create(host, inv, &zerechnung.CreateOptions{
+	Embed: zerechnung.EmbedOptions{ConvertPDFA: true},
+})
+var ce *zerechnung.ConversionError
+if errors.As(err, &ce) { // wraps zerechnung.ErrNotConvertible
+	for _, r := range ce.Reasons {
+		log.Println(r) // page 1 /Contents: the font "Helvetica" (Type1) shows text but its font program is not embedded…
+	}
+}
+```
+
+The conversion is written in pure Go and does not render the pages. It adds a PDF/A output intent (an sRGB profile computed by the package, unless the PDF has one), declares PDF/A-3 level B in the XMP, removes JavaScript, forbidden actions and the other entries PDF/A does not allow, re-encodes LZW streams with Flate, cleans graphics states, images and annotations, and completes the embedded files. What would need a PDF engine is refused, with every reason and where it was found: a font that shows visible text without being embedded, a glyph its font program lacks or whose width differs, DeviceCMYK without a CMYK profile, JPEG 2000 data PDF/A does not allow, a hidden annotation or one without an appearance, a signed document, PDF 2.0. The converted file must pass the PDF/A checks of `Check`, and the CI runs veraPDF on the converted files of the veraPDF corpus.
+
+`zerechnung.ConvertPDFA` converts a PDF on its own, and `zerechnung pdfa` does it on the command line.
+
+### Refusing a host that is not PDF/A
 
 To refuse a host that is not PDF/A up front, set `RequirePDFA`:
 
