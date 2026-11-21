@@ -8,6 +8,7 @@ L'Italia è stata il primo paese dell'Unione europea a rendere obbligatoria la f
 - [La parcella di un'architetta](#la-parcella-di-unarchitetta)
 - [Regime forfettario](#regime-forfettario)
 - [Fattura alla pubblica amministrazione](#fattura-alla-pubblica-amministrazione)
+- [Scissione dei pagamenti](#scissione-dei-pagamenti)
 - [Cosa segnalano i controlli](#cosa-segnalano-i-controlli)
 - [Ricevere una fattura](#ricevere-una-fattura)
 - [Riga di comando](#riga-di-comando)
@@ -228,6 +229,100 @@ La CIUS-IT riguarda le fatture europee destinate alla PA: per questo chiede un c
 cii: profile CIUS-IT cannot carry 5 business terms: EXT Italy.Withholdings, EXT Seller.Italy.Title, EXT Seller.Italy.RegisterProvince, EXT Lines[0].Italy.Withholding, EXT PaymentMeans[0].Italy.Amount
 ```
 
+## Scissione dei pagamenti
+
+Lumen Impianti S.r.l., di Bologna, cura la manutenzione dell'illuminazione pubblica del Comune di Esempio. Il Comune applica la scissione dei pagamenti (split payment, art. 17-ter DPR 633/1972): paga a Lumen Impianti il solo imponibile e versa l'IVA direttamente all'Erario. La fattura indica comunque l'IVA, con la categoria `B`:
+
+```go
+d := invoice.MustDecimal
+inv := &invoice.Invoice{
+	Profile:   invoice.ProfileCIUSIT,
+	Number:    "245/2026",
+	TypeCode:  invoice.TypeCommercialInvoice,
+	IssueDate: invoice.NewDate(2026, time.November, 30),
+	Currency:  "EUR",
+	Seller: invoice.Party{
+		Name:              "Lumen Impianti S.r.l.",
+		LegalRegistration: invoice.Identifier{ID: "04712380593", Scheme: "0210"},
+		VATID:             "IT04712380593",
+		Address:           invoice.Address{Line1: "Via del Lavoro", Line2: "45", PostCode: "40127", City: "Bologna", CountrySubdivision: "BO", CountryCode: "IT"},
+	},
+	Buyer: invoice.Party{
+		Name:              "Comune di Esempio",
+		LegalRegistration: invoice.Identifier{ID: "80012345676", Scheme: "0210"},
+		Address:           invoice.Address{Line1: "Piazza del Municipio", Line2: "1", PostCode: "40100", City: "Bologna", CountrySubdivision: "BO", CountryCode: "IT"},
+		ElectronicAddress: invoice.Identifier{ID: "UFABCD", Scheme: "0201"}, // codice univoco ufficio (IPA)
+	},
+	AdditionalDocuments:    []invoice.AdditionalDocument{{ID: "B47F123456", TypeCode: "50"}}, // CIG
+	PurchaseOrderReference: "DET-2026-412",
+	Lines: []invoice.Line{{
+		ID:              "1",
+		Item:            invoice.Item{Name: "Manutenzione illuminazione pubblica, novembre 2026"},
+		Quantity:        d("40"),
+		UnitCode:        "HUR",
+		NetPrice:        d("80.00"),
+		VATCategoryCode: invoice.VATSplitPayment, // categoria B, scissione dei pagamenti
+		VATRate:         d("22"),
+	}},
+	PaymentMeans: []invoice.PaymentMeans{{
+		TypeCode:  invoice.PaymentSEPACreditTransfer,
+		PayeeIBAN: "IT60X0542811101000000123456",
+		Italy:     &invoice.ItalyPayment{Amount: d("3200.00")}, // il Comune paga l'imponibile, l'IVA va all'Erario
+	}},
+	PaymentTerms: []invoice.PaymentTerms{{
+		Description: "The total is without the VAT amount due to Split payment (ex art.17-ter del DPR 633/1972)",
+		DueDate:     invoice.NewDate(2026, time.December, 30),
+	}},
+}
+
+inv.Calculate()
+fmt.Println("Imponibile:", inv.Totals.TaxBasisTotal, "| IVA:", inv.Totals.TaxTotal, "| Totale documento:", inv.Totals.GrandTotal)
+
+fpa, err := fatturapa.Marshal(inv, &fatturapa.MarshalOptions{Indent: true}) // FPA12
+if err != nil {
+	log.Fatal(err)
+}
+if err := os.WriteFile("fattura-245-2026.xml", fpa, 0o644); err != nil {
+	log.Fatal(err)
+}
+xml, err := cii.Marshal(inv, nil) // la stessa fattura in CII, secondo la CIUS-IT
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(validate.XML(xml, nil))
+```
+
+```text
+Imponibile: 3200.00 | IVA: 704.00 | Totale documento: 3904.00
+valid: no finding
+```
+
+Nel file FatturaPA:
+
+```xml
+  <ImportoTotaleDocumento>3904.00</ImportoTotaleDocumento>
+  <!-- … -->
+<DatiRiepilogo>
+  <AliquotaIVA>22.00</AliquotaIVA>
+  <ImponibileImporto>3200.00</ImponibileImporto>
+  <Imposta>704.00</Imposta>
+  <EsigibilitaIVA>S</EsigibilitaIVA>
+</DatiRiepilogo>
+<!-- … -->
+<DettaglioPagamento>
+  <ModalitaPagamento>MP05</ModalitaPagamento>
+  <DataScadenzaPagamento>2026-12-30</DataScadenzaPagamento>
+  <ImportoPagamento>3200.00</ImportoPagamento>
+  <IBAN>IT60X0542811101000000123456</IBAN>
+</DettaglioPagamento>
+```
+
+- **Categoria IVA `B`** (`invoice.VATSplitPayment`) su ogni riga: `Calculate` calcola l'imposta come per l'aliquota ordinaria, il 22% di 3.200,00 €, cioè 704,00 €, e `fatturapa.Marshal` scrive `EsigibilitaIVA` S nel riepilogo.
+- **Totale documento**: comprende l'IVA, 3.904,00 €, come vogliono le regole di EN 16931 (BR-CO-15). La scissione cambia chi versa l'imposta, non il totale della fattura.
+- **Importo del bonifico**: il Comune paga al fornitore l'imponibile, 3.200,00 €, che è l'`ImportoPagamento` (`PaymentMeans.Italy.Amount`). Questo dato non ha un termine EN 16931 e non passa nel CII; con `Strict` ZeRechnung lo segnala.
+- **Condizioni di pagamento**: la CIUS-IT chiede in BT-20 la frase «The total is without the VAT amount due to Split payment (ex art.17-ter del DPR 633/1972)» e nessun'altra categoria IVA nella fattura (regola BR-IT-DC-510). In FatturaPA basta `EsigibilitaIVA` S: `fatturapa.Marshal` toglie la frase e `fatturapa.Parse` la rimette quando legge la fattura.
+- La scissione non si applica ai compensi soggetti a ritenuta (art. 17-ter, comma 1-sexies): la parcella dell'architetta, anche se rivolta a un Comune, resta con l'aliquota ordinaria.
+
 ## Cosa segnalano i controlli
 
 Ogni segnalazione riporta la regola ufficiale, un messaggio e la posizione nell'XML. I messaggi sono in inglese e citano i termini EN 16931 (BT-…). Con il numero civico nella stessa riga della via, per esempio:
@@ -307,7 +402,6 @@ error [syntax] XSD-TYPE: Data: value "20/11/2026" is not a valid p:DataFatturaTy
 - Non applica i controlli dello SdI (codici di errore 00xxx). Controlla FatturaPA rispetto al suo schema XSD, senza verificare la firma; le regole della CIUS-IT si applicano alla versione CII o UBL della fattura.
 - Non apre i file firmati `.p7m`, e `fatturapa.Marshal` scrive una fattura per file.
 - Non applica le regole delle estensioni italiane (BR-IT-DE-*).
-- La scissione dei pagamenti (categoria IVA B) si legge e si scrive, ma `Calculate` non calcola ancora l'imposta di questa categoria: per ora va indicata a mano nel riepilogo IVA.
 - Le limitazioni comuni a tutti i paesi sono su [[Coverage and accuracy|Coverage-and-accuracy#limitations]] (in inglese).
 
 ## Per approfondire
