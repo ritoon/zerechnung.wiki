@@ -80,7 +80,7 @@ Ce que la branche `main` valide aujourd'hui, jeu de règles par jeu de règles, 
 ### Hors périmètre
 
 - Générer le rendu PDF d'une facture.
-- Convertir un PDF quelconque en PDF/A-3. Le package détecte un PDF non conforme et le signale, et peut refuser à l'écriture un hôte qui ne déclare pas PDF/A ; la conversion complète reste le travail d'un outil spécialisé.
+- Convertir un PDF quelconque en PDF/A-3. Le package vérifie les exigences de PDF/A-2 et PDF/A-3 lisibles sans rendu, signale un PDF non conforme et peut refuser à l'écriture un hôte qui ne déclare pas PDF/A ; la conversion complète reste le travail d'un outil spécialisé ([#62](https://github.com/ritoon/zerechnung/issues/62) en discute).
 - La transmission via une plateforme agréée, l'annuaire, les statuts de cycle de vie CDAR et l'e-reporting.
 
 ## Pourquoi ne pas contribuer à une librairie existante ?
