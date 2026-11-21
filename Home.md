@@ -9,6 +9,17 @@ Welcome to the wiki of ZeRechnung, a Go package that creates, reads and validate
 - [[Testing]]: running the tests, fuzzing, and the conformance suite against the official artefacts.
 - [[License and provenance|License-and-provenance]]: the official artefacts the rules come from, with their versions and licenses.
 
+## By country
+
+Usage guides written in each country's language, with invoices typical of that country:
+
+- **France** : [[Facturer en France|Facturer-en-France]], la facture Factur-X selon la réforme, la micro-entreprise en franchise en base et Chorus Pro.
+- **Deutschland**: [[E-Rechnungen in Deutschland|E-Rechnungen-in-Deutschland]], XRechnung mit Leitweg-ID und Skonto, ZUGFeRD zwischen Unternehmen, auch für Kleinunternehmer.
+- **Nederland**: [[E-facturen in Nederland|E-facturen-in-Nederland]], NLCIUS voor de overheid, btw verlegd en de G-rekening.
+- **Italia**: [[Fatturazione elettronica in Italia|Fatturazione-elettronica-in-Italia]], FatturaPA con ritenuta e cassa previdenziale, regime forfettario, fatture alla PA.
+
+[[Guides par pays|Guides-par-pays]] lists them and sets out how they are written.
+
 ## En français
 
 Bienvenue sur le wiki de **ZeRechnung**, un package Go pour lire, valider et produire des factures électroniques Factur-X (et ZUGFeRD, XRechnung) à partir d'un PDF existant.

@@ -11,6 +11,14 @@ Guides
 - [[Testing]]
 - [[License and provenance|License-and-provenance]]
 
+By country
+
+- [[Facturer en France|Facturer-en-France]]
+- [[E-Rechnungen in Deutschland|E-Rechnungen-in-Deutschland]]
+- [[E-facturen in Nederland|E-facturen-in-Nederland]]
+- [[Fatturazione elettronica in Italia|Fatturazione-elettronica-in-Italia]]
+- [[Guides par pays|Guides-par-pays]]
+
 En français
 
 - [[Pourquoi ce projet|Pourquoi-ce-projet]]

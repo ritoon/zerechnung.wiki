@@ -190,6 +190,7 @@ B2G sur Chorus Pro depuis 2017. Réforme B2B en vigueur depuis le 01/09/2026 : �
 - Calendrier reporté deux fois : 2023-2025 dans la LF 2020, puis 2024-2026 dans la [LFR 2022 (art. 26)](https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000046186698), enfin 2026-2027 dans la LF 2024. Le report supplémentaire possible par décret n'a pas été utilisé, et la date du 01/09/2026 a été tenue. La [LF 2026](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000053508155) élargit l'e-reporting sans changer les dates.
 - Sanctions relevées par la LF 2026 : 50 € par facture non électronique (plafond 15 000 € par an), 500 € par e-reporting manquant ([service-public.gouv.fr](https://entreprendre.service-public.gouv.fr/actualites/A18802)).
 - Le détail des règles françaises appliquées par ZeRechnung est sur [[Grille de la norme|Grille-de-la-norme]] (section FR).
+- Guide d'utilisation en français, avec des exemples : [[Facturer en France|Facturer-en-France]].
 
 ### Belgique (BE)
 
@@ -219,6 +220,7 @@ B2G obligatoire en NLCIUS (SI-UBL 2.0) ou Peppol BIS Billing 3.0. La facture B2B
 
 - Les entreprises en franchise (KOR, jusqu'à 20 000 €) seraient exemptées. Le texte ne dit pas encore si Peppol sera imposé.
 - ZeRechnung applique les règles NLCIUS en CII et en UBL : voir [[Grille de la norme|Grille-de-la-norme]] (section NL).
+- Guide d'utilisation en néerlandais, avec des exemples : [[E-facturen in Nederland|E-facturen-in-Nederland]].
 
 ### Luxembourg (LU)
 
@@ -253,6 +255,7 @@ B2G en XRechnung depuis 2020. Réception B2B obligatoire depuis le 01/01/2025 ; 
 
 - Le BMF admet XRechnung et ZUGFeRD à partir de 2.0.1, sauf les profils MINIMUM et BASIC WL. Dans une facture hybride, le XML fait foi. Aucun report des dates de 2027 et 2028 n'a été annoncé.
 - Les calendriers B2G propres aux Länder ne sont pas couverts ici.
+- Guide d'utilisation en allemand, avec des exemples : [[E-Rechnungen in Deutschland|E-Rechnungen-in-Deutschland]].
 
 ### Autriche (AT)
 
@@ -310,6 +313,7 @@ Plateforme centrale de dédouanement (SDI) et format national FatturaPA, obligat
 | Corrispettivi telematici ; liaison entre terminaux de paiement et caisses | B2C, e-reporting | en vigueur | liaison obligatoire en 2026 | [Agenzia delle Entrate, collegamento POS-RT](https://www.agenziaentrate.gov.it/portale/collegamento-pos-rt) |
 
 - La durée pendant laquelle les spécifications 1.9.1 resteront acceptées après le 11/01/2027 n'est pas publiée. Avec ViDA, une nouvelle dérogation de l'UE n'est en principe plus nécessaire après 2027.
+- Guide d'utilisation en italien, avec des exemples : [[Fatturazione elettronica in Italia|Fatturazione-elettronica-in-Italia]].
 
 ### Espagne (ES)
 

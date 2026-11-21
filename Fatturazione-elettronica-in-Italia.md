@@ -1,0 +1,317 @@
+Questa guida è per chi emette o riceve fatture in Italia: software house, sviluppatori di gestionali, studi professionali e uffici amministrativi. Usa i termini che conosci dalle specifiche dell'Agenzia delle Entrate e parte da situazioni di tutti i giorni, dalla parcella di un professionista alla fattura per un Comune.
+
+L'Italia è stata il primo paese dell'Unione europea a rendere obbligatoria la fattura elettronica tra privati, dal 1° gennaio 2019, e la pubblica amministrazione la riceve tramite il Sistema di Interscambio (SdI) dal 2014. Chi lavora in Italia ha quindi un'esperienza che molti paesi europei stanno appena cominciando a maturare. ZeRechnung ne tiene conto: legge e scrive FatturaPA con i suoi dati nazionali, ritenute, casse previdenziali e bollo compresi, la controlla rispetto al suo schema XSD e applica le regole della CIUS-IT alle fatture europee destinate alla PA.
+
+## Indice
+
+- [In breve](#in-breve)
+- [La parcella di un'architetta](#la-parcella-di-unarchitetta)
+- [Regime forfettario](#regime-forfettario)
+- [Fattura alla pubblica amministrazione](#fattura-alla-pubblica-amministrazione)
+- [Cosa segnalano i controlli](#cosa-segnalano-i-controlli)
+- [Ricevere una fattura](#ricevere-una-fattura)
+- [Riga di comando](#riga-di-comando)
+- [Corrispondenze](#corrispondenze)
+- [Cosa ZeRechnung non fa](#cosa-zerechnung-non-fa)
+- [Per approfondire](#per-approfondire)
+
+## In breve
+
+| Chi | Da quando | Cosa |
+|---|---|---|
+| Fornitori delle amministrazioni centrali | 06/06/2014 | Fattura elettronica alla PA tramite SdI |
+| Fornitori di tutte le amministrazioni | 31/03/2015 | Fattura elettronica alla PA tramite SdI |
+| Imprese e professionisti, verso imprese e consumatori (B2B e B2C) | 01/01/2019 | Fattura elettronica tramite SdI |
+| Contribuenti in regime forfettario | 01/07/2022 (oltre 25.000 €), 01/01/2024 (tutti) | Fattura elettronica tramite SdI |
+
+Il formato è FatturaPA 1.2, con le specifiche tecniche 1.9.1; la versione 1.10 si potrà usare dall'11/01/2027. La PA riceve anche fatture europee (UBL o CII) conformi alla CIUS-IT. Fonti e date sono su [[Normes européennes par pays|Normes-européennes-par-pays#italie-it]] (in francese).
+
+ZeRechnung prepara la fattura e controlla quelle ricevute. L'invio allo SdI spetta a te o al tuo intermediario.
+
+## La parcella di un'architetta
+
+L'architetta Giulia Romano, iscritta all'Ordine di Bologna, ha curato il progetto definitivo per l'ampliamento del capannone delle Officine Bianchi, a Modena. La sua fattura ha tutto ciò che una parcella professionale richiede: il contributo integrativo Inarcassa del 4% e la ritenuta d'acconto del 20%, che l'azienda verserà per suo conto.
+
+```go
+package main
+
+import (
+	"fmt"
+	"log"
+	"os"
+	"time"
+
+	"github.com/ritoon/zerechnung/fatturapa"
+	"github.com/ritoon/zerechnung/invoice"
+)
+
+func main() {
+	d := invoice.MustDecimal
+	inv := &invoice.Invoice{
+		Profile:   invoice.ProfileCIUSIT,
+		Number:    "12/2026",
+		TypeCode:  invoice.TypeCommercialInvoice,
+		IssueDate: invoice.NewDate(2026, time.November, 20),
+		Currency:  "EUR",
+		Seller: invoice.Party{
+			Name:              invoice.ItalianName("Giulia", "Romano"), // scritto come Nome e Cognome
+			IDs:               []invoice.Identifier{{ID: "ALBO:Ordine degli Architetti di Bologna#3125#2012-03-15"}},
+			LegalRegistration: invoice.Identifier{ID: "RMNGLI85M41A944I", Scheme: "0210"}, // codice fiscale
+			VATID:             "IT01234567897",
+			Address:           invoice.Address{Line1: "Via Santo Stefano", Line2: "38", PostCode: "40125", City: "Bologna", CountrySubdivision: "BO", CountryCode: "IT"},
+			Italy:             &invoice.ItalyParty{Title: "Arch.", RegisterProvince: "BO"},
+		},
+		Buyer: invoice.Party{
+			Name:              "Officine Bianchi S.r.l.",
+			VATID:             "IT09876543217",
+			Address:           invoice.Address{Line1: "Via Emilia Est", Line2: "1020", PostCode: "41122", City: "Modena", CountrySubdivision: "MO", CountryCode: "IT"},
+			ElectronicAddress: invoice.Identifier{ID: "M5UXCR1", Scheme: "0205"}, // codice destinatario
+		},
+		Lines: []invoice.Line{{
+			ID:              "1",
+			Item:            invoice.Item{Name: "Progettazione definitiva ampliamento capannone"},
+			Quantity:        d("1"),
+			UnitCode:        "C62",
+			NetPrice:        d("2000.00"),
+			VATCategoryCode: invoice.VATStandard,
+			VATRate:         d("22"),
+			Italy:           &invoice.ItalyLine{Withholding: true}, // compenso soggetto a ritenuta
+		}},
+		AllowancesCharges: []invoice.AllowanceCharge{{ // contributo integrativo Inarcassa 4%
+			Charge:          true,
+			Reason:          "TC04",
+			BaseAmount:      d("2000.00"),
+			Percentage:      d("4.00"),
+			Amount:          d("80.00"),
+			VATCategoryCode: invoice.VATStandard,
+			VATRate:         d("22"),
+		}},
+		Italy: &invoice.Italy{
+			Withholdings: []invoice.Withholding{{Type: "RT01", Rate: d("20.00"), Amount: d("400.00"), Reason: "A"}},
+		},
+		PaymentMeans: []invoice.PaymentMeans{{
+			TypeCode:  invoice.PaymentSEPACreditTransfer, // MP05, bonifico
+			PayeeIBAN: "IT60X0542811101000000123456",
+			Italy:     &invoice.ItalyPayment{Amount: d("2137.60")}, // netto a pagare, ritenuta dedotta
+		}},
+		PaymentTerms: []invoice.PaymentTerms{{DueDate: invoice.NewDate(2026, time.December, 20)}},
+	}
+
+	inv.Calculate() // importi delle righe, totali e riepilogo IVA
+	xml, err := fatturapa.Marshal(inv, &fatturapa.MarshalOptions{Indent: true})
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := os.WriteFile("fattura-12-2026.xml", xml, 0o644); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Imponibile:", inv.Totals.TaxBasisTotal, "| IVA:", inv.Totals.TaxTotal, "| Totale documento:", inv.Totals.GrandTotal)
+}
+```
+
+```text
+Imponibile: 2080.00 | IVA: 457.60 | Totale documento: 2537.60
+```
+
+Nel file FatturaPA scritto da `fatturapa.Marshal` trovi i blocchi che conosci:
+
+```xml
+  <DatiRitenuta>
+    <TipoRitenuta>RT01</TipoRitenuta>
+    <ImportoRitenuta>400.00</ImportoRitenuta>
+    <AliquotaRitenuta>20.00</AliquotaRitenuta>
+    <CausalePagamento>A</CausalePagamento>
+  </DatiRitenuta>
+  <DatiCassaPrevidenziale>
+    <TipoCassa>TC04</TipoCassa>
+    <AlCassa>4.00</AlCassa>
+    <ImportoContributoCassa>80.00</ImportoContributoCassa>
+    <ImponibileCassa>2000.00</ImponibileCassa>
+    <AliquotaIVA>22.00</AliquotaIVA>
+  </DatiCassaPrevidenziale>
+  <ImportoTotaleDocumento>2537.60</ImportoTotaleDocumento>
+  <!-- … -->
+<DettaglioPagamento>
+  <ModalitaPagamento>MP05</ModalitaPagamento>
+  <DataScadenzaPagamento>2026-12-20</DataScadenzaPagamento>
+  <ImportoPagamento>2137.60</ImportoPagamento>
+  <IBAN>IT60X0542811101000000123456</IBAN>
+</DettaglioPagamento>
+```
+
+Cosa contiene l'esempio, e dove:
+
+- **Nome e cognome**: `invoice.ItalianName` li scrive come `Nome` e `Cognome`, mentre il titolo «Arch.» va nel blocco nazionale del cedente/prestatore. L'iscrizione all'albo segue la convenzione della CIUS-IT (`ALBO:ordine#numero#data`).
+- **Codice fiscale e partita IVA**: il codice fiscale è l'identificativo legale con schema 0210 (BT-30), la partita IVA è BT-31.
+- **Numero civico**: va nella seconda riga dell'indirizzo (BT-36), che diventa `NumeroCivico`.
+- **Codice destinatario** del cliente: indirizzo elettronico con schema 0205 (BT-49). Il formato di trasmissione (FPR12) e il `CodiceDestinatario` ne derivano.
+- **Cassa previdenziale**: una maggiorazione a livello di documento il cui motivo è il tipo di cassa (`TC04`, Inarcassa). Entra nell'imponibile IVA: 2.000,00 € + 80,00 € = 2.080,00 €.
+- **Ritenuta d'acconto**: il blocco nazionale `Italy.Withholdings` (tipo RT01, aliquota 20%, causale A), e la riga indicata come soggetta a ritenuta.
+- **Netto a pagare**: 2.537,60 € di totale documento meno 400,00 € di ritenuta, cioè 2.137,60 €, l'`ImportoPagamento` del bonifico (MP05).
+
+`Calculate` fa i conti con decimali esatti. I dati che solo FatturaPA prevede, come la ritenuta, stanno in blocchi nazionali tipizzati (`inv.Italy`, `Party.Italy`, `Line.Italy`…): niente va perso, e `inv.NationalData()` li elenca.
+
+## Regime forfettario
+
+Chiara Esposito, web designer a Bari, è nel regime forfettario. Realizza il sito e il catalogo online di Leone Impianti S.r.l. di Monopoli, che riceve le fatture sulla propria PEC. Rispetto all'esempio precedente cambia questo:
+
+```go
+Seller: invoice.Party{
+	Name:              invoice.ItalianName("Chiara", "Esposito"),
+	LegalRegistration: invoice.Identifier{ID: "SPSCHR92D55A662T", Scheme: "0210"},
+	VATID:             "IT12345678903",
+	Address:           invoice.Address{Line1: "Via Sparano da Bari", Line2: "87", PostCode: "70121", City: "Bari", CountrySubdivision: "BA", CountryCode: "IT"},
+	Italy:             &invoice.ItalyParty{TaxRegime: "RF19"}, // regime forfettario
+},
+Buyer: invoice.Party{
+	Name:              "Leone Impianti S.r.l.",
+	VATID:             "IT02468135799",
+	Address:           invoice.Address{Line1: "Contrada Lama", Line2: "12", PostCode: "70043", City: "Monopoli", CountrySubdivision: "BA", CountryCode: "IT"},
+	ElectronicAddress: invoice.Identifier{ID: "amministrazione@pec.leoneimpianti.example", Scheme: "0202"}, // PEC
+},
+Lines: []invoice.Line{{
+	ID: "1",
+	Item: invoice.Item{
+		Name:       "Sito web e catalogo online",
+		Attributes: []invoice.ItemAttribute{{Name: "NATURA", Value: "N2.2"}},
+	},
+	Quantity:        d("1"),
+	UnitCode:        "C62",
+	NetPrice:        d("1500.00"),
+	VATCategoryCode: invoice.VATExempt,
+	VATRate:         d("0"),
+}},
+VATBreakdown: []invoice.VATBreakdown{{
+	CategoryCode:    invoice.VATExempt,
+	Rate:            d("0"),
+	ExemptionReason: "N2.2 Operazione effettuata ai sensi dell'art. 1, commi 54-89, L. 190/2014",
+}},
+Italy: &invoice.Italy{StampDuty: &invoice.StampDuty{Amount: d("2.00")}}, // bollo virtuale
+```
+
+- **Regime fiscale** `RF19` nel blocco nazionale del cedente; senza indicazione, ZeRechnung scrive RF01, il regime ordinario.
+- **Natura** `N2.2`: come attributo della riga (`NATURA`) e, insieme al riferimento normativo, come motivo di esenzione del riepilogo (BT-120).
+- **Bollo virtuale** da 2,00 €, dovuto sulle fatture senza IVA oltre 77,47 €.
+- **PEC** del cliente: indirizzo elettronico con schema 0202. ZeRechnung scrive `CodiceDestinatario` 0000000 e `PECDestinatario`.
+- Il compenso di un forfettario non è soggetto a ritenuta d'acconto: nessun blocco `Withholdings`.
+
+## Fattura alla pubblica amministrazione
+
+Se Giulia Romano lavora per un Comune, l'indirizzo elettronico del cliente è il codice univoco ufficio dell'IPA (schema 0201). ZeRechnung scrive allora il formato FPA12, e la fattura si può controllare con le regole della CIUS-IT:
+
+```go
+inv.Buyer = invoice.Party{
+	Name:              "Comune di Esempio",
+	LegalRegistration: invoice.Identifier{ID: "80012345676", Scheme: "0210"},
+	Address:           invoice.Address{Line1: "Piazza del Municipio", Line2: "1", PostCode: "40100", City: "Bologna", CountrySubdivision: "BO", CountryCode: "IT"},
+	ElectronicAddress: invoice.Identifier{ID: "UFABCD", Scheme: "0201"}, // codice univoco ufficio (IPA)
+}
+inv.AdditionalDocuments = []invoice.AdditionalDocument{{ID: "B47F123456", TypeCode: "50"}} // CIG
+inv.PurchaseOrderReference = "DET-2026-311"
+inv.PaymentTerms[0].Description = "Pagamento a 30 giorni dalla data della fattura."
+inv.Calculate()
+
+xml, err := cii.Marshal(inv, nil) // la stessa fattura in CII, secondo la CIUS-IT
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(validate.XML(xml, nil)) // stampa "valid: no finding"
+```
+
+- Il **CIG** è il riferimento della gara (BT-17), il **CUP** il riferimento del progetto (BT-11). In FatturaPA ZeRechnung li scrive accanto al riferimento dell'ordine o del contratto, qui in `DatiOrdineAcquisto`.
+- La CIUS-IT chiede le **condizioni di pagamento** in chiaro (BT-20, regola BR-IT-261).
+- Le regole della CIUS-IT si applicano da sole, perché la fattura si dichiara CIUS-IT in BT-24.
+
+La CIUS-IT riguarda le fatture europee destinate alla PA: per questo chiede un codice IPA come indirizzo del cliente (BR-IT-190). I dati che EN 16931 non prevede, come la ritenuta, non passano nel CII. Con `Strict`, ZeRechnung li elenca invece di tralasciarli in silenzio:
+
+```text
+cii: profile CIUS-IT cannot carry 5 business terms: EXT Italy.Withholdings, EXT Seller.Italy.Title, EXT Seller.Italy.RegisterProvince, EXT Lines[0].Italy.Withholding, EXT PaymentMeans[0].Italy.Amount
+```
+
+## Cosa segnalano i controlli
+
+Ogni segnalazione riporta la regola ufficiale, un messaggio e la posizione nell'XML. I messaggi sono in inglese e citano i termini EN 16931 (BT-…). Con il numero civico nella stessa riga della via, per esempio:
+
+```text
+error [BR-IT] BR-IT-DC-141: [BR-IT-DC-141] If BT-40 (Seller country code) is IT, BT-36 (Seller address line 2) must contain the house number or the acronym "s.n.c." (no house number). Value: "". (…/ram:SellerTradeParty/ram:PostalTradeAddress, line 1)
+```
+
+Ogni segnalazione è un aiuto: indica ciò che verrebbe scartato, quando correggere non costa ancora nulla. ZeRechnung controlla anche la cifra di controllo della partita IVA e il carattere di controllo del codice fiscale, e in caso di errore di battitura indica quello giusto:
+
+```text
+warning [BR-IT] IT-PIVA-02: [IT-PIVA-02] The check digit of the Partita IVA in the Seller VAT identifier (BT-31) should be 3, not 0; value: "12345678900". (…/ram:SpecifiedTaxRegistration/ram:ID, line 1)
+```
+
+Su una fattura che non si dichiara CIUS-IT, le regole italiane si applicano con `Rules: validate.Default | validate.Italy`.
+
+## Ricevere una fattura
+
+```go
+inv, err := fatturapa.Parse(xml)     // la prima fattura del file
+invs, err := fatturapa.ParseAll(xml) // tutte le fatture di un lotto
+```
+
+La lettura è tollerante: qualsiasi prefisso di namespace, elementi sconosciuti conservati e riscritti, valori malformati segnalati con il loro percorso e la riga. La firma XAdES viene ignorata; un file firmato `.p7m` va prima estratto.
+
+Per controllare la struttura di una FatturaPA, passala a `validate.XML`: ZeRechnung riconosce il documento (FPA12 o FPR12) e lo controlla rispetto allo schema XSD 1.2.4 dell'Agenzia delle Entrate. Lo schema 1.2.3, in vigore fino al 10/01/2027, differisce solo per il regime fiscale RF21, che viene quindi accettato.
+
+```go
+r := validate.XML(xml, nil)
+fmt.Println(r.Valid()) // true se lo schema non segnala errori
+```
+
+Per controllare con le regole della CIUS-IT una FatturaPA destinata alla PA, convertila in CII (`cii.Marshal`) e passala a `validate.XML`. Dettagli su [[Reading invoices|Reading-invoices#fatturapa]] (in inglese).
+
+## Riga di comando
+
+```bash
+go install github.com/ritoon/zerechnung/cmd/zerechnung@latest
+zerechnung json fattura-12-2026.xml
+zerechnung validate fattura-12-2026.xml
+```
+
+```text
+Format: FatturaPA FPR12
+0 error(s), 0 warning(s)
+```
+
+`zerechnung json` legge FatturaPA, CII e UBL e stampa il modello in JSON, un array per un lotto. `zerechnung validate` controlla le fatture CII e UBL e lo schema dei documenti FatturaPA; termina con il codice 1 in caso di errori, quindi si può usare così com'è in una pipeline di integrazione continua.
+
+Lo schema vuole le date nel formato AAAA-MM-GG. Una data scritta 20/11/2026, come si usa sulla carta, viene segnalata con il campo e la riga:
+
+```text
+error [syntax] XSD-TYPE: Data: value "20/11/2026" is not a valid p:DataFatturaType (/p:FatturaElettronica/FatturaElettronicaBody/DatiGenerali/DatiGeneraliDocumento/Data, line 65)
+```
+
+## Corrispondenze
+
+| Sulla tua fattura | Termine EN 16931 | Campo ZeRechnung |
+|---|---|---|
+| Partita IVA | BT-31, BT-48 | `Party.VATID` |
+| Codice fiscale | BT-30, BT-47 (schema 0210) | `Party.LegalRegistration` |
+| Codice destinatario | BT-49 (schema 0205) | `Buyer.ElectronicAddress` |
+| PEC del destinatario | BT-49 (schema 0202) | `Buyer.ElectronicAddress` |
+| Codice univoco ufficio IPA | BT-49 (schema 0201) | `Buyer.ElectronicAddress` |
+| Numero civico | BT-36 | `Address.Line2` |
+| Provincia | BT-39 | `Address.CountrySubdivision` |
+| CIG / CUP | BT-17 / BT-11 | `AdditionalDocuments` (tipo 50) / `ProjectReference` |
+| Regime fiscale | — | `Seller.Italy.TaxRegime` |
+| Ritenuta d'acconto | — | `Italy.Withholdings`, `Line.Italy.Withholding` |
+| Cassa previdenziale | BG-21 | `AllowanceCharge` con motivo `TC01`…`TC22` |
+| Bollo virtuale | — | `Italy.StampDuty` |
+| Natura | BT-160, BT-161, BT-120 | attributo `NATURA`, `VATBreakdown.ExemptionReason` |
+
+## Cosa ZeRechnung non fa
+
+- Non invia le fatture allo SdI e non gestisce le ricevute e le notifiche dello SdI.
+- Non applica i controlli dello SdI (codici di errore 00xxx). Controlla FatturaPA rispetto al suo schema XSD, senza verificare la firma; le regole della CIUS-IT si applicano alla versione CII o UBL della fattura.
+- Non apre i file firmati `.p7m`, e `fatturapa.Marshal` scrive una fattura per file.
+- Non applica le regole delle estensioni italiane (BR-IT-DE-*).
+- La scissione dei pagamenti (categoria IVA B) si legge e si scrive, ma `Calculate` non calcola ancora l'imposta di questa categoria: per ora va indicata a mano nel riepilogo IVA.
+- Le limitazioni comuni a tutti i paesi sono su [[Coverage and accuracy|Coverage-and-accuracy#limitations]] (in inglese).
+
+## Per approfondire
+
+- [Agenzia delle Entrate, fatturazione elettronica: specifiche tecniche](https://www.agenziaentrate.gov.it/portale/fatturazione-elettronica-e-dati-fatture-transfrontaliere-new)
+- [FatturaPA, formato e documentazione](https://www.fatturapa.gov.it/it/norme-e-regole/documentazione-fattura-elettronica/formato-fatturapa/)
+- In questo wiki: [[Reading invoices|Reading-invoices]] e [[Validating invoices|Validating-invoices]] (in inglese), le altre [[guide per paese|Guides-par-pays]].
