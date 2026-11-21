@@ -1,0 +1,219 @@
+How ZeRechnung validates invoices, which rules apply when, and how to pick them. For the number of rules in each set and the official artefacts they come from, see [[Coverage and accuracy|Coverage-and-accuracy]].
+
+## Contents
+
+- [Validating a PDF or an XML file](#validating-a-pdf-or-an-xml-file)
+- [Options](#options)
+- [UBL invoices](#ubl-invoices)
+- [Factur-X or CEN rules](#factur-x-or-cen-rules)
+- [Profiles admitted by country](#profiles-admitted-by-country)
+- [Germany: Leitweg-ID and GEBA](#germany-leitweg-id-and-geba)
+- [France: B2G invoices for Chorus Pro](#france-b2g-invoices-for-chorus-pro)
+- [Peppol BIS Billing 3.0](#peppol-bis-billing-30)
+- [NLCIUS (the Netherlands)](#nlcius-the-netherlands)
+- [Command line](#command-line)
+
+## Validating a PDF or an XML file
+
+```go
+report, att, err := zerechnung.Check(pdf, &validate.Options{Auto: true})
+if err != nil {
+	log.Fatal(err) // the PDF cannot be read at all
+}
+for _, f := range report.Findings {
+	fmt.Println(f.Severity, f.Rule, f.Message, f.Path, f.Line)
+}
+if !report.Valid() {
+	// at least one error
+}
+```
+
+`Check` checks the PDF container first, then the XML. For an XML file on its own, use `validate.XML(xml, opts)`. It detects the syntax (CII, UBL or ZUGFeRD 1.0) by itself.
+
+The report never stops at the first error. Each finding carries the official rule identifier, its severity, its source (rule set), an XPath to the element and the line in the XML. Messages are those of the official artefacts. `report.Errors()`, `report.Warnings()`, `report.Has("BR-CO-10")` and `report.Rules()` help to filter it.
+
+`validate.Catalog(set)` lists the rules a set implements.
+
+## Options
+
+| Option | Effect |
+|---|---|
+| `nil` or `&validate.Options{}` | Schema (of the profile, CII D16B for XRECHNUNG, or UBL 2.1), EN 16931 rules and Factur-X profile rules. Also BR-DE for an XRECHNUNG invoice, Peppol for a Peppol BIS Billing 3.0 invoice and BR-NL for an NLCIUS invoice (CII or UBL). |
+| `Auto: true` | Adds the rules of the seller's country (BT-40): BR-FR and the profiles admitted in France for a seller in France, the profiles the BMF accepts for a seller in Germany. `Check` also applies the `/AFRelationship` admitted in that country. |
+| `Rules: validate.Default \| validate.France` | Picks the rule sets explicitly (`France`, `Germany`, `GermanyProfile`, `ChorusPro`, `Peppol`, `Netherlands`). BR-DE for XRECHNUNG, Peppol for a Peppol invoice and BR-NL for an NLCIUS invoice are always added. |
+| `RejectBasicWL: true` | With the French rules, reports BASIC WL as an error (FR-PROFILE-03). |
+| `Rules: ... \| validate.ChorusPro` | Adds the Chorus Pro B2G checks (see below). |
+| `Rules: ... \| validate.Peppol` | Adds the Peppol BIS Billing 3.0 rules to an invoice that does not declare itself Peppol. |
+| `Rules: ... \| validate.Netherlands` | Adds the Dutch NLCIUS rules to an invoice that does not declare itself NLCIUS. |
+| `Profile: invoice.ProfileBasic` | Validates against this profile instead of the one declared in BT-24. |
+| `Hybrid: true` | The XML comes from a Factur-X PDF: an EN 16931 invoice gets the Factur-X schematron of its profile instead of the CEN rules (see below). `zerechnung.Check` and `zerechnung.Create` set it, and so does `zerechnung validate -hybrid`. |
+
+The rule sets are bit flags:
+
+| Set | What it checks |
+|---|---|
+| `Schema` | Structure against the XML schema: of the profile (CII) or UBL 2.1; minimal structural check of ZUGFeRD 1.0 |
+| `EN16931` | CEN business rules and code lists, and the UBL syntax rules for UBL |
+| `FacturX` | Factur-X / ZUGFeRD profile rules (CII only) |
+| `France` | French rules BR-FR (2026 reform) and the profiles the reform admits (FR-PROFILE-*) |
+| `Germany` | German rules BR-DE (XRechnung), Leitweg-ID and GEBA formats (DE-LEITWEG-*, DE-GEBA-*) |
+| `GermanyProfile` | Profiles the BMF accepts as e-invoices (DE-PROFILE-01) |
+| `ChorusPro` | French B2G checks for Chorus Pro (CPRO-*) |
+| `Peppol` | Peppol BIS Billing 3.0 rules and their national rules |
+| `Netherlands` | Dutch NLCIUS rules (BR-NL), and for UBL the SI-UBL 2.0 version check and the G-account rules (BR-GA) |
+| `Default` | `Schema \| EN16931 \| FacturX`, used when `Rules` is zero |
+
+## UBL invoices
+
+`validate.XML` checks a UBL 2.1 `Invoice` or `CreditNote` against the OASIS UBL 2.1 XSD of its document, with the same XSD-* rules as CII. It then applies the EN 16931 artefacts for UBL: business rules and code lists in their UBL contexts, and the syntax rules UBL-CR (elements and attributes EN 16931 does not use, as warnings), UBL-SR (cardinalities) and UBL-DT (data types).
+
+The Factur-X profile rules are specific to CII and do not apply. BR-FR, BR-DE, Peppol and BR-NL follow the UBL schematrons of their sets, with their identifiers, contexts and messages, and run on the UBL document itself. The Chorus Pro rules run on a CII view of the document. Every finding is located in the UBL.
+
+A Factur-X PDF that embeds a UBL invoice is refused: Factur-X requires CII.
+
+## Factur-X or CEN rules
+
+A BASIC or EXTENDED invoice gets the Factur-X 1.09.2 schematron of its profile (FNFE-MPE / FeRD). It is the official reference for these profiles, and Mustang applies it too. It repeats the CEN business rules, with some differences:
+
+- it checks code lists against its own lists (rules FX-SCH-A, instead of the CEN's BR-CL);
+- it keeps only part of the CII syntax rules;
+- it raises CII-SR-465 and CII-SR-466 (contact with a person name and a department) as errors;
+- it refuses a BT-24 with an obsolete spelling (FX-PROFILE-03 as an error).
+
+The two sets of code lists differ on a few codes: electronic address scheme 9958, allowance reasons ABK, ADZ and CAO, packaging units (`PackageQuantity`) in EXTENDED...
+
+An EN 16931 invoice gets this schematron when it is the XML of a Factur-X PDF. `zerechnung.Check` and `zerechnung.Create` set `validate.Options.Hybrid`, and `zerechnung validate -hybrid` sets it for an XML file.
+
+Without `Hybrid`, an EN 16931 invoice gets the CEN 1.3.17 rules, as in the KoSIT validator. Its identifier, `urn:cen.eu:en16931:2017`, is that of any CII invoice that conforms to EN 16931 without a CIUS, and nothing in the XML says it is meant for a Factur-X PDF. The verdicts then differ only on code lists, on the `currencyID` attribute of an amount other than the VAT total (CII-DT-031: an error for the CEN, allowed by Factur-X), and on the severity of CII-SR-465 and CII-SR-466.
+
+## Profiles admitted by country
+
+The official schematrons do not check the profile. These checks have identifiers of their own:
+
+| Rule | Severity | Set | Finding |
+|---|---|---|---|
+| FR-PROFILE-01 | error | `France` | MINIMUM, excluded from the French reform |
+| FR-PROFILE-02 | warning | `France` | BASIC, which the reform does not list (absent from the FNFE-MPE package and from the directory capabilities) |
+| FR-PROFILE-03 | error | `France` with `RejectBasicWL` | BASIC WL, admitted today with no published end date. The option lets you refuse it now, or once it is no longer admitted. |
+| DE-PROFILE-01 | error | `GermanyProfile` | MINIMUM and BASIC WL, which the BMF does not accept as e-invoices (BMF letter of 15/10/2024: ZUGFeRD from 2.0.1, except these two profiles) |
+
+In France, EN 16931 and EXTENDED-CTC-FR are the base and EXTENDED is admitted. In Germany, BASIC, EN 16931, EXTENDED and XRECHNUNG are accepted. `Auto` does not apply BR-DE to a ZUGFeRD invoice: those rules concern XRECHNUNG only, and apply to it whatever the rule sets.
+
+## Germany: Leitweg-ID and GEBA
+
+The XRechnung schematron requires BT-10 (BR-DE-15) and accepts the electronic address schemes 0204 (Leitweg-ID) and 0246 (GEBA) without checking their form. The `Germany` set also checks their format and check digits, as warnings and with identifiers of its own. A malformed value is not checked for its check digits.
+
+| Rule | Severity | Values | Finding |
+|---|---|---|---|
+| DE-LEITWEG-01 | warning | BT-10; BT-34 and BT-49 with scheme 0204 | Format of the Leitweg-ID Formatspezifikation 2.0.2: a Grobadressierung of 2, 3, 5, 8, 9 or 12 digits starting with the code of a Land (01 to 16) or of the Bund (99), an optional Feinadressierung of 1 to 30 letters or digits, two check digits, separated by "-" |
+| DE-LEITWEG-02 | warning | same | Check digits, ISO/IEC 7064 MOD 97-10. The message gives the expected digits. |
+| DE-GEBA-01 | warning | BT-34 and BT-49 with scheme 0246 | Format of the GEBA Formatspezifikation 1.0.1: `DE` and the 9 digits of the W-IdNr, then optionally "-" and a 5-digit Unterscheidungsmerkmal, then optionally "." and a sub-address of 1 to 8 letters or digits |
+| DE-GEBA-02 | warning | same | Check digit of the W-IdNr (ISO 7064 MOD 11,10, as for the USt-IdNr) |
+
+In an XRECHNUNG invoice, BT-10 carries the Leitweg-ID of the public buyer. A B2B invoice that puts another reference there gets DE-LEITWEG-01, which it can ignore.
+
+## France: B2G invoices for Chorus Pro
+
+The `ChorusPro` set checks an invoice sent to a public body, to catch Chorus Pro rejections early. It is never applied automatically, because nothing in the XML says that the buyer is public. The requirements that depend on how the public body is set up in the Chorus Pro directory go in `PublicBuyer`:
+
+```go
+report := validate.XML(xml, &validate.Options{
+	Rules:       validate.Default | validate.France | validate.ChorusPro,
+	PublicBuyer: validate.PublicBuyer{ServiceCodeRequired: true, EngagementRequired: true},
+})
+```
+
+| Rule | Check | Chorus Pro rejection avoided |
+|---|---|---|
+| CPRO-01 | The public body is identified by its SIRET: BT-46 with scheme 0009 (reform), or a 14-character BT-47 with scheme 0002 or no scheme (historical Chorus Pro format) | COD-021 |
+| CPRO-02 | This SIRET has 14 digits and a valid Luhn key (for La Poste, the sum of the digits is a multiple of 5) | n/a |
+| CPRO-03 | The service code (BT-10) is present, if `ServiceCodeRequired` | COD-022 |
+| CPRO-04 | The service code has at most 100 characters: letters, digits, space, `_` and `-` | FOR-009, FOR-047 |
+| CPRO-05 | The engagement number (BT-13), or failing that the contract reference (BT-12), is present, if `EngagementRequired` | COH-053 |
+| CPRO-06 | BT-13 and BT-12 have at most 50 characters | FOR-013 |
+| CPRO-07 | The document type (BT-3) is not 751 | COD-001 |
+| CPRO-08 | The invoice number (BT-1) and the preceding invoice number (BT-25) have at most 20 characters: ASCII letters and digits, space, `-`, `+`, `_` and `/` | FOR-049 |
+
+Sources: EDI annex of the Chorus Pro external specifications V4.23 (rules G1.05, G2.06, G2.07, G2.16 to G2.19, G2.29, G3.01, G3.03, G3.04, S2.04, S2.13), error message annex V3.02, Chorus Pro file of the DGFiP external specifications v3.1 (invoice number limited to 20 characters in B2G after the reform). No official schematron covers these checks, so the identifiers are specific to ZeRechnung. What Chorus Pro checks in its directory (that the SIRET and service code exist, that the body is active) cannot be checked offline.
+
+## Peppol BIS Billing 3.0
+
+The `Peppol` set applies the Peppol BIS Billing 3.0 schematron of the invoice's syntax: the 90 assertions of `PEPPOL-EN16931-CII.sch` to a CII invoice, and the 165 of `PEPPOL-EN16931-UBL.sch` to a UBL invoice, checked on the UBL document itself and not on its CII view.
+
+Both share:
+
+- the PEPPOL-EN16931-R rules: business process BT-23, specification identifier BT-24, buyer or order reference, electronic addresses of seller and buyer, a single note, VAT totals, allowances and charges, line net amount, line periods;
+- identifier formats by ICD scheme (PEPPOL-COMMON-R: GLN, Norwegian, Swedish, Danish, Belgian and Dutch organisation numbers, Italian codes, Australian ABN...);
+- restricted code lists;
+- Norwegian, Danish, Italian, Swedish and Dutch national rules, applied by the seller's country.
+
+The UBL schematron also has rules of its own: no empty element (PEPPOL-EN16931-R008), one currency for all amounts (R051), allowances on the price (R044, R046), invoice and credit note type codes (P0100, P0101, P0112), VAT exemption reasons (P0104 to P0111), and Greek (GR-*), Icelandic (IS-R-*) and German (DE-R-*) national rules.
+
+### When it applies
+
+It applies automatically when BT-24 is the Peppol identifier (`urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0`, profile `invoice.ProfilePeppol`), whatever the sets in `Rules`. Otherwise only on request (`Rules: validate.Default | validate.Peppol`, `zerechnung validate -peppol`).
+
+`Auto` never adds it. Most valid Factur-X and ZUGFeRD invoices do not meet these rules (no Peppol BT-23, no electronic address, no buyer reference), and applying them unconditionally would flag them wrongly. In UBL, BT-24 is `cbc:CustomizationID`.
+
+### Quirks reproduced from the schematrons
+
+The rules reproduce each schematron as written. The CII schematron sometimes targets UBL more than CII:
+
+- VAT identifiers are looked up with the UBL `schemeID` `VAT`. A CII identifier (`VA`) is used neither to find the seller's country (its address then decides the Norwegian and Italian rules) nor for NO-R-001, SE-R-001 and SE-R-002;
+- PEPPOL-EN16931-P0100 looks at `ram:ExchangedDocument/ram:TypeCode`, which a CII invoice does not have (the document is `rsm:ExchangedDocument`), so the rule never fires;
+- DK-R-007 looks for the direct debit mandate under the payment means, while CII puts it in the payment terms.
+
+In UBL, the seller's country for the Norwegian, Italian and Greek rules is the prefix of its VAT identifier (or that of its tax representative), and its address only when there is none. The Danish, Icelandic, Dutch and German rules look at addresses.
+
+The UBL schematron has its own oddities: PEPPOL-EN16931-R080 applies only to a credit note, DK-R-005 to DK-R-011 only to an invoice, NL-R-001 only to a `cbc:CreditNoteTypeCode`. IS-R-009 and IS-R-010 look for the due date at document level, where a credit note does not carry it. DE-R-022 compares file names case-sensitively. DK-R-003 is an error there, while the CII schematron makes it a warning.
+
+## NLCIUS (the Netherlands)
+
+The `Netherlands` set applies the rules of NLCIUS, the Dutch CIUS of EN 16931, as the Dutch Peppol authority (NPa) publishes them in its validation artefacts (release of 2026-05-21, in force on 17 August 2026).
+
+- To a CII invoice, it applies the 32 assertions of the `nlcius` pattern of `NLCIUS-CII-validation.sch` (NLCIUS-CII 1.0.3.13).
+- To a UBL invoice (SI-UBL 2.0), it applies the 35 assertions of the `nlcius` pattern of `si-ubl-2.0-nlcius.sch` and of the `SI-UBL-VERSION` pattern of `si-ubl-2.0.sch` (SI-UBL 2.0.3.13), checked on the UBL document itself.
+- To a UBL invoice that declares the G-account extension, it applies the 9 assertions of the `g-account-extension` pattern of `si-ubl-2.0-ext-gaccount.sch` (version 1.0.2.13) instead of `SI-UBL-VERSION`.
+
+The EN 16931 rules these validators include are those of the `EN16931` set.
+
+The BR-NL rules cover the KVK or OIN identifier of a Dutch seller and buyer (BR-NL-1, BR-NL-10), the buyer or order reference (BR-NL-2, BR-NL-13), complete addresses (BR-NL-3 to BR-NL-5), document type codes (BR-NL-7, and in UBL BR-NL-8 and BR-NL-9) and the payment means (BR-NL-11, BR-NL-12). About twenty warnings discourage data that is pointless in the Netherlands (BR-NL-19 to BR-NL-35) and empty elements.
+
+### When it applies
+
+It applies automatically when BT-24 is the NLCIUS identifier (`urn:cen.eu:en16931:2017#compliant#urn:fdc:nen.nl:nlcius:v1.0`, profile `invoice.ProfileNLCIUS`), alone or followed by the G-account extension (`#conformant#urn:fdc:nen.nl:gaccount:v1.0`), whatever the sets in `Rules`. Otherwise only on request (`Rules: validate.Default | validate.Netherlands`, `zerechnung validate -nl`).
+
+As with Peppol, `Auto` never adds it: a seller established in the Netherlands is not required to issue NLCIUS invoices.
+
+The schematrons choose which invoices they target, and ZeRechnung does the same. Most rules apply only to a supplier established in the Netherlands (BT-40); BR-NL-13 (and BR-NL-7 in CII) apply to every NLCIUS invoice. On a UBL invoice that does not declare itself NLCIUS, the requested set reports SI-V20-INV-R000, like the SI-UBL validator.
+
+### Quirks reproduced from the schematrons
+
+The rules reproduce each schematron as written, rule order included: an element is checked only by the first rule whose context matches it. A few assertions of the artefacts can therefore never fire and are not written: BR-NL-9 and BR-NL-31 in CII; BR-NL-32-2, BR-NL-32-3 and the assertions with the message of BR-NL-34 in UBL (an allowance or charge reason code, at document or line level, gives BR-NL-32-1).
+
+The two schematrons also differ from each other. In CII, BR-NL-1 applies only if the seller has a `ram:SpecifiedLegalOrganization`, BR-NL-10 requires a legal identifier for the buyer whatever its country, and type codes are compared as numbers (`0380` equals 380). In UBL, BR-NL-11 targets only an invoice, not a credit note.
+
+### The G-account extension
+
+The G-rekening extension (G-account, `#conformant#urn:fdc:nen.nl:gaccount:v1.0` in BT-24) has part of the amount due paid into the supplier's blocked account. A validator picks its artefacts from BT-24, and ZeRechnung does the same for a UBL invoice whose `cbc:CustomizationID` contains the extension identifier: the `g-account-extension` pattern then replaces `SI-UBL-VERSION`, which these artefacts do not include, and its rules apply with no other condition.
+
+- BR-GA-0 and its own version check (SI-V20-INV-R000) look at every `cbc:CustomizationID`.
+- On an `Invoice`, BR-GA-1 and BR-GA-2 require two payment terms (NL-GA-01) and two payment means (BG-16).
+- BR-GA-3 requires the sum of the payment term amounts (NL-GA-03) to equal the amount due (BT-115), compared in exact decimals.
+- BR-GA-4 and BR-GA-5 require a reference (NL-GA-02) in each payment term and an identifier (NL-GA-04) in each payment means.
+- BR-GA-6 requires each reference to point to an identifier, and BR-GA-7 exactly one payment means with the identifier `GACCOUNT`.
+
+The `nlcius` pattern applies as to any SI-UBL 2.0 invoice. These artefacts also change the CEN syntax rules: an invoice that declares the extension does not get UBL-CR-411, UBL-CR-453 and UBL-CR-459 (payment means identifier, payment terms reference and amount), which the extension uses.
+
+The NPa publishes no G-account extension for NLCIUS-CII, so a CII invoice that declares it gets the NLCIUS rules only. Reading and writing the extension data is described in [[Reading invoices|Reading-invoices#the-nlcius-g-account-extension]].
+
+## Command line
+
+```text
+zerechnung validate [-fr] [-de] [-peppol] [-nl] [-auto] [-reject-basicwl]
+                    [-choruspro [-service-required] [-engagement-required]]
+                    [-profile p] [-hybrid] [-json] invoice.pdf|invoice.xml
+zerechnung rules [-fr] [-de] [-choruspro] [-peppol] [-nl]
+```
+
+`validate` accepts a PDF, or a CII or UBL XML file. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol invoice or BR-NL from an NLCIUS invoice. `-json` prints the report as JSON. `rules` lists the rules of the selected sets.

@@ -1,0 +1,138 @@
+How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML and old ZUGFeRD 1.0 files.
+
+## Contents
+
+- [From a PDF](#from-a-pdf)
+- [From XML](#from-xml)
+- [Tolerant reading](#tolerant-reading)
+- [Nothing is dropped silently](#nothing-is-dropped-silently)
+- [UBL](#ubl)
+- [ZUGFeRD 1.0](#zugferd-10)
+
+## From a PDF
+
+```go
+inv, att, err := zerechnung.Read(pdf)
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(inv.Number, inv.Seller.Name, inv.Totals.DuePayable, inv.Currency)
+fmt.Println(att.Filename, att.Relationship, att.Metadata.ConformanceLevel)
+```
+
+`inv` is the EN 16931 model (`inv.Number`, `inv.Seller`, `inv.Lines`, `inv.Totals`...). `att` describes the attachment: file name, `/AFRelationship`, whether it is listed in the catalog's `/AF`, MIME type, PDF version and the XMP metadata.
+
+If you only need the XML bytes, `zerechnung.Extract(pdf)` returns the attachment without parsing it. `zerechnung.ExtractAll` returns every embedded file of the PDF, invoice or not, which is how you get the supporting documents (purchase order, timesheet...).
+
+From the command line:
+
+```bash
+zerechnung extract -o invoice.xml invoice.pdf   # the XML
+zerechnung info invoice.pdf                     # a summary of the PDF and the invoice
+zerechnung json invoice.pdf                     # the parsed model as JSON
+```
+
+## From XML
+
+```go
+inv, err := cii.Parse(xml) // CII, ZUGFeRD 1.0 included
+inv, err := ubl.Parse(xml) // UBL 2.1 Invoice or CreditNote
+```
+
+`zerechnung.DetectProfile(xml)` returns the profile a CII invoice declares in BT-24, without building the model.
+
+## Tolerant reading
+
+Invoices found in the wild are not always clean, so reading is lenient:
+
+- ZUGFeRD 2.0 and 2.1 are read like Factur-X, and ZUGFeRD 1.0 too (see below).
+- Any namespace prefix is accepted.
+- Misspelled profile identifiers seen in real invoices are recognised.
+- An unreadable value (a bad date, a malformed amount) is reported as an issue, and the rest of the document is still read.
+
+## Nothing is dropped silently
+
+The model carries the business data of the EXTENDED profile: extra parties (end user, ultimate ship-to, ship-from), delivery terms, the end customer's orders, the despatch advice, exchange rates, logistics charges, detailed allowances and charges on the price, products included in an item... The EXT-FR-FE-* fields of EXTENDED-CTC-FR map to elements of the EXTENDED XSD and are covered the same way.
+
+What the model has no field for (a fax number, a product brand, discount terms, a `listID`, an element no schema knows...) is kept as is in the `Extensions` field of the enclosing value: the invoice, a line, a party, a payment means... `inv.Unmodeled()` lists them:
+
+```go
+inv, _ := cii.Parse(xml)
+for _, u := range inv.Unmodeled() {
+	fmt.Println(u) // "Seller: DefinedTradeContact/FaxUniversalCommunication", "Lines[0]: SpecifiedTradeProduct/BrandName"...
+}
+```
+
+`cii.Marshal` puts each extension back in its place, in schema order, and recreates the enclosing elements if needed, as long as the target profile allows it. Otherwise it reports the extension as lost (with `Strict`).
+
+So an EXTENDED invoice read and written back as EXTENDED gives back its whole tree, apart from normalised forms:
+
+- a `currencyID` equal to BT-5 or BT-6 is left implicit;
+- attributes from other namespaces (`xsi:schemaLocation`) are not kept;
+- a party's tax registrations are written VA, then FC;
+- a party's global identifier is written as `ram:GlobalID`;
+- BT-7 and BT-8 are repeated in every VAT breakdown.
+
+The list of EXTENDED XSD elements and attributes that have no field in the model is kept in [cii/testdata/extended-unmodeled.txt](https://github.com/ritoon/zerechnung/blob/main/cii/testdata/extended-unmodeled.txt).
+
+## UBL
+
+```go
+inv, err := ubl.Parse(xml)        // UBL 2.1 Invoice or CreditNote, same model as cii.Parse
+out, err := ubl.Marshal(inv, nil) // CreditNote if BT-3 is a credit note code, Invoice otherwise
+
+// UBL to CII
+xmlCII, err := cii.Marshal(inv, &cii.MarshalOptions{Profile: invoice.ProfileEN16931})
+```
+
+Both syntaxes share one model, so an invoice read in one can be written in the other.
+
+- Reading follows the EN 16931 UBL binding (CEN/TS 16931-3-2) and accepts any namespace prefix. An unreadable value is reported (`ubl.Issue`) and reading goes on.
+- `ubl.Marshal` writes the EN 16931 data set in UBL 2.1 schema order. What the binding cannot carry (the EXTENDED fields of the model, the extensions) is not written; `Strict` reports it (`*ubl.LossError`), as with `cii.Marshal`.
+
+### The NLCIUS G-account extension
+
+The G-rekening (G-account) extension of NLCIUS is read and written in UBL.
+
+When the `cbc:CustomizationID` that is read declares the extension (`invoice.GAccountExtension`), `ubl.Parse` puts:
+
+- the identifier of each payment means (NL-GA-04) in `PaymentMeans.ID`;
+- each `cac:PaymentTerms` in an entry of `inv.PaymentTerms`, with its reference to a payment means (NL-GA-02) in `PaymentMeansID` and its amount (NL-GA-03) in `PartialAmount`.
+
+In any other invoice, these elements stay extensions.
+
+`ubl.Marshal` writes these fields when the `cbc:CustomizationID` it writes declares the extension, and reports them as lost otherwise. A G-account invoice read and written back still passes the BR-GA rules, with no loss reported by `Strict`.
+
+CII has no G-account extension. `cii.Marshal` removes its identifier from BT-24 and reports the loss of the identifiers and references in every profile. The amounts and the second payment term are only written in EXTENDED.
+
+## ZUGFeRD 1.0
+
+`cii.Parse` and `zerechnung.Read` also read the XML of ZUGFeRD 1.0 PDFs: `rsm:CrossIndustryDocument` (the 2013 CII syntax, older than D16B) and `rsm:Invoice` from the 2014 release candidate.
+
+The document is read through a CII D16B view built in memory, without changing it:
+
+- elements are renamed and put back in schema order;
+- dates are written in format 102 (ZUGFeRD 1.0 also allows 610 and 616);
+- the SEPA mandate reference and the creditor identifier, which ZUGFeRD 1.0 puts on the payment means, move to BT-89 and BT-90.
+
+An unreadable value is located in the original ZUGFeRD 1.0 document.
+
+| ZUGFeRD 1.0 identifier | Profile in the model |
+|---|---|
+| `urn:ferd:CrossIndustryDocument:invoice:1p0:basic` | BASIC |
+| `urn:ferd:CrossIndustryDocument:invoice:1p0:comfort` | EN 16931 |
+| `urn:ferd:CrossIndustryDocument:invoice:1p0:extended` | EXTENDED |
+
+The release candidate identifiers (`urn:ferd:invoice:rc:basic`, `comfort`, `extended`) are mapped the same way, and `inv.SpecificationID` keeps the identifier that was read.
+
+ZUGFeRD 1.0 is read only. `cii.Marshal` writes the invoice as Factur-X, with the identifier of the target profile. What CII D16B cannot carry (the bank name, the German bank code, a tax type other than `VAT`...) stays in the extensions and is reported as lost (with `Strict`).
+
+### Validation of ZUGFeRD 1.0
+
+ZUGFeRD 1.0 predates EN 16931 and CII D16B. The EN 16931, Factur-X and national rules were written for invoices that follow them, and would raise false findings on a valid ZUGFeRD 1.0 invoice. `validate` therefore applies only a minimal structural check, in the `Schema` set:
+
+- ZF1-01: a known ZUGFeRD 1.0 identifier;
+- ZF1-02: readable values;
+- ZF1-03: the data that identifies an invoice (number, type, date, seller, buyer, currency and total amount).
+
+Warning ZF1-04, raised whatever the rule sets, says that a ZUGFeRD 1.0 invoice is not an EN 16931 invoice. The German BMF accepts ZUGFeRD as an e-invoice only from version 2.0.1, and the French reform requires a format that conforms to EN 16931.
