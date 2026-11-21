@@ -6,4 +6,4 @@
 - [[Benchmarks]]
 - [[Benchmarks : autres langages|Benchmarks-autres-langages]]
 - [[Grille de la norme|Grille-de-la-norme]]
-- [[Normes européennes par pays|Normes-europeennes-par-pays]]
+- [[Normes européennes par pays|Normes-européennes-par-pays]]
