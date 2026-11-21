@@ -1,4 +1,4 @@
-How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML and old ZUGFeRD 1.0 files.
+How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML, FatturaPA XML and old ZUGFeRD 1.0 files.
 
 ## Contents
 
@@ -7,6 +7,7 @@ How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL 
 - [Tolerant reading](#tolerant-reading)
 - [Nothing is dropped silently](#nothing-is-dropped-silently)
 - [UBL](#ubl)
+- [FatturaPA](#fatturapa)
 - [ZUGFeRD 1.0](#zugferd-10)
 
 ## From a PDF
@@ -37,6 +38,7 @@ zerechnung json invoice.pdf                     # the parsed model as JSON
 ```go
 inv, err := cii.Parse(xml) // CII, ZUGFeRD 1.0 included
 inv, err := ubl.Parse(xml) // UBL 2.1 Invoice or CreditNote
+inv, err := fatturapa.Parse(xml) // FatturaPA 1.2 (Italy)
 ```
 
 `zerechnung.DetectProfile(xml)` returns the profile a CII invoice declares in BT-24, without building the model.
@@ -104,6 +106,24 @@ In any other invoice, these elements stay extensions.
 `ubl.Marshal` writes these fields when the `cbc:CustomizationID` it writes declares the extension, and reports them as lost otherwise. A G-account invoice read and written back still passes the BR-GA rules, with no loss reported by `Strict`.
 
 CII has no G-account extension. `cii.Marshal` removes its identifier from BT-24 and reports the loss of the identifiers and references in every profile. The amounts and the second payment term are only written in EXTENDED.
+
+## FatturaPA
+
+`fatturapa.Parse` reads FatturaPA 1.2, the national format of the Italian SDI, for public administrations (FPA12) and between private parties (FPR12), into the same model:
+
+```go
+inv, err := fatturapa.Parse(xml)     // the first invoice, with an issue if the file holds several
+invs, err := fatturapa.ParseAll(xml) // every invoice of a batch (lotto)
+out, err := fatturapa.Marshal(inv, &fatturapa.MarshalOptions{Strict: true})
+```
+
+- What appendix 4 of the Italian technical rules maps to EN 16931 goes to the EN 16931 fields. The rest (withholding tax, pension fund, tax regime, REA registration, transport, several orders or contracts...) goes to typed national blocks: `inv.Italy`, `Party.Italy`, `Line.Italy`, `VATBreakdown.Italy`, `PaymentMeans.Italy`, `AllowanceCharge.Italy`.
+- An invoice read from FatturaPA has the CIUS-IT profile: written with `cii.Marshal` or `ubl.Marshal`, it is checked against the CIUS-IT rules. With `Strict`, these report the national blocks as lost (`EXT Italy.Withholdings`...), as `inv.NationalData()` lists them.
+- `fatturapa.Marshal` writes any invoice. When the national blocks are empty, it derives the FatturaPA values from EN 16931 (document type from BT-3, nature from the VAT category, payment method from BT-81, transmitter and sequence number from the seller and BT-1). With `Strict`, it lists the EN 16931 terms FatturaPA cannot carry.
+- Reading is as tolerant as for CII: any namespace prefix, unknown elements kept as extensions and written back, malformed values reported with their path and line. The XAdES signature is skipped; signed `.p7m` files must be unwrapped first.
+- `zerechnung json` reads FatturaPA too, and prints an array for a batch.
+
+FatturaPA is checked neither against its XSD nor against the SDI controls: convert it to CII to apply the CIUS-IT rules.
 
 ## ZUGFeRD 1.0
 
