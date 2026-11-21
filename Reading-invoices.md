@@ -123,7 +123,7 @@ out, err := fatturapa.Marshal(inv, &fatturapa.MarshalOptions{Strict: true})
 - Reading is as tolerant as for CII: any namespace prefix, unknown elements kept as extensions and written back, malformed values reported with their path and line. The XAdES signature is skipped; signed `.p7m` files must be unwrapped first.
 - `zerechnung json` reads FatturaPA too, and prints an array for a batch.
 
-FatturaPA is checked neither against its XSD nor against the SDI controls: convert it to CII to apply the CIUS-IT rules.
+`validate.XML` and `zerechnung validate` check a FatturaPA document against its XSD 1.2.4 (see [[Validating invoices|Validating-invoices#fatturapa-documents]]), not against the SDI controls: convert it to CII to apply the CIUS-IT rules.
 
 ## ZUGFeRD 1.0
 

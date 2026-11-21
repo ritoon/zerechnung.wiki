@@ -5,6 +5,7 @@ How ZeRechnung validates invoices, which rules apply when, and how to pick them.
 - [Validating a PDF or an XML file](#validating-a-pdf-or-an-xml-file)
 - [Options](#options)
 - [UBL invoices](#ubl-invoices)
+- [FatturaPA documents](#fatturapa-documents)
 - [Factur-X or CEN rules](#factur-x-or-cen-rules)
 - [Profiles admitted by country](#profiles-admitted-by-country)
 - [Germany: Leitweg-ID and GEBA](#germany-leitweg-id-and-geba)
@@ -70,6 +71,12 @@ The rule sets are bit flags:
 The Factur-X profile rules are specific to CII and do not apply. BR-FR, BR-DE, Peppol and BR-NL follow the UBL schematrons of their sets, with their identifiers, contexts and messages, and run on the UBL document itself. The Chorus Pro rules run on a CII view of the document. Every finding is located in the UBL.
 
 A Factur-X PDF that embeds a UBL invoice is refused: Factur-X requires CII.
+
+## FatturaPA documents
+
+`validate.XML` recognises a FatturaPA 1.2 document (`p:FatturaElettronica`, FPA12 or FPR12) and checks it against the FatturaPA schema 1.2.4 of the Agenzia delle Entrate, with the same XSD-* rules as CII and UBL (the `Schema` set). The schema 1.2.3, in force until 10/01/2027, differs only by the tax regime RF21, which is therefore accepted. The tables cover the choice between `Denominazione` and `Nome` + `Cognome`, the bounds, the Latin-only patterns and the default value of `Nazione`; the content of the XML signature (`ds:Signature`) is not checked. xmllint gives the same verdicts on the test documents, the mutations and the official examples.
+
+The other sets are written for EN 16931 invoices and do not apply, and the SDI controls (codes 00xxx) are not made. To apply the CIUS-IT rules, read the document with `fatturapa.Parse` and validate the CII that `cii.Marshal` writes. `zerechnung validate` prints `Format: FatturaPA FPR12` instead of a profile, and `-json` adds a `format` field.
 
 ## Factur-X or CEN rules
 
@@ -216,4 +223,4 @@ zerechnung validate [-fr] [-de] [-peppol] [-nl] [-auto] [-reject-basicwl]
 zerechnung rules [-fr] [-de] [-choruspro] [-peppol] [-nl]
 ```
 
-`validate` accepts a PDF, or a CII or UBL XML file. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol invoice or BR-NL from an NLCIUS invoice. `-json` prints the report as JSON. `rules` lists the rules of the selected sets.
+`validate` accepts a PDF, or a CII, UBL or FatturaPA XML file. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol invoice or BR-NL from an NLCIUS invoice. `-json` prints the report as JSON. `rules` lists the rules of the selected sets.
