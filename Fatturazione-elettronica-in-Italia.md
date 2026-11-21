@@ -356,7 +356,7 @@ r := validate.XML(xml, nil)
 fmt.Println(r.Valid()) // true se lo schema non segnala errori
 ```
 
-Per controllare con le regole della CIUS-IT una FatturaPA destinata alla PA, convertila in CII (`cii.Marshal`) e passala a `validate.XML`. Dettagli su [[Reading invoices|Reading-invoices#fatturapa]] (in inglese).
+Per controllare con le regole della CIUS-IT una FatturaPA, convertila in UBL (`ubl.Marshal`) e passala a `validate.XML`: per un cedente in Italia, la fattura UBL è domestica e porta nelle estensioni italiane (appendice 4.2) i dati FatturaPA che vi trovano posto, controllati anche con le regole BR-IT-DE. Riconvertita con `fatturapa.Marshal`, ridà questi dati. Dettagli su [[Reading invoices|Reading-invoices#fatturapa]] (in inglese).
 
 ## Firmare e verificare
 
@@ -436,7 +436,7 @@ error [syntax] XSD-TYPE: Data: value "20/11/2026" is not a valid p:DataFatturaTy
 - Non invia le fatture allo SdI e non gestisce le ricevute e le notifiche dello SdI.
 - Non applica i controlli dello SdI sul contenuto della fattura (codici di errore 00xxx), solo quelli sulla firma e sul nome del file. Controlla FatturaPA rispetto al suo schema XSD; le regole della CIUS-IT si applicano alla versione CII o UBL della fattura.
 - Firma solo in Baseline B, senza marca temporale, e non scarica nulla: CA di fiducia, CRL e risposte OCSP le fornisce chi chiama. `fatturapa.Marshal` scrive una fattura per file.
-- Verifica le regole delle estensioni italiane (BR-IT-DE, appendice 3) sulla fattura domestica UBL, ma non riporta queste estensioni nei blocchi nazionali `invoice.Italy` alla lettura e non le scrive in UBL.
+- Le estensioni italiane della fattura domestica UBL (appendice 4.2) portano solo una parte dei dati FatturaPA: `ubl.Marshal` segnala come persi, con `Strict`, quelli che non vi trovano posto (coordinate bancarie, codici CIG e CUP oltre a BT-17 e BT-11, ora della consegna…).
 - Le limitazioni comuni a tutti i paesi sono su [[Coverage and accuracy|Coverage-and-accuracy#limitations]] (in inglese).
 
 ## Per approfondire

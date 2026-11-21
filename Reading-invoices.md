@@ -109,6 +109,21 @@ In any other invoice, these elements stay extensions.
 
 CII has no G-account extension. `cii.Marshal` removes its identifier from BT-24 and reports the loss of the identifiers and references in every profile. The amounts and the second payment term are only written in EXTENDED.
 
+### The Italian extensions (EXT-IT)
+
+The domestic CIUS-IT invoice carries part of the FatturaPA data in UBL: seven UBL extensions and UBL elements outside EN 16931, listed in appendix 4.2 of the Italian technical rules. When the `cbc:CustomizationID` that is read declares the extension (`invoice.ItalianExtension`), `ubl.Parse` puts them in the Italian blocks of the model, as `fatturapa.Parse` does:
+
+- the extensions `SistemaEmittente`, `SoggettoEmittente`, `TipoDocumento`, `TipoRitenuta`, `Art73`, `RiepilogoIVA:Arrotondamento` and `ScontoMaggiorazione` (with their index `::n`) in `inv.Italy` and `VATBreakdown.Italy`;
+- the tax regime (`cbc:TaxLevelCode`) and the permanent establishment (`cac:AgentParty`) of the seller in `Seller.Italy`, the intermediary (`cac:ServiceProviderParty`) in `inv.Italy.Intermediary`;
+- the carrier, the despatch, the shipment and the delivery terms in `inv.Italy.Transport`;
+- the withholdings (`cac:WithholdingTaxTotal`) in `inv.Italy.Withholdings`;
+- the dates of the orders and of the transport documents, in the header and on the lines, in `inv.Italy.PurchaseOrders` and `TransportDocuments`, and the main invoice in `inv.Italy.MainInvoice`;
+- the early payment discount and the late payment penalty in `PaymentMeans.Italy`.
+
+An extension that does not have exactly the form of appendix 4.2 stays an extension, at its place. In any other invoice, all these elements stay extensions.
+
+`ubl.Marshal` writes them when the `cbc:CustomizationID` it writes declares the extension, which it does for a seller in Italy. With `Strict`, it reports what they cannot carry (bank details, CIG and CUP codes beyond BT-17 and BT-11, delivery time, the withholdings of a credit note...). A FatturaPA invoice converted to UBL and back keeps the rest; the UBL written is checked against the BR-IT-DE rules like any domestic invoice.
+
 ## FatturaPA
 
 `fatturapa.Parse` reads FatturaPA 1.2, the national format of the Italian SDI, for public administrations (FPA12) and between private parties (FPR12), into the same model:
@@ -120,12 +135,12 @@ out, err := fatturapa.Marshal(inv, &fatturapa.MarshalOptions{Strict: true})
 ```
 
 - What appendix 4 of the Italian technical rules maps to EN 16931 goes to the EN 16931 fields. The rest (withholding tax, pension fund, tax regime, REA registration, transport, several orders or contracts...) goes to typed national blocks: `inv.Italy`, `Party.Italy`, `Line.Italy`, `VATBreakdown.Italy`, `PaymentMeans.Italy`, `AllowanceCharge.Italy`.
-- An invoice read from FatturaPA has the CIUS-IT profile: written with `cii.Marshal` or `ubl.Marshal`, it is checked against the CIUS-IT rules. With `Strict`, these report the national blocks as lost (`EXT Italy.Withholdings`...), as `inv.NationalData()` lists them.
+- An invoice read from FatturaPA has the CIUS-IT profile: written with `cii.Marshal` or `ubl.Marshal`, it is checked against the CIUS-IT rules. With `Strict`, `cii.Marshal` reports the national blocks as lost (`EXT Italy.Withholdings`...), as `inv.NationalData()` lists them; `ubl.Marshal` writes part of them in the Italian extensions of a domestic invoice (see [The Italian extensions](#the-italian-extensions-ext-it)) and reports the rest.
 - `fatturapa.Marshal` writes any invoice. When the national blocks are empty, it derives the FatturaPA values from EN 16931 (document type from BT-3, nature from the VAT category, payment method from BT-81, transmitter and sequence number from the seller and BT-1). With `Strict`, it lists the EN 16931 terms FatturaPA cannot carry.
 - Reading is as tolerant as for CII: any namespace prefix, unknown elements kept as extensions and written back, malformed values reported with their path and line. The XAdES signature is skipped; a signed `.p7m` file is opened with `fatturapa.Unwrap` first (see [Signed files](#signed-files)).
 - `zerechnung json` reads FatturaPA too, and prints an array for a batch.
 
-`validate.XML` and `zerechnung validate` check a FatturaPA document against its XSD 1.2.4 (see [[Validating invoices|Validating-invoices#fatturapa-documents]]), not against the SDI controls: convert it to CII to apply the CIUS-IT rules.
+`validate.XML` and `zerechnung validate` check a FatturaPA document against its XSD 1.2.4 (see [[Validating invoices|Validating-invoices#fatturapa-documents]]), not against the SDI controls: convert it to UBL to apply the CIUS-IT rules and those of the Italian extensions.
 
 ### Signed files
 
