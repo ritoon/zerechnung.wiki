@@ -50,3 +50,16 @@ eval "$(conformance/fetch.sh)"
 | `FX_FACTURAE_XSD` | The Facturae XML schemas 3.2, 3.2.1 and 3.2.2 of [facturae.gob.es](https://www.facturae.gob.es/) (`Facturaev3_2.xml`, `Facturaev3_2_1.xml`, `Facturaev3_2_2.xml`) | The regenerated Facturae schema tables are identical to those in the repository (`go generate -run -facturae` in `internal/schema` downloads the schemas and checks their SHA-256) |
 
 The results of these tests on the official corpora are summarised on [[Coverage and accuracy|Coverage-and-accuracy#measured-accuracy]].
+
+## FatturaPA signature interoperability
+
+The *FatturaPA signature interoperability* job of the Conformance workflow runs [conformance/signature.sh](https://github.com/ritoon/zerechnung/blob/main/conformance/signature.sh), which crosses the signatures of the `fatturapa` package with OpenSSL, xmlsec1 and EU DSS 6.5.1, both ways. It needs `openssl`, `xmlsec1`, Java 21 and Maven, which only this script uses: the package stays pure Go. Two variables drive the Go side:
+
+| Variable | Tests |
+|---|---|
+| `FX_SIG_OUT` | `TestWriteInteropFiles` writes a test PKI generated at run time and the files `SignCAdES` and `SignXAdES` produce with RSA, RSA-PSS and ECDSA keys, for the other tools to verify |
+| `FX_SIG_FOREIGN` | `TestForeignSignatures` opens the files the other tools signed with `Unwrap`, and checks that `VerifySignature` raises only the rules expected of each tool |
+
+```bash
+conformance/signature.sh
+```

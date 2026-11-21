@@ -122,10 +122,30 @@ out, err := fatturapa.Marshal(inv, &fatturapa.MarshalOptions{Strict: true})
 - What appendix 4 of the Italian technical rules maps to EN 16931 goes to the EN 16931 fields. The rest (withholding tax, pension fund, tax regime, REA registration, transport, several orders or contracts...) goes to typed national blocks: `inv.Italy`, `Party.Italy`, `Line.Italy`, `VATBreakdown.Italy`, `PaymentMeans.Italy`, `AllowanceCharge.Italy`.
 - An invoice read from FatturaPA has the CIUS-IT profile: written with `cii.Marshal` or `ubl.Marshal`, it is checked against the CIUS-IT rules. With `Strict`, these report the national blocks as lost (`EXT Italy.Withholdings`...), as `inv.NationalData()` lists them.
 - `fatturapa.Marshal` writes any invoice. When the national blocks are empty, it derives the FatturaPA values from EN 16931 (document type from BT-3, nature from the VAT category, payment method from BT-81, transmitter and sequence number from the seller and BT-1). With `Strict`, it lists the EN 16931 terms FatturaPA cannot carry.
-- Reading is as tolerant as for CII: any namespace prefix, unknown elements kept as extensions and written back, malformed values reported with their path and line. The XAdES signature is skipped; signed `.p7m` files must be unwrapped first.
+- Reading is as tolerant as for CII: any namespace prefix, unknown elements kept as extensions and written back, malformed values reported with their path and line. The XAdES signature is skipped; a signed `.p7m` file is opened with `fatturapa.Unwrap` first (see [Signed files](#signed-files)).
 - `zerechnung json` reads FatturaPA too, and prints an array for a batch.
 
 `validate.XML` and `zerechnung validate` check a FatturaPA document against its XSD 1.2.4 (see [[Validating invoices|Validating-invoices#fatturapa-documents]]), not against the SDI controls: convert it to CII to apply the CIUS-IT rules.
+
+### Signed files
+
+The SDI accepts FatturaPA files signed in CAdES (`.xml.p7m`, a CMS envelope in DER, or in base64 as such files are often received) or in XAdES (an enveloped signature, the last child of `FatturaElettronica`), both in Baseline B. `fatturapa.Unwrap` opens both, nested envelopes included, and returns the document only once every signature verifies against it. `zerechnung json` reads `.xml.p7m` files the same way.
+
+```go
+doc, sig, err := fatturapa.Unwrap(file) // err when the file does not match its signature; sig lists the signers
+inv, err := fatturapa.Parse(doc)
+
+report := fatturapa.VerifySignature(file, &fatturapa.VerifyOptions{
+	Roots: qualifiedCAs, // nothing is downloaded
+	OCSP:  responses,    // or CRLs
+	At:    receivedAt,   // when the SDI received the file
+	Name:  "IT01234567890_00001.xml.p7m",
+})
+```
+
+`VerifySignature` applies the reception checks of the SDI technical specifications 1.8.4 (§5.1.1) and reports them under the codes of the SDI: 00001 (file name), 00100 (certificate expired), 00101 (revoked or suspended, according to the CRLs and OCSP responses given), 00102 (signature not valid: the file does not match what was signed), 00103 (no signing time, the *riferimento temporale*), 00104 (untrusted CA), 00105 (signing time after the reception) and 00107 (certificate not valid). Its own rules IT-SIG-01 to IT-SIG-07 report an unsigned file (an error for FPA12), a certificate that is not qualified or that is issued for seals, trust or revocation left unchecked, a signature that is not Baseline B, and signed content that is not FatturaPA.
+
+`SignCAdES` and `SignXAdES` sign with a `crypto.Signer`, so the key can stay in a smart card, an HSM or a remote signing service, and `FileName` names the file (see the [README](https://github.com/ritoon/zerechnung#sign-and-verify-a-fatturapa-file)).
 
 ## Facturae
 

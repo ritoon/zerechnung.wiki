@@ -11,6 +11,7 @@ L'Italia è stata il primo paese dell'Unione europea a rendere obbligatoria la f
 - [Scissione dei pagamenti](#scissione-dei-pagamenti)
 - [Cosa segnalano i controlli](#cosa-segnalano-i-controlli)
 - [Ricevere una fattura](#ricevere-una-fattura)
+- [Firmare e verificare](#firmare-e-verificare)
 - [Riga di comando](#riga-di-comando)
 - [Corrispondenze](#corrispondenze)
 - [Cosa ZeRechnung non fa](#cosa-zerechnung-non-fa)
@@ -346,7 +347,7 @@ inv, err := fatturapa.Parse(xml)     // la prima fattura del file
 invs, err := fatturapa.ParseAll(xml) // tutte le fatture di un lotto
 ```
 
-La lettura è tollerante: qualsiasi prefisso di namespace, elementi sconosciuti conservati e riscritti, valori malformati segnalati con il loro percorso e la riga. La firma XAdES viene ignorata; un file firmato `.p7m` va prima estratto.
+La lettura è tollerante: qualsiasi prefisso di namespace, elementi sconosciuti conservati e riscritti, valori malformati segnalati con il loro percorso e la riga. La firma XAdES viene ignorata; un file firmato `.p7m` si apre prima con `fatturapa.Unwrap` (vedi [Firmare e verificare](#firmare-e-verificare)).
 
 Per controllare la struttura di una FatturaPA, passala a `validate.XML`: ZeRechnung riconosce il documento (FPA12 o FPR12) e lo controlla rispetto allo schema XSD 1.2.4 dell'Agenzia delle Entrate. Lo schema 1.2.3, in vigore fino al 10/01/2027, differisce solo per il regime fiscale RF21, che viene quindi accettato.
 
@@ -356,6 +357,40 @@ fmt.Println(r.Valid()) // true se lo schema non segnala errori
 ```
 
 Per controllare con le regole della CIUS-IT una FatturaPA destinata alla PA, convertila in CII (`cii.Marshal`) e passala a `validate.XML`. Dettagli su [[Reading invoices|Reading-invoices#fatturapa]] (in inglese).
+
+## Firmare e verificare
+
+Lo SdI accetta file FatturaPA firmati in CAdES (`.xml.p7m`) o in XAdES (firma *enveloped*, ultimo figlio di `FatturaElettronica`), entrambi in Baseline B. Per una fattura alla PA (FPA12) la firma elettronica qualificata è obbligatoria; tra privati è facoltativa, ma se c'è lo SdI la verifica. La chiave firma solo un'impronta: può restare nella smart card, nell'HSM o nel servizio di firma remota.
+
+```go
+opts := &fatturapa.SignOptions{Signer: chiave, Chain: []*x509.Certificate{certificato, caEmittente}}
+p7m, err := fatturapa.SignCAdES(xml, opts)                          // oppure SignXAdES
+nome, err := fatturapa.FileName("IT", "01234567890", "00001", true) // IT01234567890_00001.xml.p7m
+```
+
+Alla ricezione, `fatturapa.Unwrap` apre il file (DER, base64, buste annidate, XAdES) e restituisce la fattura solo se ogni firma è valida. `fatturapa.VerifySignature` applica i controlli di ricezione dello SdI (specifiche tecniche 1.8.4, §5.1.1) e li segnala con i loro codici:
+
+```go
+report := fatturapa.VerifySignature(p7m, &fatturapa.VerifyOptions{
+	Roots: caQualificate, // nessun download: le CA di fiducia le fornisci tu
+	OCSP:  risposte,      // oppure CRLs
+	At:    ricezione,     // il momento in cui lo SdI ha ricevuto il file
+	Name:  nome,
+})
+```
+
+| Codice | Controllo |
+|---|---|
+| 00001 | nome del file non conforme, o estensione che non corrisponde al formato della firma |
+| 00100 | certificato di firma scaduto |
+| 00101 | certificato di firma revocato o sospeso, secondo le CRL e le risposte OCSP fornite |
+| 00102 | firma non valida: il file non corrisponde a ciò che è stato firmato |
+| 00103 | firma senza riferimento temporale |
+| 00104 | CA non tra quelle di fiducia |
+| 00105 | riferimento temporale successivo alla ricezione |
+| 00107 | certificato di firma non valido |
+
+Le regole IT-SIG-01…07 di ZeRechnung segnalano inoltre un file non firmato (errore per una FPA12), un certificato non qualificato o di sigillo elettronico, la fiducia o la revoca non verificate, una firma che non è Baseline B e un contenuto che non è FatturaPA. OpenSSL, xmlsec1 ed EU DSS verificano in CI i file firmati da ZeRechnung, e ZeRechnung verifica quelli che firmano loro.
 
 ## Riga di comando
 
@@ -370,7 +405,7 @@ Format: FatturaPA FPR12
 0 error(s), 0 warning(s)
 ```
 
-`zerechnung json` legge FatturaPA, CII e UBL e stampa il modello in JSON, un array per un lotto. `zerechnung validate` controlla le fatture CII e UBL e lo schema dei documenti FatturaPA; termina con il codice 1 in caso di errori, quindi si può usare così com'è in una pipeline di integrazione continua.
+`zerechnung json` legge FatturaPA, anche firmata in CAdES (`.xml.p7m`), CII e UBL e stampa il modello in JSON, un array per un lotto. `zerechnung validate` controlla le fatture CII e UBL e lo schema dei documenti FatturaPA; termina con il codice 1 in caso di errori, quindi si può usare così com'è in una pipeline di integrazione continua.
 
 Lo schema vuole le date nel formato AAAA-MM-GG. Una data scritta 20/11/2026, come si usa sulla carta, viene segnalata con il campo e la riga:
 
@@ -399,8 +434,8 @@ error [syntax] XSD-TYPE: Data: value "20/11/2026" is not a valid p:DataFatturaTy
 ## Cosa ZeRechnung non fa
 
 - Non invia le fatture allo SdI e non gestisce le ricevute e le notifiche dello SdI.
-- Non applica i controlli dello SdI (codici di errore 00xxx). Controlla FatturaPA rispetto al suo schema XSD, senza verificare la firma; le regole della CIUS-IT si applicano alla versione CII o UBL della fattura.
-- Non apre i file firmati `.p7m`, e `fatturapa.Marshal` scrive una fattura per file.
+- Non applica i controlli dello SdI sul contenuto della fattura (codici di errore 00xxx), solo quelli sulla firma e sul nome del file. Controlla FatturaPA rispetto al suo schema XSD; le regole della CIUS-IT si applicano alla versione CII o UBL della fattura.
+- Firma solo in Baseline B, senza marca temporale, e non scarica nulla: CA di fiducia, CRL e risposte OCSP le fornisce chi chiama. `fatturapa.Marshal` scrive una fattura per file.
 - Verifica le regole delle estensioni italiane (BR-IT-DE, appendice 3) sulla fattura domestica UBL, ma non riporta queste estensioni nei blocchi nazionali `invoice.Italy` alla lettura e non le scrive in UBL.
 - Le limitazioni comuni a tutti i paesi sono su [[Coverage and accuracy|Coverage-and-accuracy#limitations]] (in inglese).
 
@@ -408,4 +443,5 @@ error [syntax] XSD-TYPE: Data: value "20/11/2026" is not a valid p:DataFatturaTy
 
 - [Agenzia delle Entrate, fatturazione elettronica: specifiche tecniche](https://www.agenziaentrate.gov.it/portale/fatturazione-elettronica-e-dati-fatture-transfrontaliere-new)
 - [FatturaPA, formato e documentazione](https://www.fatturapa.gov.it/it/norme-e-regole/documentazione-fattura-elettronica/formato-fatturapa/)
+- [Specifiche tecniche del Sistema di Interscambio 1.8.4](https://www.fatturapa.gov.it/export/documenti/Specifiche-tecniche-relative-al-Sistema-di-Interscambio-versione-1.8.4.pdf)
 - In questo wiki: [[Reading invoices|Reading-invoices]] e [[Validating invoices|Validating-invoices]] (in inglese), le altre [[guide per paese|Guides-par-pays]].
