@@ -4,11 +4,11 @@ Un guide d'utilisation par pays, écrit dans la langue du pays, avec des exemple
 
 | Pays | Guide | Exemples |
 |---|---|---|
-| France | [[Facturer en France|Facturer-en-France]] | Facture mixte d'un chauffagiste, micro-entreprise en franchise en base, Chorus Pro |
-| Deutschland | [[E-Rechnungen in Deutschland|E-Rechnungen-in-Deutschland]] | XRechnung an eine Kommune mit Leitweg-ID und Skonto, ZUGFeRD eines Kleinunternehmers |
-| Nederland | [[E-facturen in Nederland|E-facturen-in-Nederland]] | NLCIUS-factuur aan een gemeente, onderaanneming met btw verlegd en G-rekening |
-| Italia | [[Fatturazione elettronica in Italia|Fatturazione-elettronica-in-Italia]] | Parcella con ritenuta e Inarcassa, regime forfettario, fattura alla PA con CIUS-IT |
-| España | [[Facturación electrónica en España|Facturación-electrónica-en-España]] | Factura a un ayuntamiento por FACe con códigos DIR3, minuta con retención de IRPF y anticipo, conversión entre Facturae, UBL y CII |
+| France | [Facturer en France](Facturer-en-France) | Facture mixte d'un chauffagiste, micro-entreprise en franchise en base, Chorus Pro |
+| Deutschland | [E-Rechnungen in Deutschland](E-Rechnungen-in-Deutschland) | XRechnung an eine Kommune mit Leitweg-ID und Skonto, ZUGFeRD eines Kleinunternehmers |
+| Nederland | [E-facturen in Nederland](E-facturen-in-Nederland) | NLCIUS-factuur aan een gemeente, onderaanneming met btw verlegd en G-rekening |
+| Italia | [Fatturazione elettronica in Italia](Fatturazione-elettronica-in-Italia) | Parcella con ritenuta e Inarcassa, regime forfettario, fattura alla PA con CIUS-IT |
+| España | [Facturación electrónica en España](Facturación-electrónica-en-España) | Factura a un ayuntamiento por FACe con códigos DIR3, minuta con retención de IRPF y anticipo, conversión entre Facturae, UBL y CII |
 
 La France, l'Allemagne, les Pays-Bas et l'Italie sont les pays dont ZeRechnung applique les règles nationales. Pour l'Espagne, il lit, écrit et valide contre son schéma le format national Facturae, sans règles espagnoles, que l'AEAT n'a publiées qu'en brouillon. Les autres pays qui utilisent Peppol BIS Billing 3.0, comme la Belgique, ou EN 16931 sans règles nationales, sont couverts par [[Validating invoices|Validating-invoices]] et [[Normes européennes par pays|Normes-européennes-par-pays]].
 
