@@ -8,17 +8,18 @@ Un guide d'utilisation par pays, écrit dans la langue du pays, avec des exemple
 | Deutschland | [[E-Rechnungen in Deutschland|E-Rechnungen-in-Deutschland]] | XRechnung an eine Kommune mit Leitweg-ID und Skonto, ZUGFeRD eines Kleinunternehmers |
 | Nederland | [[E-facturen in Nederland|E-facturen-in-Nederland]] | NLCIUS-factuur aan een gemeente, onderaanneming met btw verlegd en G-rekening |
 | Italia | [[Fatturazione elettronica in Italia|Fatturazione-elettronica-in-Italia]] | Parcella con ritenuta e Inarcassa, regime forfettario, fattura alla PA con CIUS-IT |
+| España | [[Facturación electrónica en España|Facturación-electrónica-en-España]] | Factura a un ayuntamiento por FACe con códigos DIR3, minuta con retención de IRPF y anticipo, conversión entre Facturae, UBL y CII |
 
-Ces quatre pays sont ceux dont ZeRechnung applique les règles nationales. Les autres pays qui utilisent Peppol BIS Billing 3.0, comme la Belgique, ou EN 16931 sans règles nationales, sont couverts par [[Validating invoices|Validating-invoices]] et [[Normes européennes par pays|Normes-européennes-par-pays]].
+La France, l'Allemagne, les Pays-Bas et l'Italie sont les pays dont ZeRechnung applique les règles nationales. Pour l'Espagne, il lit, écrit et valide contre son schéma le format national Facturae, sans règles espagnoles, que l'AEAT n'a publiées qu'en brouillon. Les autres pays qui utilisent Peppol BIS Billing 3.0, comme la Belgique, ou EN 16931 sans règles nationales, sont couverts par [[Validating invoices|Validating-invoices]] et [[Normes européennes par pays|Normes-européennes-par-pays]].
 
 ## Charte d'écriture
 
 Ces principes valent pour les guides existants et pour tout nouveau guide.
 
-1. **La langue du pays, et son vocabulaire.** Le guide emploie les termes de l'administration et des professionnels du pays (Leitweg-ID, codice destinatario, KVK-nummer, cadre de facturation) plutôt qu'une traduction de l'anglais. Les termes EN 16931 (BT-…) servent de passerelle, dans un tableau de correspondances.
+1. **La langue du pays, et son vocabulaire.** Le guide emploie les termes de l'administration et des professionnels du pays (Leitweg-ID, codice destinatario, KVK-nummer, código DIR3, cadre de facturation) plutôt qu'une traduction de l'anglais. Les termes EN 16931 (BT-…) servent de passerelle, dans un tableau de correspondances.
 2. **Des exemples du quotidien.** Artisans, professions libérales, PME, collectivités : des situations que les lecteurs rencontrent, avec les montants, les unités, les formats d'adresse et les mentions qu'ils impriment déjà sur leurs factures.
 3. **Des personnes et des entreprises fictives, sans caricature.** Les noms reflètent la diversité réelle de chaque pays, sans en faire un sujet. Femmes et hommes exercent tous les métiers et dirigent des entreprises. Aucun cliché national, aucun produit ou métier choisi pour sa couleur locale.
-4. **Valoriser l'expérience du pays.** Chaque guide rappelle ce que le pays a construit : le SdI italien depuis 2014, ZUGFeRD depuis 2014, Chorus Pro depuis 2017, la facture électronique à l'État néerlandais depuis 2017. Aucun régime n'est présenté comme une anomalie ou un retard.
+4. **Valoriser l'expérience du pays.** Chaque guide rappelle ce que le pays a construit : le SdI italien depuis 2014, ZUGFeRD depuis 2014, Chorus Pro depuis 2017, la facture électronique à l'État néerlandais depuis 2017, FACe en Espagne depuis 2015. Aucun régime n'est présenté comme une anomalie ou un retard.
 5. **Toutes les tailles d'entreprise.** La micro-entreprise, le Kleinunternehmer et le regime forfettario sont des cas à part entière, avec leur exemple, et non des exceptions en note.
 6. **Un constat n'est pas une faute.** Le guide montre les messages tels que la bibliothèque les produit et explique ce que chaque règle protège et comment corriger, sans ton de reproche.
 7. **L'honnêteté sur les limites.** Chaque guide dit ce que ZeRechnung ne fait pas dans le pays (transmission, contrôles des plateformes nationales, cas non tranchés par les textes).

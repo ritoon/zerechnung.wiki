@@ -332,6 +332,7 @@ B2G sur FACe en Facturae depuis 2015. Facture B2B obligatoire à partir du 06/10
 - Solution publique et copies fidèles que les plateformes privées lui envoient : UBL seul (annexe I de l'arrêté HAC/1028/2026). La référence est UBL 2.5, UBL 2.1 étant admis si le contenu minimal y est. Seul le document `Invoice` est accepté (types 380, 384, 388, 389 et 471), avec BT-24 `urn:cen.eu:en16931:2026#conformant#urn:aeat.es:spfe:1.0.0:extended`, une extension d'EN 16931:2026, et des éléments espagnols BT-ES et BG-ES (tiers émetteur, retenues, clé de régime de TVA, références de rectification, QR VERI\*FACTU). Les règles métier de l'AEAT (v0.1 du 19/11/2026) sont un brouillon sans codes d'erreur ni schematron, et le contrôle du NIF n'est pas publié.
 - Entre plateformes privées, les factures portent une signature électronique avancée (art. 7.3), et les plateformes convertissent entre les quatre syntaxes (art. 7.2). Aucune correspondance officielle entre Facturae et EN 16931 n'est publiée.
 - VERI\*FACTU et la facture B2B sont deux chantiers distincts ; le gouvernement veut les caler tous deux sur octobre 2028, ce qui suppose de modifier le RD 1007/2023.
+- Guide d'utilisation en espagnol, avec des exemples : [[Facturación electrónica en España|Facturación-electrónica-en-España]].
 
 ### Portugal (PT)
 

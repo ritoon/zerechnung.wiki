@@ -17,6 +17,7 @@ Usage guides written in each country's language, with invoices typical of that c
 - **Deutschland**: [[E-Rechnungen in Deutschland|E-Rechnungen-in-Deutschland]], XRechnung mit Leitweg-ID und Skonto, ZUGFeRD zwischen Unternehmen, auch für Kleinunternehmer.
 - **Nederland**: [[E-facturen in Nederland|E-facturen-in-Nederland]], NLCIUS voor de overheid, btw verlegd en de G-rekening.
 - **Italia**: [[Fatturazione elettronica in Italia|Fatturazione-elettronica-in-Italia]], FatturaPA con ritenuta e cassa previdenziale, regime forfettario, fatture alla PA.
+- **España**: [[Facturación electrónica en España|Facturación-electrónica-en-España]], Facturae para FACe con los códigos DIR3, retención de IRPF y anticipos, conversión a UBL y CII.
 
 [[Guides par pays|Guides-par-pays]] lists them and sets out how they are written.
 
