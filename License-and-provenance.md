@@ -8,7 +8,7 @@ The validation rules are rewritten in Go from the official artefacts, which are 
 |---|---|---|
 | EN 16931 validation artefacts for CII and UBL (CEN TC 434, ConnectingEurope/eInvoicing-EN16931) | 1.3.17 | EUPL-1.2 |
 | BR-FR schematron (FNFE-MPE, fnfempe/France_RFE) | 1.4.0.04 | EUPL-1.2 |
-| EXTENDED-CTC-FR-CII schematron (FNFE-MPE, fnfempe/France_RFE), syntax pattern | 1.4.0.04 | EUPL (derived from the EN 16931 schematron, notice at the top of the file); France_RFE repository under Apache-2.0 |
+| EXTENDED-CTC-FR-CII and EXTENDED-CTC-FR-UBL schematrons (FNFE-MPE, fnfempe/France_RFE) | 1.4.0.04 | EUPL (derived from the EN 16931 schematron, notice at the top of the file); France_RFE repository under Apache-2.0 |
 | XRechnung schematron (KoSIT) | 3.0.2 | Apache-2.0 |
 | Factur-X XSD schemas (FNFE-MPE / FeRD): BASIC, EN 16931 and EXTENDED from ZUGFeRD 2.5.2, MINIMUM and BASIC WL from Factur-X 1.09 | 1.09.2 | Apache-2.0 |
 | UN/CEFACT CII D16B XSD schemas (`resources/cii/16b/xsd` of the KoSIT validator configuration for XRechnung 3.0.2, release 2026-08-31) | D16B | Copyright UN/CEFACT, copying and distribution allowed (notice at the top of the files); KoSIT configuration under Apache-2.0 |
