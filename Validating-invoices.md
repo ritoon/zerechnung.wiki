@@ -14,6 +14,7 @@ How ZeRechnung validates invoices, which rules apply when, and how to pick them.
 - [Peppol BIS Billing 3.0](#peppol-bis-billing-30)
 - [NLCIUS (the Netherlands)](#nlcius-the-netherlands)
 - [CIUS-IT (Italy)](#cius-it-italy)
+- [CIUS-PT (Portugal)](#cius-pt-portugal)
 - [Command line](#command-line)
 
 ## Validating a PDF or an XML file
@@ -41,14 +42,15 @@ The report never stops at the first error. Each finding carries the official rul
 
 | Option | Effect |
 |---|---|
-| `nil` or `&validate.Options{}` | Schema (of the profile, CII D16B for XRECHNUNG, or UBL 2.1), EN 16931 rules and Factur-X profile rules. Also BR-DE for an XRECHNUNG invoice, Peppol for a Peppol BIS Billing 3.0 invoice and BR-NL for an NLCIUS invoice (CII or UBL). |
+| `nil` or `&validate.Options{}` | Schema (of the profile, CII D16B for XRECHNUNG, or UBL 2.1), EN 16931 rules and Factur-X profile rules. Also BR-DE for an XRECHNUNG invoice, Peppol for a Peppol BIS Billing 3.0 invoice, BR-NL for an NLCIUS invoice, BR-IT for a CIUS-IT invoice (CII or UBL) and the CIUS-PT rules for a CIUS-PT invoice (UBL). |
 | `Auto: true` | Adds the rules of the seller's country (BT-40): BR-FR and the profiles admitted in France for a seller in France, the profiles the BMF accepts for a seller in Germany. `Check` also applies the `/AFRelationship` admitted in that country. |
-| `Rules: validate.Default \| validate.France` | Picks the rule sets explicitly (`France`, `Germany`, `GermanyProfile`, `ChorusPro`, `Peppol`, `Netherlands`, `Italy`). BR-DE for XRECHNUNG, Peppol for a Peppol invoice and BR-NL for an NLCIUS invoice are always added. |
+| `Rules: validate.Default \| validate.France` | Picks the rule sets explicitly (`France`, `Germany`, `GermanyProfile`, `ChorusPro`, `Peppol`, `Netherlands`, `Italy`, `Portugal`). BR-DE for XRECHNUNG, Peppol for a Peppol invoice, BR-NL for an NLCIUS invoice, BR-IT for a CIUS-IT invoice and the CIUS-PT rules for a CIUS-PT invoice are always added. |
 | `RejectBasicWL: true` | With the French rules, reports BASIC WL as an error (FR-PROFILE-03). |
 | `Rules: ... \| validate.ChorusPro` | Adds the Chorus Pro B2G checks (see below). |
 | `Rules: ... \| validate.Peppol` | Adds the Peppol BIS Billing 3.0 rules to an invoice that does not declare itself Peppol. |
 | `Rules: ... \| validate.Netherlands` | Adds the Dutch NLCIUS rules to an invoice that does not declare itself NLCIUS. |
 | `Rules: ... \| validate.Italy` | Adds the Italian CIUS-IT rules to an invoice that does not declare itself CIUS-IT. |
+| `Rules: ... \| validate.Portugal` | Adds the Portuguese CIUS-PT rules to an invoice that does not declare itself CIUS-PT. |
 | `Profile: invoice.ProfileBasic` | Validates against this profile instead of the one declared in BT-24. |
 | `Hybrid: true` | The XML comes from a Factur-X PDF: an EN 16931 invoice gets the Factur-X schematron of its profile instead of the CEN rules (see below). `zerechnung.Check` and `zerechnung.Create` set it, and so does `zerechnung validate -hybrid`. |
 
@@ -66,13 +68,14 @@ The rule sets are bit flags:
 | `Peppol` | Peppol BIS Billing 3.0 rules and their national rules |
 | `Netherlands` | Dutch NLCIUS rules (BR-NL), and for UBL the SI-UBL 2.0 version check and the G-account rules (BR-GA) |
 | `Italy` | Italian CIUS-IT rules (BR-IT) and the rules of its extensions (BR-IT-DE), the specification identifier check (IT-PROFILE-01), Partita IVA and Codice Fiscale (IT-PIVA-*, IT-CF-*) |
+| `Portugal` | Portuguese CIUS-PT rules of the eSPap schematron (BR-CIUS-PT, DT-CIUS-PT), the UBL syntax of a CIUS-PT invoice (PT-SYNTAX-01) and the NIF (PT-NIF-*) |
 | `Default` | `Schema \| EN16931 \| FacturX`, used when `Rules` is zero |
 
 ## UBL invoices
 
 `validate.XML` checks a UBL 2.1 `Invoice` or `CreditNote` against the OASIS UBL 2.1 XSD of its document, with the same XSD-* rules as CII. It then applies the EN 16931 artefacts for UBL: business rules and code lists in their UBL contexts, and the syntax rules UBL-CR (elements and attributes EN 16931 does not use, as warnings), UBL-SR (cardinalities) and UBL-DT (data types).
 
-The Factur-X profile rules are specific to CII and do not apply. BR-FR, BR-DE, Peppol and BR-NL follow the UBL schematrons of their sets, with their identifiers, contexts and messages, and run on the UBL document itself. The Chorus Pro and CIUS-IT rules run on a CII view of the document, except the rules of the Italian extensions (BR-IT-DE), which read the UBL document itself. Every finding is located in the UBL.
+The Factur-X profile rules are specific to CII and do not apply. BR-FR, BR-DE, Peppol and BR-NL follow the UBL schematrons of their sets, with their identifiers, contexts and messages, and run on the UBL document itself. The Chorus Pro and CIUS-IT rules run on a CII view of the document, except the rules of the Italian extensions (BR-IT-DE), which read the UBL document itself. The CIUS-PT rules are those of its own schematron, which also replaces the EN 16931 artefacts for a CIUS-PT invoice (see [CIUS-PT](#cius-pt-portugal)). Every finding is located in the UBL.
 
 A Factur-X PDF that embeds a UBL invoice is refused: Factur-X requires CII.
 
@@ -261,13 +264,32 @@ The code lists (document types, withholding types, tax regimes, issuers) are tho
 
 Two points of appendix 3 contradict other texts. The extension `ScontoMaggiorazione` holds one or more `cac:AllowanceCharge`, but the UBL 2.1 schema admits a single element in an `ext:ExtensionContent`: an extension with two discounts gets XSD-COUNT. BR-IT-DE-040 requires `NA` as the transport document line reference, where the table of appendix 4.2 says `0`: ZeRechnung follows the rule. The AgID documentation adds rules that appendix 3 does not have (BR-IT-DE-043 to 049 among them): they are not checked.
 
+## CIUS-PT (Portugal)
+
+The `Portugal` set applies CIUS-PT 2.1.1, the Portuguese CIUS of EN 16931 for B2G invoices, as eSPap publishes it in its schematron (`urn_feap.gov.pt_CIUS-PT_2.1.1.sch`, 26/02/2021), with its identifiers, severities and messages:
+
+- the rules of the CIUS-PT itself: 65 BR-CIUS-PT rules (mandatory data, such as the seller's street, BR-CIUS-PT-05) and 290 DT-CIUS-PT rules (lengths, formats, Portuguese codes, structured notes), all errors;
+- checks specific to ZeRechnung, as warnings: the Portuguese VAT identifiers of the seller, the buyer and the tax representative (BT-31, BT-48, BT-63) are `PT` followed by nine digits (PT-NIF-01) and their check digit modulo 11 is right (PT-NIF-02). The CIUS-PT asks for the country code but does not check the NIF, and the examples of eSPap carry NIFs with a wrong check digit, hence warnings.
+
+The CIUS-PT has no CII binding: a CII invoice that declares it gets PT-SYNTAX-01, and no other CIUS-PT rule.
+
+The schematron also restates the UBL syntax rules and the EN 16931 rules in their CIUS-PT versions: Portuguese document types (`FT`, `NC`, `ND`…) and VAT categories (`NOR`, `INT`, `RED`, `ISE`), a tolerance of ±1.00 on the totals. The CEN artefacts would refuse these codes, so for a CIUS-PT invoice these 799 rules replace them in the `EN16931` set, as on the validator of the Portuguese public administration. Their findings keep the source `EN16931`.
+
+ZeRechnung does not rewrite these 1,155 assertions by hand: it reproduces the schematron (generated from the official archive by `go generate`) and evaluates it with a pure Go interpreter of the subset of XPath 2.0 it uses, with the semantics of Saxon. Run by Saxon, the schematron raises the same rules on the same elements for the 15 official examples, the test invoices and the variants of them that Saxon completes; see [[Coverage and accuracy|Coverage-and-accuracy]].
+
+The CIUS-PT does not require the ATCUD, the hash or the certificate number of the invoicing software in the XML. It allows them in structured notes (`#NUMBER@ATCERTIFIEDPROGRAM#…#`, `#HASHCODE@ATCERTIFIEDPROGRAM#…#`), whose format its rules check (DT-CIUS-PT-020_6 to 020_8). The printed ATCUD and QR code, SAF-T (PT) and e-fatura are out of scope.
+
+### When it applies
+
+It applies automatically when BT-24 is the CIUS-PT identifier (`urn:cen.eu:en16931:2017#compliant#urn:feap.gov.pt:CIUS-PT:2.1.1`, profile `invoice.ProfileCIUSPT`), whatever the sets in `Rules`. Otherwise only on request (`Rules: validate.Default | validate.Portugal`, `zerechnung validate -pt`); the EN 16931 rules then stay those of the CEN artefacts. `Auto` never adds it: the CIUS-PT is required for B2G invoices only.
+
 ## Command line
 
 ```text
-zerechnung validate [-fr] [-de] [-peppol] [-nl] [-it] [-auto] [-reject-basicwl]
+zerechnung validate [-fr] [-de] [-peppol] [-nl] [-it] [-pt] [-auto] [-reject-basicwl]
                     [-choruspro [-service-required] [-engagement-required]]
                     [-profile p] [-hybrid] [-json] invoice.pdf|invoice.xml
-zerechnung rules [-fr] [-de] [-choruspro] [-peppol] [-nl] [-it]
+zerechnung rules [-fr] [-de] [-choruspro] [-peppol] [-nl] [-it] [-pt]
 ```
 
-`validate` accepts a PDF, or a CII, UBL, FatturaPA or Facturae XML file. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`, `-it`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol invoice, BR-NL from an NLCIUS invoice or BR-IT from a CIUS-IT invoice. `-json` prints the report as JSON. `rules` lists the rules of the selected sets.
+`validate` accepts a PDF, or a CII, UBL, FatturaPA or Facturae XML file. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`, `-it`, `-pt`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol invoice, BR-NL from an NLCIUS invoice, BR-IT from a CIUS-IT invoice or the CIUS-PT rules from a CIUS-PT invoice. `-json` prints the report as JSON. `rules` lists the rules of the selected sets.
