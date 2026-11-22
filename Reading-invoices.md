@@ -177,8 +177,27 @@ out, err := facturae.Marshal(inv, &facturae.MarshalOptions{Strict: true})
 - No official mapping between Facturae and EN 16931 is published: the package follows its own, described in the package documentation (section *Mapping*). BT-1 is the series followed by the number; a corrective invoice (OR) reads as 384, a self-billed invoice (AF) as 389, a corrective self-billed invoice as 471.
 - What has no EN 16931 term goes to typed national blocks: `inv.Spain`, `Party.Spain`, `Line.Spain`, `VATBreakdown.Spain`, `PaymentMeans.Spain`, `AdditionalDocument.Spain`. They hold the taxes withheld (IRPF), the equivalence surcharge, the DIR3 administrative centres that FACe requires, the commercial registry data, the payments on account and the executable totals. With `Strict`, `cii.Marshal`, `ubl.Marshal` and `fatturapa.Marshal` report them as lost (`EXT Spain.SeriesCode`...), as `inv.NationalData()` lists them.
 - `facturae.Marshal` writes any invoice. When the national blocks are empty, it derives the Facturae values from EN 16931 (person type and residence from the parties, tax type from the VAT category, payment means from BT-81). A credit note is written as a corrective invoice with its amounts negated and a derived `Corrective` block (reason 16, method 01 or 02, tax period). With `Strict`, it lists the EN 16931 terms Facturae cannot carry.
-- Reading is as tolerant as for CII: any namespace prefix, unknown elements kept as extensions and written back, malformed values reported with their path and line. The XAdES signature is skipped, and none is written.
+- Reading is as tolerant as for CII: any namespace prefix, unknown elements kept as extensions and written back, malformed values reported with their path and line. The XAdES signature is skipped (see [Signed Facturae files](#signed-facturae-files)), and `Marshal` writes an unsigned document.
 - `zerechnung json` reads Facturae too, and prints an array for a batch.
+
+### Signed Facturae files
+
+> In review in [PR #123](https://github.com/ritoon/zerechnung/pull/123): `facturae.Sign`, `facturae.ReadSignature` and `facturae.VerifySignature` reach `main` when it is merged.
+
+FACe only receives signed invoices, and between companies the invoice carries an advanced electronic signature (Real Decreto 238/2026, article 7.3): an enveloped XAdES-EPES signature, the last child of `fe:Facturae`, under the signature policy of Facturae v3.1. The signature is not part of the invoice: `facturae.Parse` reads a signed document as an unsigned one.
+
+```go
+sig, err := facturae.ReadSignature(xml) // facturae.ErrNotSigned, or an error when the signature does not verify
+fmt.Println(sig.Certificate.Subject, sig.SigningTime, sig.Role, sig.Policy.IsFacturae(), sig.Qualified)
+
+report := facturae.VerifySignature(xml, &facturae.VerifyOptions{Roots: qualifiedCAs, At: receivedAt})
+
+signed, err := facturae.Sign(xml, &facturae.SignOptions{Signer: key, Chain: []*x509.Certificate{cert, issuingCA}})
+```
+
+`ReadSignature` checks the integrity of the signature and describes it: signer, signing time, policy, role of the signer (`emisor`, `receptor` or `tercero`), qualified certificate or seal. `VerifySignature` applies the policy and checks the certificate at reception, under the rules ES-SIG-01 to ES-SIG-15 (missing or broken signature, policy, signing time, role and its consistency with `InvoiceIssuerType`, unsigned `ds:KeyInfo`, validity, chain, revocation and qualification of the certificate). Nothing is fetched: trust and revocation are checked against the roots, CRLs and OCSP responses you give. Both read the signatures of other tools: XAdES 1.3.2 and 1.2.2, the EN 319 132-1 properties (`SigningCertificateV2`, `SignerRoleV2`); a signature in SHA-1 is refused, but for the digests of the policy and of the certificate.
+
+`Sign` writes the basic format of the policy: signing time, signing certificate, policy, role (from `InvoiceIssuerType`, `emisor` by default) and a signed `ds:KeyInfo`, with RSA, RSA-PSS or ECDSA and SHA-256. The key is a `crypto.Signer`, so it can stay in a smart card, an HSM or a remote signing service. The second format of the policy, XAdES-X-L (time-stamp and validation data), is not written. Any change to a signed document breaks its signature, writing it again with `facturae.Marshal` included: sign the final document. `zerechnung validate` describes the signature of a Facturae document (`Signature:` line, `signature` field with `-json`).
 
 `validate.XML` and `zerechnung validate` check a Facturae document against the XSD of its version and the readability of its values (see [[Validating invoices|Validating-invoices#facturae-documents]]). The EN 16931 rules apply once the invoice is written in UBL or CII.
 
