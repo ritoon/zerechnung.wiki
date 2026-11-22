@@ -19,6 +19,7 @@ The validation rules are rewritten in Go from the official artefacts, which are 
 | EXTENDED validation XSLT (FeRD, ZUGFeRD 2.5.2) | 1.09.2 | Apache-2.0 |
 | Peppol BIS Billing 3.0 schematrons, CII and UBL (OpenPEPPOL/peppol-bis-invoice-3) | 3.0.21 | no license published in the repository |
 | NLCIUS-CII, SI-UBL 2.0 and G-account extension schematrons (Dutch Peppol authority, peppolautoriteit-nl/validation) | 1.0.3.13, 2.0.3.13 and 1.0.2.13 (release 2026-05-21) | MIT (repository); EUPL-1.2 according to the header of the CII schematron |
+| CIUS-RO schematron of ANAF (validation artefacts `ro16931-ubl-1.0.9.zip` of the Romanian ministry of finance, as kept by phax/phive-rules), reproduced in `internal/rules/ro/rules_gen.go`; in review in [PR #153](https://github.com/ritoon/zerechnung/pull/153) | 1.0.9 (2024-06-05) | EUPL-1.2 according to the NOTICE of phax/phive-rules |
 
 ## Test files
 
