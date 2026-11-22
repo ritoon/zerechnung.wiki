@@ -340,6 +340,14 @@ warning [BR-IT] IT-PIVA-02: [IT-PIVA-02] The check digit of the Partita IVA in t
 
 Su una fattura che non si dichiara CIUS-IT, le regole italiane si applicano con `Rules: validate.Default | validate.Italy`.
 
+Un file FatturaPA è controllato rispetto al suo schema XSD e ai 40 controlli dello SdI sul contenuto che non richiedono i suoi dati (appendice 1 delle specifiche tecniche 1.9.1 e 1.10), con i codici di errore dello SdI: partita IVA e codice fiscale, codice destinatario, aliquote e nature, totali delle righe e dei riepiloghi, date e numeri, ritenuta e cassa, soggetti secondo il tipo di documento. Una riga il cui totale non è il prezzo per la quantità, per esempio, sarebbe scartata:
+
+```text
+error [SDI] 00423: PrezzoTotale 900.02 of line 1 is not PrezzoUnitario 500.00, with its discounts and supplements, times Quantita 2.00: 900.00 (…/DatiBeniServizi/DettaglioLinee[1]/PrezzoTotale, line 136)
+```
+
+La data della fattura si confronta con `validate.Options.ReceivedAt`, l'ora corrente se vuoto (00403).
+
 ## Ricevere una fattura
 
 ```go
@@ -434,7 +442,7 @@ error [syntax] XSD-TYPE: Data: value "20/11/2026" is not a valid p:DataFatturaTy
 ## Cosa ZeRechnung non fa
 
 - Non invia le fatture allo SdI e non gestisce le ricevute e le notifiche dello SdI.
-- Non applica i controlli dello SdI sul contenuto della fattura (codici di errore 00xxx), solo quelli sulla firma e sul nome del file. Controlla FatturaPA rispetto al suo schema XSD; le regole della CIUS-IT si applicano alla versione CII o UBL della fattura.
+- Dei controlli dello SdI sul contenuto della fattura applica solo quelli che non richiedono i suoi dati: non rileva i file e le fatture duplicati (00002, 00404), i codici destinatario inesistenti o non attivi (00311, 00312), né la coerenza dei codici fiscali con l'Anagrafe tributaria (00320-00327), di cui controlla solo formato e carattere di controllo, né le dichiarazioni d'intento invalidate (00477). Le regole della CIUS-IT si applicano alla versione CII o UBL della fattura.
 - Firma solo in Baseline B, senza marca temporale, e non scarica nulla: CA di fiducia, CRL e risposte OCSP le fornisce chi chiama. `fatturapa.Marshal` scrive una fattura per file.
 - Le estensioni italiane della fattura domestica UBL (appendice 4.2) portano solo una parte dei dati FatturaPA: `ubl.Marshal` segnala come persi, con `Strict`, quelli che non vi trovano posto (coordinate bancarie, codici CIG e CUP oltre a BT-17 e BT-11, ora della consegna…).
 - Le limitazioni comuni a tutti i paesi sono su [[Coverage and accuracy|Coverage-and-accuracy#limitations]] (in inglese).
