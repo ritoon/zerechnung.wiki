@@ -8,6 +8,15 @@ go test ./...
 
 The base tests need nothing but the repository. CI ([ci.yml](https://github.com/ritoon/zerechnung/blob/main/.github/workflows/ci.yml)) runs them with `-race` on Go 1.24 and on the latest Go release, after `gofmt` and `go vet`.
 
+## Cost budgets
+
+Times vary from one run to the next; allocations do not. Two kinds of tests fail when a change makes the package costlier (added by [PR #151](https://github.com/ritoon/zerechnung/pull/151), in review):
+
+- `TestAllocs` bounds the allocations of `Extract`, `Check` (full and `PDFABasic`), `Checker.Check` and `ReadAndCheck` on `testdata/EN16931_Einfach.pdf`, of `cii.Parse`, and of `validate.XML` and `validate.Parse` on the CII and UBL invoices of `testdata`, with `testing.AllocsPerRun`. The budgets leave about 15 % above the most measured with the two versions of Go of the CI. The race detector allocates on its own: these tests skip under `-race`, and CI runs them in a step of their own, `go test -run Allocs ./...`.
+- `internal/initcost` builds a small program per package (`cii`, `ubl`, `validate`, `zerechnung`), runs it with `GODEBUG=inittrace=1`, and fails when importing the package allocates more than its budget: 100 KiB for `cii` and `ubl`, 300 KiB for `validate` and `zerechnung`, counting the packages of the module only. The tables of the schemas and rule sets are built at their first use, not at import.
+
+A change that goes beyond a budget is measured, and the budget raised only when the cost is justified.
+
 ## Fuzzing
 
 The fuzz targets (PDF reader, Flate codec, XML reader, BT-24 lookup in the attachment) run in CI on their seed corpus only, like any test. Fuzzing itself takes too long for CI and is started by hand:
@@ -68,4 +77,17 @@ conformance/signature.sh
 
 ## Benchmarks
 
-The benchmarks of the root package (`go test -run '^$' -bench .`) only need `testdata`, except `BenchmarkEmbed` and `BenchmarkEmbedClassic`: they read the host PDFs of [invoice-bench](https://github.com/ritoon/invoice-bench) from the folder `FX_BENCH_HOSTS` (`ecosystem/` in a clone of invoice-bench, after `./run.sh setup`), and are skipped without it. The comparison with the other libraries lives in invoice-bench: see [[Benchmarks]] and [[Benchmarks autres langages|Benchmarks-autres-langages]].
+The benchmarks of the root package (`go test -run '^$' -bench .`) only need `testdata`, except `BenchmarkEmbed` and `BenchmarkEmbedClassic`: they read the host PDFs of [invoice-bench](https://github.com/ritoon/invoice-bench) from the folder `FX_BENCH_HOSTS` (`ecosystem/` in a clone of invoice-bench, after `./run.sh setup`), and are skipped without it. `BenchmarkEmbedSmall` embeds in `testdata/host.pdf` instead.
+
+Some benchmarks follow one cost in particular ([PR #151](https://github.com/ritoon/zerechnung/pull/151), in review):
+
+| Benchmark | Package | What it measures |
+|---|---|---|
+| `BenchmarkChecker`, `BenchmarkCheckerAlternate` | root | `Checker.Check` on the same PDF, and on two PDFs in turn |
+| `BenchmarkReadAndCheck`, `BenchmarkReadAndCheckBasic` | root | `Read` followed by `Check`, against `ReadAndCheck` |
+| `BenchmarkReadAndValidate` | `validate` | `cii.Parse` followed by `validate.XML`, against `validate.Parse` |
+| `BenchmarkXMLCII`, `BenchmarkXMLUBL`, `BenchmarkXMLXRechnung`, `BenchmarkXMLFacturae` | `validate` | `validate.XML` per syntax |
+| `BenchmarkInflateData` | `internal/pdf` | the Flate decoder in MB/s per kind of data: font programs, invoice XML, content streams, object streams, and with `FX_VERAPDF` the font programs of the veraPDF corpus |
+| `BenchmarkCommands` | `cmd/zerechnung` | the work of `validate`, `json` and `embed` on `testdata`, and with `FX_CORPUS` on the corpus: its CPU profile is `cmd/zerechnung/default.pgo` |
+
+The `zerechnung` command is built with that profile (profile-guided optimization): `go build` and `go install` use it on their own. [CONTRIBUTING.md](https://github.com/ritoon/zerechnung/blob/main/CONTRIBUTING.md#profil-pgo-de-la-commande) explains how to regenerate it when the code changes a lot. The comparison with the other libraries lives in invoice-bench: see [[Benchmarks]] and [[Benchmarks autres langages|Benchmarks-autres-langages]].

@@ -3,6 +3,7 @@ How ZeRechnung validates invoices, which rules apply when, and how to pick them.
 ## Contents
 
 - [Validating a PDF or an XML file](#validating-a-pdf-or-an-xml-file)
+- [Checking many PDFs](#checking-many-pdfs)
 - [Options](#options)
 - [UBL invoices](#ubl-invoices)
 - [FatturaPA documents](#fatturapa-documents)
@@ -37,6 +38,31 @@ if !report.Valid() {
 The report never stops at the first error. Each finding carries the official rule identifier, its severity, its source (rule set), an XPath to the element and the line in the XML. Messages are those of the official artefacts. `report.Errors()`, `report.Warnings()`, `report.Has("BR-CO-10")` and `report.Rules()` help to filter it.
 
 `validate.Catalog(set)` lists the rules a set implements.
+
+To get the invoice too, `zerechnung.ReadAndCheck(pdf, opts)` and `validate.Parse(xml, opts)` parse the XML once for both (added by [PR #151](https://github.com/ritoon/zerechnung/pull/151), in review; see [[Reading invoices|Reading-invoices#reading-and-validating-at-once]]).
+
+When the PDF/A conformance is checked elsewhere, or only the invoice and its attachment matter, `validate.Options{PDFA: validate.PDFABasic}` skips the checks that read the pages, the fonts and the file structure: about 85 µs instead of 560 µs on the 149 KB example.
+
+## Checking many PDFs
+
+> Added by [PR #151](https://github.com/ritoon/zerechnung/pull/151), in review.
+
+The invoices of one issuer come from the same software and usually embed the same fonts, byte for byte. Decompressing the font programs takes about half the time of the full PDF/A check. A `Checker` keeps the font programs it reads, so that the next PDF that embeds them skips their decompression:
+
+```go
+var checker = zerechnung.NewChecker(&zerechnung.CheckerOptions{FontCache: 32 << 20}) // 32 MiB of decoded fonts
+
+func handle(pdf []byte) (*validate.Report, error) {
+	report, _, err := checker.Check(pdf, &validate.Options{Auto: true})
+	return report, err
+}
+```
+
+- A `Checker` is safe for concurrent use: create one and share it between requests. The HTTP server shares one of 32 MiB. `zerechnung.Check` stays without a cache.
+- A font program is found by the SHA-256 of its encoded stream, of its filters and their parameters, and of its font file key: two different programs never share an entry, so the findings are those of `Check`. What depends on the document (encoding, widths, glyphs shown) is not cached.
+- The cache keeps the most recently used programs within `FontCache` bytes of decoded data, plus 512 bytes per program; a program larger than an eighth of the cache is not kept.
+
+From the second PDF with the same fonts, the full check of the 149 KB example takes about 330 µs instead of 560 µs.
 
 ## Options
 

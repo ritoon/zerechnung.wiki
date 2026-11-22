@@ -4,6 +4,7 @@ How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL 
 
 - [From a PDF](#from-a-pdf)
 - [From XML](#from-xml)
+- [Reading and validating at once](#reading-and-validating-at-once)
 - [Tolerant reading](#tolerant-reading)
 - [Nothing is dropped silently](#nothing-is-dropped-silently)
 - [UBL](#ubl)
@@ -44,6 +45,30 @@ inv, err := facturae.Parse(xml)  // Facturae 3.2, 3.2.1 or 3.2.2 (Spain)
 ```
 
 `zerechnung.DetectProfile(xml)` returns the profile a CII invoice declares in BT-24, without building the model.
+
+### Large PDFs
+
+The package never writes to its input, and the streams it reads point into it: a large PDF can be a file mapped in memory with `syscall.Mmap` (Unix only; on Windows, use `os.ReadFile`) instead of a copy on the heap. The attachment `Extract` returns holds copies, valid once the file is unmapped. See [`Example_mmap`](https://github.com/ritoon/zerechnung/blob/main/example_mmap_test.go); a test calls every public function on a file mapped read-only.
+
+## Reading and validating at once
+
+> Added by [PR #151](https://github.com/ritoon/zerechnung/pull/151), in review.
+
+To get both the invoice and the validation report, `ReadAndCheck` reads the PDF and parses the XML once, where `Read` followed by `Check` does both twice:
+
+```go
+inv, report, att, err := zerechnung.ReadAndCheck(pdf, &validate.Options{Auto: true})
+```
+
+The invoice and the error are those of `Read`, the report and the attachment those of `Check`. A PDF without an invoice, encrypted, or whose XML cannot be read gives the error of `Read` and the report that says why; only a PDF that cannot be read at all gives no report. `Checker.ReadAndCheck` does the same with the font cache of a `Checker` (see [[Validating invoices|Validating-invoices#checking-many-pdfs]]).
+
+For an XML file, `validate.Parse(xml, opts)` gives the report of `validate.XML` and the invoice and error of the `Parse` function of its syntax (`cii`, `ubl`, `fatturapa` or `facturae`; the first document of a FatturaPA or Facturae batch), or `validate.ErrNotInvoice` for another root element:
+
+```go
+inv, report, err := validate.Parse(xml, &validate.Options{Auto: true})
+```
+
+On the 13 KB example invoice, reading and validating the XML takes 30 µs instead of 40 µs; with `PDFA: validate.PDFABasic`, reading and checking the 149 KB PDF takes 87 µs instead of 131 µs.
 
 ## Tolerant reading
 

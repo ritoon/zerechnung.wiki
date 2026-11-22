@@ -280,7 +280,29 @@ Et sans compromis sur l'exactitude :
 - **104 PDF sur 104 extraits** : atteint.
 - **Les mêmes verdicts que les artefacts officiels sur les 26 XML valides** : atteint, avec les 6 mêmes fichiers signalés que papierleicht. Les cas négatifs du corpus ne sont pas comparés par ce banc. Ils le sont par la CI du dépôt, contre KoSIT et Mustang (critère DE3 de la [grille](Grille-de-la-norme#4-zerechnung-face-à-la-grille)).
 - **Une injection correcte quelle que soit la structure du PDF hôte** : vérifiée par le banc sur une table xref classique et sur un hôte à flux xref et flux d'objets. Les hôtes qui contiennent déjà des mises à jour incrémentales ne sont pas couverts par ce banc.
-- **Aucun verrou global** : la librairie n'a aucun mutex. L'état partagé se limite à des `sync.Pool` de tampons de décompression, une table initialisée une seule fois (`sync.Once`) et le cache d'internement du lecteur XML, sans verrou (opérations atomiques). Le débit en parallèle n'est pas encore mesuré.
+- **Aucun verrou global** : la librairie n'a aucun mutex. L'état partagé se limite à des `sync.Pool` de tampons de décompression, une table initialisée une seule fois (`sync.Once`) et le cache d'internement du lecteur XML, sans verrou (opérations atomiques). Le débit en parallèle n'est pas encore mesuré. Depuis la [PR #151](https://github.com/ritoon/zerechnung/pull/151) (en revue), `Check` reste sans verrou ; seul le cache de polices d'un `Checker`, facultatif, est protégé par un mutex, et les tables des schémas et des jeux de règles sont construites au premier usage (`sync.OnceValue`).
+
+## Depuis la campagne
+
+Les issues [#94](https://github.com/ritoon/zerechnung/issues/94) et [#95](https://github.com/ritoon/zerechnung/issues/95) ont repris les coûts que la campagne a mis en évidence ([PR #151](https://github.com/ritoon/zerechnung/pull/151), en revue). Les chiffres ci-dessous viennent des benchmarks du dépôt (`go test -bench`, Apple M4 Pro, Go 1.27.4), pas du harnais : ils ne se comparent pas directement aux tableaux de cette page. Avant : le commit [`9b9f489`](https://github.com/ritoon/zerechnung/commit/9b9f489), qui contrôlait déjà le PDF de 149 Ko en 567 µs au lieu des 832 µs de la campagne grâce aux PR #91 et #112.
+
+| Opération | Avant (`9b9f489`) | Après |
+|---|---|---|
+| Contrôle complet, PDF de 149 Ko | 567 µs · 173 Ko · 1 461 allocations | 567 µs · 160 Ko · 854 allocations |
+| Contrôle complet avec un `Checker`, mêmes polices | — (567 µs sans cache) | **330 µs** (−42 %) |
+| Contrôle `PDFABasic`, PDF de 149 Ko | 81 µs · 582 allocations | 83 µs · 536 allocations |
+| Extraction, PDF de 149 Ko | 25,1 µs · 39 Ko · 229 allocations | **23,4 µs** · 36 Ko · 187 allocations |
+| Lire et valider le XML de 13 Ko | 40 µs · 179 allocations (`cii.Parse` puis `validate.XML`) | **30 µs** · 109 allocations (`validate.Parse`) |
+| Lire et contrôler le PDF de 149 Ko, `PDFABasic` | 131 µs (`Read` puis `Check`) | **87 µs** (`ReadAndCheck`) |
+| Import du package, bibliothèque standard comprise | 2,9 Mo · 25 654 allocations · 1,8 ms | **180 Ko** · 1 262 allocations · 0,3 ms |
+| Import du package, paquets du module seuls | 2,8 Mo · 25 384 allocations | **125 Ko** · 995 allocations |
+
+- **Le cache des polices** : les factures d'un même émetteur embarquent les mêmes polices, et les décompresser prend la moitié du contrôle complet. Un `Checker` les garde, clé SHA-256 : 34 µs pour hacher les trois polices, contre 7 µs avec `hash/maphash`, mais aucune collision possible, donc aucun verdict faux. Le serveur HTTP en partage un.
+- **Le décompresseur Flate** : 777 Mo/s sur les polices, 1,20 Go/s sur le XML, 1,12 Go/s sur les flux de contenu, 819 Mo/s sur les flux d'objets. L'objectif de 800 Mo/s sur les polices n'est pas atteint : le temps part dans la chaîne des recherches de table, et des tables primaires plus grandes coûtent plus qu'elles ne rapportent.
+- **L'import** : les tables sont construites au premier document de leur format, ce qui ajoute environ 0,2 ms à la première facture de chaque format dans un processus neuf.
+- **La commande `zerechnung`** est compilée avec un profil CPU (PGO) : −2,9 % sur les fichiers de `testdata`, −1,4 % sur le corpus.
+- **Des budgets d'allocations** font échouer les tests si `Extract`, `Check`, `cii.Parse` ou `validate.XML` alloue nettement plus (voir [[Testing|Testing#cost-budgets]]).
+- **Reste lent** : la validation de la facture `EN16931_Einfach` en UBL (6 Ko) prend 208 µs et 6 700 allocations, contre 22 µs et 80 allocations pour la même facture en CII (13 Ko). Les chemins des règles de syntaxe UBL-CR sont découpés à chaque nœud du document.
 
 ## Reproduire
 
