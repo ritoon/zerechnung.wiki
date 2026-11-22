@@ -284,10 +284,11 @@ Et sans compromis sur l'exactitude :
 
 ## Reproduire
 
-Le harnais est versionné dans le dépôt, dossier [`bench/ecosystem`](https://github.com/ritoon/zerechnung/tree/main/bench/ecosystem). Son [README](https://github.com/ritoon/zerechnung/blob/main/bench/ecosystem/README.md) détaille l'organisation, l'appel de chaque librairie et les particularités connues.
+Le harnais a son propre dépôt, [ritoon/invoice-bench](https://github.com/ritoon/invoice-bench), dossier [`ecosystem`](https://github.com/ritoon/invoice-bench/tree/main/ecosystem). Son [README](https://github.com/ritoon/invoice-bench/blob/main/ecosystem/README.md) détaille l'organisation, l'appel de chaque librairie et les particularités connues.
 
 ```bash
-cd bench/ecosystem
+git clone https://github.com/ritoon/invoice-bench.git
+cd invoice-bench/ecosystem
 ./run.sh setup     # corpus ZUGFeRD (sparse), clone de solarpush/fX, PDF hôtes
 ./run.sh survey    # exactitude sur tout le corpus
 ./run.sh bench     # benchmarks (COUNT=3, BENCHTIME=1s par défaut)
@@ -299,6 +300,8 @@ Pour ne remesurer que ZeRechnung, comme pour les chiffres de cette page :
 ```bash
 COUNT=6 ./run.sh bench facturx
 ```
+
+Le module `facturx` mesure la version de ZeRechnung que requiert son `go.mod`. Pour mesurer un clone local à la place, une branche avant sa fusion par exemple : `ZERECHNUNG_DIR=~/src/zerechnung COUNT=6 ./run.sh bench facturx`. La sortie `bench_facturx.txt` commence par la version mesurée.
 
 Prérequis : Go 1.26 ou plus récent (le script positionne `GOTOOLCHAIN=auto`, qui télécharge Go 1.27 pour les modules qui l'exigent), git et un accès réseau. Une campagne complète prend une dizaine de minutes sur un Apple M4 Pro.
 

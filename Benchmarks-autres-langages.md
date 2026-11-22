@@ -1,4 +1,4 @@
-> Mesures réalisées le 22 novembre 2026 sur 32 librairies TypeScript, Python et Rust et sur ZeRechnung au commit [`3a3b11a`](https://github.com/ritoon/zerechnung/commit/3a3b11a2fcf31dc9ae320a86101b1a3e87fcc55b) (30 commits après [v0.1.0](https://github.com/ritoon/zerechnung/releases/tag/v0.1.0)) : temps de réponse et, pour la première fois, allocations par appel. Le protocole est celui de la page [[Benchmarks]] (librairies Go) : mêmes fichiers du corpus officiel ZUGFeRD, mêmes opérations, résultat vérifié avant chaque mesure. Le harnais est versionné dans le dossier [`bench/polyglot`](https://github.com/ritoon/zerechnung/tree/main/bench/polyglot) du dépôt.
+> Mesures réalisées le 22 novembre 2026 sur 32 librairies TypeScript, Python et Rust et sur ZeRechnung au commit [`3a3b11a`](https://github.com/ritoon/zerechnung/commit/3a3b11a2fcf31dc9ae320a86101b1a3e87fcc55b) (30 commits après [v0.1.0](https://github.com/ritoon/zerechnung/releases/tag/v0.1.0)) : temps de réponse et, pour la première fois, allocations par appel. Le protocole est celui de la page [[Benchmarks]] (librairies Go) : mêmes fichiers du corpus officiel ZUGFeRD, mêmes opérations, résultat vérifié avant chaque mesure. Le harnais est versionné dans le dossier [`polyglot`](https://github.com/ritoon/invoice-bench/tree/main/polyglot) du dépôt [invoice-bench](https://github.com/ritoon/invoice-bench).
 
 ## Ce qu'il faut retenir
 
@@ -55,7 +55,7 @@ Pour chaque opération, la librairie la plus rapide de chaque langage parmi cell
 | TypeScript | Node 22.15.0, sans option |
 | Python | CPython 3.13.18 |
 | Rust | rustc 1.93.1, profil `release` par défaut, sans option de CPU |
-| Commande | `./run.sh bench` dans `bench/polyglot` (`COUNT=3`, `BENCHTIME=1`), puis `./run.sh alloc` |
+| Commande | `./run.sh bench` dans `polyglot`, dans le dépôt [invoice-bench](https://github.com/ritoon/invoice-bench) (`COUNT=3`, `BENCHTIME=1`), puis `./run.sh alloc` |
 | Valeur retenue | médiane des 3 séries |
 
 ### Chronométrage
@@ -76,7 +76,7 @@ La colonne « Premier appel » donne la durée du tout premier appel dans le pro
 |---|---|
 | Go | `go test -benchmem` : octets et nombre d'allocations du tas Go, médiane des séries de temps |
 | Rust | l'allocateur global du harnais : chaque `alloc`, `alloc_zeroed` et `realloc` compte pour une allocation de la taille demandée. Hors de la série comptée, il ne lit qu'un indicateur atomique par allocation |
-| Python | le processus tourne avec `PYTHONMALLOC=malloc`, et une petite bibliothèque C insérée par le chargeur ([`alloccount.c`](https://github.com/ritoon/zerechnung/blob/main/bench/polyglot/python/alloccount.c)) compte chaque `malloc`, `calloc` et `realloc` : objets Python et extensions C comprises (libxml2 de lxml, qpdf de pikepdf, pydantic-core). La mémoire qu'une librairie gère elle-même par `mmap` n'est pas vue : c'est le cas du tas de saxonche, compilé avec GraalVM, dont les chiffres sont donc sous-estimés |
+| Python | le processus tourne avec `PYTHONMALLOC=malloc`, et une petite bibliothèque C insérée par le chargeur ([`alloccount.c`](https://github.com/ritoon/invoice-bench/blob/main/polyglot/python/alloccount.c)) compte chaque `malloc`, `calloc` et `realloc` : objets Python et extensions C comprises (libxml2 de lxml, qpdf de pikepdf, pydantic-core). La mémoire qu'une librairie gère elle-même par `mmap` n'est pas vue : c'est le cas du tas de saxonche, compilé avec GraalVM, dont les chiffres sont donc sous-estimés |
 | TypeScript | V8 ne compte pas ses allocations. Les octets sont la croissance du tas V8 (`heapUsed`) et des `ArrayBuffer` pendant la série, plus ce que chaque passage du ramasse-miettes a libéré (`v8.GCProfiler`). Le processus a une jeune génération de 64 Mo, et la série est dimensionnée pour qu'aucun ramasse-miettes ne passe. Quand il passe quand même, les `ArrayBuffer` qu'il libère manquent : la valeur est un minimum, notée « ≥ ». Il n'y a pas de nombre d'allocations |
 
 C'est toute la mémoire que l'appel demande, y compris ce qu'il libère avant de rendre la main. Ce n'est pas la mémoire qu'occupe le processus, qui dépend surtout du runtime : Node et CPython chargent leur interpréteur avant la première ligne de la librairie.
@@ -90,7 +90,7 @@ Règles communes :
 - **Vérifier avant de mesurer.** Un premier appel hors mesure contrôle le résultat : le XML extrait doit être un CII, et le PDF produit par une injection doit se relire. En cas de résultat faux ou d'exception, l'opération est notée « échec » et n'est pas mesurée.
 - **Validation** : le jeu de règles le plus complet que la librairie applique hors ligne, sans règles françaises (le corpus est allemand).
 - **Écriture** : le modèle est construit une fois hors mesure, par le lecteur de la librairie ou, à défaut, à la main à partir du contenu de `EN16931_Einfach`.
-- **Librairies écartées** : clients d'API distantes, librairies qui exigent Java, paquets vides. La raison est donnée dans les fiches de chaque langage : [TypeScript](https://github.com/ritoon/zerechnung/blob/main/bench/polyglot/typescript/COVERAGE.md), [Python](https://github.com/ritoon/zerechnung/blob/main/bench/polyglot/python/COVERAGE.md), [Rust](https://github.com/ritoon/zerechnung/blob/main/bench/polyglot/rust/COVERAGE.md).
+- **Librairies écartées** : clients d'API distantes, librairies qui exigent Java, paquets vides. La raison est donnée dans les fiches de chaque langage : [TypeScript](https://github.com/ritoon/invoice-bench/blob/main/polyglot/typescript/COVERAGE.md), [Python](https://github.com/ritoon/invoice-bench/blob/main/polyglot/python/COVERAGE.md), [Rust](https://github.com/ritoon/invoice-bench/blob/main/polyglot/rust/COVERAGE.md).
 
 
 ### Versions mesurées
@@ -294,7 +294,7 @@ Dans chaque tableau, le meilleur temps de la colonne est en gras et « (×n) » 
 | erechnung-validator | Rust | 32,88 ms (×41) | 37,11 ms (×43) | 33,75 ms |
 | @conformo/toolkit | TypeScript | 75,14 ms (×93) | 95,02 ms (×111) | 118,45 ms |
 
-Les appels mesurés pour chaque librairie et les particularités de chaque harnais sont dans les [tableaux complets de la campagne](https://github.com/ritoon/zerechnung/blob/main/bench/polyglot/results/2026-11-22/tables.md#notes-des-harnais).
+Les appels mesurés pour chaque librairie et les particularités de chaque harnais sont dans les [tableaux complets de la campagne](https://github.com/ritoon/invoice-bench/blob/main/polyglot/results/2026-11-22/tables.md#notes-des-harnais).
 
 ## Allocations par appel
 
@@ -379,11 +379,12 @@ La **conversion en PDF/A-3** du PDF hôte, que font zugferd-rs, @lucaapp/zugferd
 
 ## Reproduire
 
-Le harnais est versionné dans le dossier [`bench/polyglot`](https://github.com/ritoon/zerechnung/tree/main/bench/polyglot), avec son [protocole](https://github.com/ritoon/zerechnung/blob/main/bench/polyglot/PROTOCOL.md) et son [README](https://github.com/ritoon/zerechnung/blob/main/bench/polyglot/README.md). Chaque langage a son propre dossier, autonome.
+Le harnais a son propre dépôt, [ritoon/invoice-bench](https://github.com/ritoon/invoice-bench), dossier [`polyglot`](https://github.com/ritoon/invoice-bench/tree/main/polyglot), avec son [protocole](https://github.com/ritoon/invoice-bench/blob/main/polyglot/PROTOCOL.md) et son [README](https://github.com/ritoon/invoice-bench/blob/main/polyglot/README.md). Chaque langage a son propre dossier, autonome.
 
 ```bash
-cd bench/polyglot
-./run.sh setup     # corpus (via bench/ecosystem), npm ci, venv + artefacts XSLT officiels, cargo build --release
+git clone https://github.com/ritoon/invoice-bench.git
+cd invoice-bench/polyglot
+./run.sh setup     # corpus (via ../ecosystem), npm ci, venv + artefacts XSLT officiels, cargo build --release
 ./run.sh survey    # exactitude sur le corpus, les quatre langages
 ./run.sh bench     # benchmarks, un langage après l'autre
 ./run.sh alloc     # allocations par appel (TypeScript, Python, Rust ; Go les donne avec bench)
@@ -392,6 +393,6 @@ cd bench/polyglot
 
 `survey`, `bench` et `alloc` acceptent une liste de langages (`./run.sh bench rust go`). Prérequis : Go 1.27, Node 22 et npm, Python 3.13 (Homebrew), Rust 1.93, et pour zugferd-rs `libxml2` et `libclang`. Les mesures durent environ 45 minutes sur un Apple M4 Pro, dont 18 pour TypeScript à cause des validateurs lents ; les relevés d'exactitude, une dizaine, et les allocations, une heure et demie, dont 85 minutes pour TypeScript. Les lancer sur une machine au repos, sur secteur ou en mode hautes performances, capot ouvert : `caffeinate` empêche la veille d'inactivité, pas celle du capot fermé.
 
-Les sorties brutes de la campagne du 22 novembre 2026 sont dans [`results/2026-11-22/`](https://github.com/ritoon/zerechnung/tree/main/bench/polyglot/results/2026-11-22) : `bench_*` pour les temps, `alloc_*.jsonl` pour les allocations, `survey_*` pour l'exactitude. Celles de la campagne du 17 novembre (v0.1.0) restent dans [`results/2026-11-17/`](https://github.com/ritoon/zerechnung/tree/main/bench/polyglot/results/2026-11-17).
+Les sorties brutes de la campagne du 22 novembre 2026 sont dans [`results/2026-11-22/`](https://github.com/ritoon/invoice-bench/tree/main/polyglot/results/2026-11-22) : `bench_*` pour les temps, `alloc_*.jsonl` pour les allocations, `survey_*` pour l'exactitude. Celles de la campagne du 17 novembre (v0.1.0) restent dans [`results/2026-11-17/`](https://github.com/ritoon/invoice-bench/tree/main/polyglot/results/2026-11-17).
 
-Licences : le harnais est sous licence MIT, comme le dépôt, et ses dépendances ne sont pas importées par ZeRechnung. Certaines ont des licences restrictives : AGPL-3.0 (pdf-invoice), EUPL-1.2 (@stackforge-eu/factur-x, artefacts CEN), licence Saxonica (SaxonJS, utilisé par @conformo, @kontor-mcp et @stafyniaksacha), MPL-2.0 (saxonche).
+Licences : le harnais est sous licence MIT, et ses dépendances ne sont pas importées par ZeRechnung. Certaines ont des licences restrictives : AGPL-3.0 (pdf-invoice), EUPL-1.2 (@stackforge-eu/factur-x, artefacts CEN), licence Saxonica (SaxonJS, utilisé par @conformo, @kontor-mcp et @stafyniaksacha), MPL-2.0 (saxonche).

@@ -65,3 +65,7 @@ The *FatturaPA signature interoperability* job of the Conformance workflow runs 
 ```bash
 conformance/signature.sh
 ```
+
+## Benchmarks
+
+The benchmarks of the root package (`go test -run '^$' -bench .`) only need `testdata`, except `BenchmarkEmbed` and `BenchmarkEmbedClassic`: they read the host PDFs of [invoice-bench](https://github.com/ritoon/invoice-bench) from the folder `FX_BENCH_HOSTS` (`ecosystem/` in a clone of invoice-bench, after `./run.sh setup`), and are skipped without it. The comparison with the other libraries lives in invoice-bench: see [[Benchmarks]] and [[Benchmarks autres langages|Benchmarks-autres-langages]].
