@@ -10,7 +10,7 @@ Un guide d'utilisation par pays, écrit dans la langue du pays, avec des exemple
 | Italia | [Fatturazione elettronica in Italia](Fatturazione-elettronica-in-Italia) | Parcella con ritenuta e Inarcassa, regime forfettario, fattura alla PA con CIUS-IT |
 | España | [Facturación electrónica en España](Facturación-electrónica-en-España) | Factura a un ayuntamiento por FACe con códigos DIR3, minuta con retención de IRPF y anticipo, conversión entre Facturae, UBL y CII |
 
-La France, l'Allemagne, les Pays-Bas et l'Italie sont les pays dont ZeRechnung applique les règles nationales. Pour l'Espagne, il lit, écrit et valide contre son schéma le format national Facturae, le signe en XAdES-EPES selon la politique de signature de Facturae (en revue dans la [PR #123](https://github.com/ritoon/zerechnung/pull/123)), sans règles espagnoles, que l'AEAT n'a publiées qu'en brouillon. Les autres pays qui utilisent Peppol BIS Billing 3.0, comme la Belgique, ou EN 16931 sans règles nationales, sont couverts par [[Validating invoices|Validating-invoices]] et [[Normes européennes par pays|Normes-européennes-par-pays]].
+La France, l'Allemagne, les Pays-Bas et l'Italie sont les pays dont ZeRechnung applique les règles nationales. Pour l'Espagne, il lit, écrit et valide contre son schéma le format national Facturae, le signe en XAdES-EPES selon la politique de signature de Facturae, sans règles espagnoles, que l'AEAT n'a publiées qu'en brouillon. Les autres pays qui utilisent Peppol BIS Billing 3.0, comme la Belgique, ou EN 16931 sans règles nationales, sont couverts par [[Validating invoices|Validating-invoices]] et [[Normes européennes par pays|Normes-européennes-par-pays]].
 
 ## Charte d'écriture
 

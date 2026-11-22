@@ -26,7 +26,7 @@ Desde el 15 de enero de 2015, los proveedores de las administraciones públicas 
 
 Facturae 3.2.2 es la versión vigente, y las versiones 3.2 y 3.2.1 se siguen recibiendo. La factura entre empresas sigue el modelo EN 16931 en una de cuatro sintaxis, UBL, CII, EDIFACT o Facturae (Real Decreto 238/2026, art. 7.1); la solución pública y gratuita de la AEAT usa UBL. VERI\*FACTU, los sistemas informáticos de facturación (Real Decreto 1007/2023), es otro proyecto: sus fechas legales son hoy el 01/01/2027 para las sociedades y el 01/07/2027 para los demás, y el Gobierno anunció el 05/10/2026 un aplazamiento a octubre de 2028, todavía no publicado. Fuentes y fechas en [[Normes européennes par pays|Normes-européennes-par-pays#espagne-es]] (en francés).
 
-ZeRechnung prepara la factura, la firma en XAdES-EPES según la política de firma de Facturae y comprueba las que recibes, firma incluida; la firma está en revisión en la [PR #123](https://github.com/ritoon/zerechnung/pull/123). El envío a FACe o a tu plataforma corre de tu cuenta o de tu proveedor.
+ZeRechnung prepara la factura, la firma en XAdES-EPES según la política de firma de Facturae y comprueba las que recibes, firma incluida. El envío a FACe o a tu plataforma corre de tu cuenta o de tu proveedor.
 
 El paquete `facturae` llegó a la rama `main` después de la versión v0.1.0: mientras no se publique una versión nueva, instala ZeRechnung desde `main`.
 
@@ -183,8 +183,6 @@ Qué contiene el ejemplo, y dónde:
 `Calculate` hace las cuentas con decimales exactos, y `facturae.Marshal` deduce de ellas los totales de Facturae (`InvoiceTotal`, `TotalOutstandingAmount`, `TotalExecutableAmount`). Los datos que solo Facturae prevé, como los códigos DIR3, están en bloques nacionales tipados (`inv.Spain`, `Party.Spain`, `Line.Spain`…): nada se pierde, e `inv.NationalData()` los enumera. Antes de presentarla en FACe, la factura se firma: véase [Firmar la factura](#firmar-la-factura).
 
 ## Firmar la factura
-
-> En revisión en la [PR #123](https://github.com/ritoon/zerechnung/pull/123): `facturae.Sign`, `facturae.ReadSignature` y `facturae.VerifySignature` llegarán a `main` con su fusión.
 
 FACe solo recibe facturas firmadas, y entre empresas la factura lleva una firma electrónica avanzada (Real Decreto 238/2026, art. 7.3). `facturae.Sign` firma el documento en XAdES-EPES según la política de firma de Facturae v3.1: una firma *enveloped*, último hijo de `fe:Facturae`, con la hora de la firma, el certificado del firmante, la política, el papel del firmante y `ds:KeyInfo` firmado.
 
@@ -417,7 +415,7 @@ válida: false
 
 Cada incidencia es una ayuda: indica lo que se rechazaría, cuando corregirlo todavía no cuesta nada. No hay un juego de reglas español: las reglas de negocio de la AEAT (versión 0.1 del 19/11/2026) son un borrador sin códigos de error ni schematron, y la comprobación del NIF no está publicada. ZeRechnung no comprueba por tanto la letra o el dígito de control del NIF.
 
-Con el juego de reglas opcional `validate.FACe` (en revisión en la [PR #123](https://github.com/ritoon/zerechnung/pull/123)), `validate.XML` exige además la firma y la comprueba como a la recepción en FACe, con las reglas ES-SIG-01 a ES-SIG-15: firma ausente o no válida, política de firma, hora de la firma, papel del firmante y su coherencia con `InvoiceIssuerType`, `ds:KeyInfo` no firmado, validez, cadena, revocación y cualificación del certificado. El certificado se comprueba contra las raíces de `Options.Trust`; sin raíces, la cadena no se comprueba.
+Con el juego de reglas opcional `validate.FACe`, `validate.XML` exige además la firma y la comprueba como a la recepción en FACe, con las reglas ES-SIG-01 a ES-SIG-15: firma ausente o no válida, política de firma, hora de la firma, papel del firmante y su coherencia con `InvoiceIssuerType`, `ds:KeyInfo` no firmado, validez, cadena, revocación y cualificación del certificado. El certificado se comprueba contra las raíces de `Options.Trust`; sin raíces, la cadena no se comprueba.
 
 ```go
 r := validate.XML(signed, &validate.Options{
@@ -451,7 +449,7 @@ fmt.Println(inv.NationalData())
 [EXT Spain.SeriesCode EXT Seller.Spain.Registration EXT Buyer.Spain.Centres]
 ```
 
-La firma se lee y se comprueba aparte (en revisión en la [PR #123](https://github.com/ritoon/zerechnung/pull/123)):
+La firma se lee y se comprueba aparte:
 
 ```go
 sig, err := facturae.ReadSignature(xml) // integridad, firmante, hora, política, papel
@@ -476,7 +474,7 @@ warning [syntax] FE-02: Facturae 3.2.2 is not a syntax of EN 16931: only the XML
 0 error(s), 1 warning(s)
 ```
 
-`zerechnung json` lee Facturae, CII, UBL y FatturaPA y escribe el modelo en JSON, un array para un lote. `zerechnung validate` comprueba el esquema de los documentos Facturae y las reglas de las facturas CII y UBL; termina con el código 1 si hay errores, y se puede usar tal cual en una cadena de integración continua. Con la [PR #123](https://github.com/ritoon/zerechnung/pull/123), en revisión, describe además la firma de un documento Facturae (línea `Signature:`), y con `-face` la exige y la comprueba, contra las raíces del fichero PEM de `-roots` si se indica.
+`zerechnung json` lee Facturae, CII, UBL y FatturaPA y escribe el modelo en JSON, un array para un lote. `zerechnung validate` comprueba el esquema de los documentos Facturae y las reglas de las facturas CII y UBL; termina con el código 1 si hay errores, y se puede usar tal cual en una cadena de integración continua. Describe además la firma de un documento Facturae (línea `Signature:`), y con `-face` la exige y la comprueba, contra las raíces del fichero PEM de `-roots` si se indica.
 
 El esquema exige las fechas en el formato AAAA-MM-DD. Una fecha escrita 20/11/2026, como en papel, se señala con el campo y la línea:
 
@@ -509,7 +507,7 @@ error [syntax] FE-01: invalid date "20/11/2026": parsing time "20/11/2026" as "2
 ## Lo que ZeRechnung no hace
 
 - No envía las facturas a FACe, a las plataformas privadas ni a la solución pública de la AEAT, y no gestiona los estados de la factura.
-- No escribe el formato XAdES-X-L de la política de firma (sello de tiempo y datos de validación), no incluye la lista de confianza española y no consulta @firma: la confianza y la revocación se comprueban con las raíces, las CRL y las respuestas OCSP que le das. La firma XAdES-EPES está en revisión en la [PR #123](https://github.com/ritoon/zerechnung/pull/123); hasta su fusión, ZeRechnung no crea ni verifica la firma, y al leer la ignora.
+- No escribe el formato XAdES-X-L de la política de firma (sello de tiempo y datos de validación), no incluye la lista de confianza española y no consulta @firma: la confianza y la revocación se comprueban con las raíces, las CRL y las respuestas OCSP que le das.
 - No aplica reglas españolas: las de la AEAT son todavía un borrador sin códigos de error, y la comprobación del NIF no está publicada. Facturae se comprueba con su esquema XSD y con FE-01; las reglas EN 16931 se aplican a su versión UBL o CII. El contenido de los elementos `Extensions` no se comprueba, y el de `ds:Signature` solo con `facturae.VerifySignature` o el juego `FACe`.
 - No escribe todavía el UBL de la solución pública de la AEAT (anexo I de la Orden HAC/1028/2026): `ubl.Marshal` escribe UBL 2.1 según EN 16931:2017, sin los elementos españoles BT-ES y BG-ES (retenciones, tercero emisor, clave de régimen, rectificación, QR de VERI\*FACTU), aunque los bloques `invoice.Spain` llevan ya la mayoría de esos datos.
 - No hay una correspondencia oficial entre Facturae y EN 16931: ZeRechnung sigue la suya, y otra herramienta puede hacer otras elecciones.

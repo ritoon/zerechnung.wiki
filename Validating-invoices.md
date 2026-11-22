@@ -51,7 +51,7 @@ The report never stops at the first error. Each finding carries the official rul
 | `Rules: ... \| validate.Netherlands` | Adds the Dutch NLCIUS rules to an invoice that does not declare itself NLCIUS. |
 | `Rules: ... \| validate.Italy` | Adds the Italian CIUS-IT rules to an invoice that does not declare itself CIUS-IT. |
 | `Rules: ... \| validate.Portugal` | Adds the Portuguese CIUS-PT rules to an invoice that does not declare itself CIUS-PT. |
-| `Rules: ... \| validate.FACe` | Requires and checks the signature of a Facturae document (see [Signature (FACe)](#signature-face)); in review in [PR #123](https://github.com/ritoon/zerechnung/pull/123). |
+| `Rules: ... \| validate.FACe` | Requires and checks the signature of a Facturae document (see [Signature (FACe)](#signature-face)). |
 | `Profile: invoice.ProfileBasic` | Validates against this profile instead of the one declared in BT-24. |
 | `Hybrid: true` | The XML comes from a Factur-X PDF: an EN 16931 invoice gets the Factur-X schematron of its profile instead of the CEN rules (see below). `zerechnung.Check` and `zerechnung.Create` set it, and so does `zerechnung validate -hybrid`. |
 
@@ -70,7 +70,7 @@ The rule sets are bit flags:
 | `Netherlands` | Dutch NLCIUS rules (BR-NL), and for UBL the SI-UBL 2.0 version check and the G-account rules (BR-GA) |
 | `Italy` | Italian CIUS-IT rules (BR-IT) and the rules of its extensions (BR-IT-DE), the specification identifier check (IT-PROFILE-01), Partita IVA and Codice Fiscale (IT-PIVA-*, IT-CF-*) |
 | `Portugal` | Portuguese CIUS-PT rules of the eSPap schematron (BR-CIUS-PT, DT-CIUS-PT), the UBL syntax of a CIUS-PT invoice (PT-SYNTAX-01) and the NIF (PT-NIF-*) |
-| `FACe` | Signature of a Facturae document under the signature policy of Facturae v3.1 (ES-SIG-*), opt-in; in review in [PR #123](https://github.com/ritoon/zerechnung/pull/123) |
+| `FACe` | Signature of a Facturae document under the signature policy of Facturae v3.1 (ES-SIG-*), opt-in |
 | `Default` | `Schema \| EN16931 \| FacturX`, used when `Rules` is zero |
 
 ## UBL invoices
@@ -103,8 +103,6 @@ The controls that need the SDI data are not made: duplicate file or invoice (000
 Facturae is not a syntax of EN 16931, and no official mapping is published: the other sets do not apply, which the warning FE-02 says whatever the sets. To apply the EN 16931 rules, read the document with `facturae.Parse` and validate the UBL or CII that `ubl.Marshal` or `cii.Marshal` writes. There is no Spanish rule set: the AEAT business rules are a draft with no error codes, and the NIF check is not published. `zerechnung validate` prints `Format: Facturae 3.2.2` instead of a profile.
 
 ### Signature (FACe)
-
-> In review in [PR #123](https://github.com/ritoon/zerechnung/pull/123).
 
 FACe only receives Facturae invoices signed in XAdES-EPES under the signature policy of Facturae v3.1. The opt-in set `validate.FACe` requires the signature of a Facturae document (ES-SIG-01) and checks it as on reception: integrity (ES-SIG-02), policy (03), signing time (04), role of the signer and its consistency with `InvoiceIssuerType` (05, 06), signed `ds:KeyInfo` (07), and the certificate: validity, chain, revocation, qualification, seal (08 to 10, 13, 14). The certificate is checked against `Options.Trust` (roots, intermediates, CRLs, OCSP responses), at `ReceivedAt`, or `Trust.At` when it is zero. ES-SIG-11 (chain not checked, without roots) and ES-SIG-12 (revocation unknown) are reported by `facturae.VerifySignature` only.
 
@@ -310,4 +308,4 @@ zerechnung validate [-fr] [-de] [-peppol] [-nl] [-it] [-pt] [-face] [-auto] [-re
 zerechnung rules [-fr] [-de] [-choruspro] [-peppol] [-nl] [-it] [-pt] [-face]
 ```
 
-`validate` accepts a PDF, or a CII, UBL, FatturaPA or Facturae XML file. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`, `-it`, `-pt`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol invoice, BR-NL from an NLCIUS invoice, BR-IT from a CIUS-IT invoice or the CIUS-PT rules from a CIUS-PT invoice. `-json` prints the report as JSON. `rules` lists the rules of the selected sets. `-face` (in review in [PR #123](https://github.com/ritoon/zerechnung/pull/123)) requires and checks the signature of a Facturae document, and `validate` describes that signature in any case (`Signature:` line).
+`validate` accepts a PDF, or a CII, UBL, FatturaPA or Facturae XML file. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`, `-it`, `-pt`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol invoice, BR-NL from an NLCIUS invoice, BR-IT from a CIUS-IT invoice or the CIUS-PT rules from a CIUS-PT invoice. `-json` prints the report as JSON. `rules` lists the rules of the selected sets. `-face` requires and checks the signature of a Facturae document, and `validate` describes that signature in any case (`Signature:` line).

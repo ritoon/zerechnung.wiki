@@ -59,7 +59,7 @@ The *FatturaPA signature interoperability* job of the Conformance workflow runs 
 
 | Variable | Tests |
 |---|---|
-| `FX_SIG_OUT` | `TestWriteInteropFiles` writes a test PKI generated at run time and the files `SignCAdES` and `SignXAdES` produce with RSA, RSA-PSS and ECDSA keys, for the other tools to verify; in package `facturae` (in review in [PR #123](https://github.com/ritoon/zerechnung/pull/123)), the same for the files `facturae.Sign` produces |
+| `FX_SIG_OUT` | `TestWriteInteropFiles` writes a test PKI generated at run time and the files `SignCAdES` and `SignXAdES` produce with RSA, RSA-PSS and ECDSA keys, for the other tools to verify; in package `facturae`, the same for the files `facturae.Sign` produces |
 | `FX_SIG_FOREIGN` | `TestForeignSignatures` opens the files the other tools signed with `Unwrap`, and checks that `VerifySignature` raises only the rules expected of each tool; in package `facturae`, `facturae.VerifySignature` on the Facturae files xmlsec1 and DSS signed |
 
 ```bash

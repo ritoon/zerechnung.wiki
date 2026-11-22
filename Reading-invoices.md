@@ -182,8 +182,6 @@ out, err := facturae.Marshal(inv, &facturae.MarshalOptions{Strict: true})
 
 ### Signed Facturae files
 
-> In review in [PR #123](https://github.com/ritoon/zerechnung/pull/123): `facturae.Sign`, `facturae.ReadSignature` and `facturae.VerifySignature` reach `main` when it is merged.
-
 FACe only receives signed invoices, and between companies the invoice carries an advanced electronic signature (Real Decreto 238/2026, article 7.3): an enveloped XAdES-EPES signature, the last child of `fe:Facturae`, under the signature policy of Facturae v3.1. The signature is not part of the invoice: `facturae.Parse` reads a signed document as an unsigned one.
 
 ```go
