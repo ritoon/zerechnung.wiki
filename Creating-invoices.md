@@ -113,6 +113,14 @@ Only the elements the target profile allows are written, in the order of its sch
 
 For UBL output, use `ubl.Marshal`. See [[Reading invoices|Reading-invoices#ubl]].
 
+For a Peppol invoice (`invoice.ProfilePeppol`), `cii.Marshal` and `ubl.Marshal` write the business process that Peppol requires (BT-23, `invoice.ProcessPeppolBilling`) when `BusinessProcess` is empty.
+
+Package `invoice` has constants for the common identifier schemes and VAT exemption reason codes:
+
+- party identifiers and electronic addresses: `SchemeSIREN`, `SchemeSIRET`, `SchemeFRDirectory`, `SchemeLeitwegID`, `SchemeGEBA`, `SchemeGLN`, `SchemeKvK`, `SchemeOIN`, `SchemeBEEnterprise`, `SchemeCVR`, `SchemeSEOrgNumber`, `SchemeNOOrgNumber`, `SchemeIPA`, `SchemePEC`, `SchemeCodiceDestinatario`, `SchemeCodiceFiscale`, `SchemePartitaIVA`, `SchemeEmail`;
+- VAT numbers as Peppol electronic addresses: `SchemeATVAT` (9914), `SchemeESVAT` (9920), `SchemeBEVAT` (9925), `SchemeDEVAT` (9930), `SchemeHRVAT` (9934), `SchemeIEVAT` (9935), `SchemeLUVAT` (9938), `SchemeNLVAT` (9944), `SchemePLVAT` (9945), `SchemePTVAT` (9946), `SchemeFRVAT` (9957);
+- VAT exemption reason codes (BT-121): `VATEXIntraCommunity` (`VATEX-EU-IC`), `VATEXReverseCharge` (`VATEX-EU-AE`), `VATEXExport` (`VATEX-EU-G`), `VATEXOutOfScope` (`VATEX-EU-O`), `VATEXFranchise` (`VATEX-FR-FRANCHISE`).
+
 ## Supporting documents
 
 Factur-X allows attachments besides the invoice: a purchase order, a timesheet, a delivery note... `EmbedOptions.Attachments` (and `CreateOptions.Embed.Attachments`) writes them the same way as the XML: a stream with its MIME type and modification date, `/F` and `/UF`, `/AFRelationship /Supplement` by default, and an entry in `/EmbeddedFiles` and in the catalog's `/AF`.

@@ -189,7 +189,7 @@ VATBreakdown: []invoice.VATBreakdown{{
 	CategoryCode:        invoice.VATExempt,
 	Rate:                d("0"),
 	ExemptionReason:     "TVA non applicable, art. 293 B du CGI",
-	ExemptionReasonCode: "VATEX-FR-FRANCHISE",
+	ExemptionReasonCode: invoice.VATEXFranchise, // VATEX-FR-FRANCHISE
 }},
 ```
 

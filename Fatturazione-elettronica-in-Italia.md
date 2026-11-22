@@ -58,7 +58,7 @@ func main() {
 		Seller: invoice.Party{
 			Name:              invoice.ItalianName("Giulia", "Romano"), // scritto come Nome e Cognome
 			IDs:               []invoice.Identifier{{ID: "ALBO:Ordine degli Architetti di Bologna#3125#2012-03-15"}},
-			LegalRegistration: invoice.Identifier{ID: "RMNGLI85M41A944I", Scheme: "0210"}, // codice fiscale
+			LegalRegistration: invoice.Identifier{ID: "RMNGLI85M41A944I", Scheme: invoice.SchemeCodiceFiscale},
 			VATID:             "IT01234567897",
 			Address:           invoice.Address{Line1: "Via Santo Stefano", Line2: "38", PostCode: "40125", City: "Bologna", CountrySubdivision: "BO", CountryCode: "IT"},
 			Italy:             &invoice.ItalyParty{Title: "Arch.", RegisterProvince: "BO"},
@@ -67,7 +67,7 @@ func main() {
 			Name:              "Officine Bianchi S.r.l.",
 			VATID:             "IT09876543217",
 			Address:           invoice.Address{Line1: "Via Emilia Est", Line2: "1020", PostCode: "41122", City: "Modena", CountrySubdivision: "MO", CountryCode: "IT"},
-			ElectronicAddress: invoice.Identifier{ID: "M5UXCR1", Scheme: "0205"}, // codice destinatario
+			ElectronicAddress: invoice.Identifier{ID: "M5UXCR1", Scheme: invoice.SchemeCodiceDestinatario},
 		},
 		Lines: []invoice.Line{{
 			ID:              "1",
@@ -160,7 +160,7 @@ Chiara Esposito, web designer a Bari, è nel regime forfettario. Realizza il sit
 ```go
 Seller: invoice.Party{
 	Name:              invoice.ItalianName("Chiara", "Esposito"),
-	LegalRegistration: invoice.Identifier{ID: "SPSCHR92D55A662T", Scheme: "0210"},
+	LegalRegistration: invoice.Identifier{ID: "SPSCHR92D55A662T", Scheme: invoice.SchemeCodiceFiscale},
 	VATID:             "IT12345678903",
 	Address:           invoice.Address{Line1: "Via Sparano da Bari", Line2: "87", PostCode: "70121", City: "Bari", CountrySubdivision: "BA", CountryCode: "IT"},
 	Italy:             &invoice.ItalyParty{TaxRegime: "RF19"}, // regime forfettario
@@ -169,7 +169,7 @@ Buyer: invoice.Party{
 	Name:              "Leone Impianti S.r.l.",
 	VATID:             "IT02468135799",
 	Address:           invoice.Address{Line1: "Contrada Lama", Line2: "12", PostCode: "70043", City: "Monopoli", CountrySubdivision: "BA", CountryCode: "IT"},
-	ElectronicAddress: invoice.Identifier{ID: "amministrazione@pec.leoneimpianti.example", Scheme: "0202"}, // PEC
+	ElectronicAddress: invoice.Identifier{ID: "amministrazione@pec.leoneimpianti.example", Scheme: invoice.SchemePEC},
 },
 Lines: []invoice.Line{{
 	ID: "1",
@@ -204,9 +204,9 @@ Se Giulia Romano lavora per un Comune, l'indirizzo elettronico del cliente è il
 ```go
 inv.Buyer = invoice.Party{
 	Name:              "Comune di Esempio",
-	LegalRegistration: invoice.Identifier{ID: "80012345676", Scheme: "0210"},
+	LegalRegistration: invoice.Identifier{ID: "80012345676", Scheme: invoice.SchemeCodiceFiscale},
 	Address:           invoice.Address{Line1: "Piazza del Municipio", Line2: "1", PostCode: "40100", City: "Bologna", CountrySubdivision: "BO", CountryCode: "IT"},
-	ElectronicAddress: invoice.Identifier{ID: "UFABCD", Scheme: "0201"}, // codice univoco ufficio (IPA)
+	ElectronicAddress: invoice.Identifier{ID: "UFABCD", Scheme: invoice.SchemeIPA}, // codice univoco ufficio
 }
 inv.AdditionalDocuments = []invoice.AdditionalDocument{{ID: "B47F123456", TypeCode: "50"}} // CIG
 inv.PurchaseOrderReference = "DET-2026-311"
@@ -244,15 +244,15 @@ inv := &invoice.Invoice{
 	Currency:  "EUR",
 	Seller: invoice.Party{
 		Name:              "Lumen Impianti S.r.l.",
-		LegalRegistration: invoice.Identifier{ID: "04712380593", Scheme: "0210"},
+		LegalRegistration: invoice.Identifier{ID: "04712380593", Scheme: invoice.SchemeCodiceFiscale},
 		VATID:             "IT04712380593",
 		Address:           invoice.Address{Line1: "Via del Lavoro", Line2: "45", PostCode: "40127", City: "Bologna", CountrySubdivision: "BO", CountryCode: "IT"},
 	},
 	Buyer: invoice.Party{
 		Name:              "Comune di Esempio",
-		LegalRegistration: invoice.Identifier{ID: "80012345676", Scheme: "0210"},
+		LegalRegistration: invoice.Identifier{ID: "80012345676", Scheme: invoice.SchemeCodiceFiscale},
 		Address:           invoice.Address{Line1: "Piazza del Municipio", Line2: "1", PostCode: "40100", City: "Bologna", CountrySubdivision: "BO", CountryCode: "IT"},
-		ElectronicAddress: invoice.Identifier{ID: "UFABCD", Scheme: "0201"}, // codice univoco ufficio (IPA)
+		ElectronicAddress: invoice.Identifier{ID: "UFABCD", Scheme: invoice.SchemeIPA}, // codice univoco ufficio
 	},
 	AdditionalDocuments:    []invoice.AdditionalDocument{{ID: "B47F123456", TypeCode: "50"}}, // CIG
 	PurchaseOrderReference: "DET-2026-412",
@@ -426,13 +426,13 @@ error [syntax] XSD-TYPE: Data: value "20/11/2026" is not a valid p:DataFatturaTy
 | Sulla tua fattura | Termine EN 16931 | Campo ZeRechnung |
 |---|---|---|
 | Partita IVA | BT-31, BT-48 | `Party.VATID` |
-| Codice fiscale | BT-30, BT-47 (schema 0210) | `Party.LegalRegistration` |
-| Codice destinatario | BT-49 (schema 0205) | `Buyer.ElectronicAddress` |
-| PEC del destinatario | BT-49 (schema 0202) | `Buyer.ElectronicAddress` |
-| Codice univoco ufficio IPA | BT-49 (schema 0201) | `Buyer.ElectronicAddress` |
+| Codice fiscale | BT-30, BT-47 (schema 0210, `invoice.SchemeCodiceFiscale`) | `Party.LegalRegistration` |
+| Codice destinatario | BT-49 (schema 0205, `invoice.SchemeCodiceDestinatario`) | `Buyer.ElectronicAddress` |
+| PEC del destinatario | BT-49 (schema 0202, `invoice.SchemePEC`) | `Buyer.ElectronicAddress` |
+| Codice univoco ufficio IPA | BT-49 (schema 0201, `invoice.SchemeIPA`) | `Buyer.ElectronicAddress` |
 | Numero civico | BT-36 | `Address.Line2` |
 | Provincia | BT-39 | `Address.CountrySubdivision` |
-| CIG / CUP | BT-17 / BT-11 | `AdditionalDocuments` (tipo 50) / `ProjectReference` |
+| CIG / CUP | BT-17 / BT-11, con il contratto (BT-12) o, senza contratto, con l'ordine (BT-13) | `AdditionalDocuments` (tipo 50) / `ProjectReference` |
 | Regime fiscale | — | `Seller.Italy.TaxRegime` |
 | Ritenuta d'acconto | — | `Italy.Withholdings`, `Line.Italy.Withholding` |
 | Cassa previdenziale | BG-21 | `AllowanceCharge` con motivo `TC01`…`TC22` |

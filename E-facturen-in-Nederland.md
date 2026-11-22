@@ -56,17 +56,17 @@ func main() {
 		PurchaseOrderReference: "4500123456", // inkoopordernummer van de gemeente
 		Seller: invoice.Party{
 			Name:              "Groen Installatietechniek B.V.",
-			LegalRegistration: invoice.Identifier{ID: "12345678", Scheme: "0106"}, // KVK-nummer
+			LegalRegistration: invoice.Identifier{ID: "12345678", Scheme: invoice.SchemeKvK}, // KVK-nummer
 			VATID:             "NL123456782B01",
 			Address:           invoice.Address{Line1: "Kosterijland 15", PostCode: "3981 AJ", City: "Bunnik", CountryCode: "NL"},
-			ElectronicAddress: invoice.Identifier{ID: "12345678", Scheme: "0106"},
+			ElectronicAddress: invoice.Identifier{ID: "12345678", Scheme: invoice.SchemeKvK},
 			Contact:           &invoice.Contact{PersonName: "Mohamed Amrani", Email: "facturen@groen-installatie.example"},
 		},
 		Buyer: invoice.Party{
 			Name:              "Gemeente Voorbeeldstad",
-			LegalRegistration: invoice.Identifier{ID: "00000001234567890000", Scheme: "0190"}, // OIN
+			LegalRegistration: invoice.Identifier{ID: "00000001234567890000", Scheme: invoice.SchemeOIN}, // OIN
 			Address:           invoice.Address{Line1: "Stadhuisplein 1", PostCode: "1234 AB", City: "Voorbeeldstad", CountryCode: "NL"},
-			ElectronicAddress: invoice.Identifier{ID: "00000001234567890000", Scheme: "0190"},
+			ElectronicAddress: invoice.Identifier{ID: "00000001234567890000", Scheme: invoice.SchemeOIN},
 		},
 		DeliveryDate: invoice.NewDate(2026, time.November, 6),
 		PaymentMeans: []invoice.PaymentMeans{{TypeCode: invoice.PaymentSEPACreditTransfer, PayeeIBAN: "NL91ABNA0417164300"}},

@@ -179,7 +179,7 @@ The UBL schematron also has rules of its own: no empty element (PEPPOL-EN16931-R
 
 It applies automatically when BT-24 is the Peppol identifier (`urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0`, profile `invoice.ProfilePeppol`), whatever the sets in `Rules`. Otherwise only on request (`Rules: validate.Default | validate.Peppol`, `zerechnung validate -peppol`).
 
-`Auto` never adds it. Most valid Factur-X and ZUGFeRD invoices do not meet these rules (no Peppol BT-23, no electronic address, no buyer reference), and applying them unconditionally would flag them wrongly. In UBL, BT-24 is `cbc:CustomizationID`.
+`Auto` never adds it. Most valid Factur-X and ZUGFeRD invoices do not meet these rules (no Peppol BT-23, no electronic address, no buyer reference), and applying them unconditionally would flag them wrongly. In UBL, BT-24 is `cbc:CustomizationID`. `cii.Marshal` and `ubl.Marshal` write the Peppol BT-23 (`invoice.ProcessPeppolBilling`) for a Peppol invoice that has none.
 
 ### Quirks reproduced from the schematrons
 
