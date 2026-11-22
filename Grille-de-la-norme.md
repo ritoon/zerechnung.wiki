@@ -584,7 +584,7 @@ Ce que les librairies proposent au-delà de la norme :
 
 16. **Contrôles du SDI à l'interprétation incertaine** : pour 00422, le corps des spécifications admet un écart d'un euro entre la base imposable et les lignes, l'annexe 1 d'un cent ; ZeRechnung suit le corps. La limite de 5 Mo (00003) est comptée en Mio. Quand une remise de ligne donne à la fois un pourcentage et un montant, les spécifications ne disent pas lequel s'applique : le total de ligne (00423) est admis avec l'un ou l'autre. 00419 a la même condition que 00443 et est signalé sous 00443.
 
-Ces points sont suivis dans l'issue [#20](https://github.com/ritoon/zerechnung/issues/20), les points 12, 13, 15 et 16 dans [#69](https://github.com/ritoon/zerechnung/issues/69).
+Ces points sont suivis dans l'issue [#20](https://github.com/ritoon/zerechnung/issues/20), les points 12, 13, 15 et 16 viennent de [#69](https://github.com/ritoon/zerechnung/issues/69), fermée le 22/11/2026.
 
 ## 9. Méthode et sources
 
