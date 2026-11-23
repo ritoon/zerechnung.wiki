@@ -302,7 +302,7 @@ zerechnung info F2026-0318.pdf
 
 ## Ce que ZeRechnung ne fait pas
 
-- Il ne transmet pas les factures et ne remplace pas une plateforme agréée : ni envoi, ni transmission de l'e-reporting, ni statuts de cycle de vie. Il lit, écrit et valide en revanche les rapports d'e-reporting (flux 10) par leurs schémas (paquet `ereporting`, [PR #163](https://github.com/ritoon/zerechnung/pull/163)), sans les règles du PPF sur leur contenu.
+- Il ne transmet pas les factures et ne remplace pas une plateforme agréée : ni envoi, ni transmission de l'e-reporting, ni échange des statuts du cycle de vie. Il lit, écrit et valide en revanche les rapports d'e-reporting (flux 10) par leurs schémas (paquet `ereporting`, [PR #163](https://github.com/ritoon/zerechnung/pull/163)), sans les règles du PPF sur leur contenu. Il lit, écrit et valide aussi les statuts du cycle de vie (messages CDAR D22B, règles BR-FR-CDV), et construit les statuts 200 Déposée et 213 Rejetée qu'une plateforme émet ([PR #162](https://github.com/ritoon/zerechnung/pull/162)).
 - Il ne consulte pas l'annuaire : il vérifie la forme des adresses électroniques, pas leur inscription.
 - Il ne lit qu'EN 16931-1:2017. Les limites communes à tous les pays sont sur [[Coverage and accuracy|Coverage-and-accuracy#limitations]].
 

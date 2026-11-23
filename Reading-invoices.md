@@ -12,6 +12,7 @@ How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL 
 - [Facturae](#facturae)
 - [ZUGFeRD 1.0](#zugferd-10)
 - [E-reporting reports (France)](#e-reporting-reports-france)
+- [CDAR statuses (France)](#cdar-statuses-france)
 
 ## From a PDF
 
@@ -286,3 +287,27 @@ out, err := ereporting.Marshal(rep, &ereporting.MarshalOptions{Indent: true})
 - `zerechnung json` prints a report as JSON, with what could not be read on standard error.
 
 `validate.XML` and `zerechnung validate` check a report against the XSD of the flux 10 (see [[Validating invoices|Validating-invoices#e-reporting-reports-france]]).
+
+## CDAR statuses (France)
+
+In the French reform, the approved platforms exchange the statuses of the life cycle of each invoice (Déposée, Reçue, Rejetée, Refusée, Encaissée…) and send them to the PPF, as UN/CEFACT CDAR D22B messages that France_RFE 1.4.0.04 specifies. The `cdar` package reads and writes them, and builds the first status that the platform of the seller emits:
+
+```go
+msg, err := cdar.Parse(xml) // *cdar.IssuesError when a value cannot be read: the rest is read
+st := msg.Acknowledgements[0].Invoices[0]
+fmt.Println(st.InvoiceID, st.Code, cdar.Label(st.Code)) // F202500005 210 Refusée
+for _, d := range st.Details {
+	fmt.Println(d.ReasonCode, d.Reason) // TX_TVA_ERR ...
+}
+
+status, err := cdar.Deposited(inv, &cdar.BuildOptions{Platform: platform}) // 200 Déposée
+status, err = cdar.Rejected(inv, report, &cdar.BuildOptions{PPF: true})    // 213 Rejetée, for the PPF alone
+out, err := cdar.Marshal(status, &cdar.MarshalOptions{Indent: true})
+```
+
+- A `cdar.Message` holds the context (business process MDT-2, profile MDT-3), the identification and date of the message, its sender, issuer and recipients, and the statuses: the phase (305 transmission, 23 processing), and for each referenced invoice its number, type and date, the status code and label, the seller, and the details (reason, requested action, notes, and the collected amounts that the status 212 Encaissée carries). The fields name the data of the specifications (MDT-*).
+- Reading is as tolerant as for invoices: any namespace prefix, elements in any order, values trimmed; a value that cannot be read, or an element the model does not hold, is an issue with its path and line, and the rest is read. `cdar.Parse` fails only on XML that is not well-formed or a root that is not a CDAR message (`cdar.ErrNotCDAR`). `cdar.Marshal` writes in the order of the schema, and `Parse` reads back what it writes.
+- `cdar.Deposited` (200 Déposée) and `cdar.Rejected` (213 Rejetée, one reason `REJ_SEMAN` per error of the validation report, with the rule and its message) build the status from the invoice, sent to the seller and the PPF, or to the PPF alone with `BuildOptions.PPF` (profile `einvoicingF2`); `ToBuyer` adds the buyer to the recipients. The messages built pass the CDAR D22B schema and the BR-FR-CDV rules.
+- `zerechnung json` reads a CDAR status too, and prints the message.
+
+The transmission of the statuses (the network of the platforms, the directory, the flows to the PPF) and the platform mode, in which a platform applies the life cycle as a whole, are outside the package. See [[Validating invoices|Validating-invoices#cdar-statuses-france]] for the checks.

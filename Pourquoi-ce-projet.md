@@ -82,7 +82,7 @@ Ce que la branche `main` valide aujourd'hui, jeu de règles par jeu de règles, 
 
 - Générer le rendu PDF d'une facture.
 - La conversion complète d'un PDF quelconque en PDF/A-3. Le package vérifie les exigences de PDF/A-2 et PDF/A-3 lisibles sans rendu et convertit ce qui ne demande pas de moteur PDF ; incorporer une police manquante, convertir des couleurs ou traiter un document signé reste le travail d'un outil spécialisé, et `ConvertPDFA` refuse ces fichiers.
-- La transmission via une plateforme agréée, l'annuaire, les statuts de cycle de vie CDAR et l'e-reporting.
+- La transmission via une plateforme agréée, l'annuaire, l'échange des statuts du cycle de vie et la transmission de l'e-reporting. Les statuts (messages CDAR) et les rapports d'e-reporting sont eux-mêmes lus, écrits et validés depuis les PR [#162](https://github.com/ritoon/zerechnung/pull/162) et [#163](https://github.com/ritoon/zerechnung/pull/163).
 
 ## Pourquoi ne pas contribuer à une librairie existante ?
 

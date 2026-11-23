@@ -189,7 +189,7 @@ B2G sur Chorus Pro depuis 2017. Réforme B2B en vigueur depuis le 01/09/2026 : �
 
 - Calendrier reporté deux fois : 2023-2025 dans la LF 2020, puis 2024-2026 dans la [LFR 2022 (art. 26)](https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000046186698), enfin 2026-2027 dans la LF 2024. Le report supplémentaire possible par décret n'a pas été utilisé, et la date du 01/09/2026 a été tenue. La [LF 2026](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000053508155) élargit l'e-reporting sans changer les dates.
 - Sanctions relevées par la LF 2026 : 50 € par facture non électronique (plafond 15 000 € par an), 500 € par e-reporting manquant ([service-public.gouv.fr](https://entreprendre.service-public.gouv.fr/actualites/A18802)).
-- Le détail des règles françaises appliquées par ZeRechnung est sur [[Grille de la norme|Grille-de-la-norme]] (section FR).
+- Le détail des règles françaises appliquées par ZeRechnung est sur [[Grille de la norme|Grille-de-la-norme]] (section FR). ZeRechnung lit, écrit et valide aussi les rapports d'e-reporting et les statuts du cycle de vie (messages CDAR D22B, règles BR-FR-CDV de France_RFE), voir la [section 11](#11-ce-que-cela-implique-pour-zerechnung).
 - Guide d'utilisation en français, avec des exemples : [[Facturer en France|Facturer-en-France]].
 
 ### Belgique (BE)
@@ -737,7 +737,7 @@ Plateforme nationale e-Factura du Service fiscal d'État (SFS), obligatoire dans
 
 ## 11. Ce que cela implique pour ZeRechnung
 
-ZeRechnung valide le CII (Factur-X, ZUGFeRD, XRechnung) et l'UBL 2.1, dont les CIUS néerlandaise, italienne, portugaise, roumaine et croate et les exigences slovaques de l'eFaktúra, et lit, écrit et valide FatturaPA et Facturae. Le tableau place les formats de cette page face aux jeux de règles de la branche `main`, détaillés sur [[Ce que valide ZeRechnung|Ce-que-valide-ZeRechnung]].
+ZeRechnung valide le CII (Factur-X, ZUGFeRD, XRechnung) et l'UBL 2.1, dont les CIUS néerlandaise, italienne, portugaise, roumaine et croate et les exigences slovaques de l'eFaktúra, lit, écrit et valide FatturaPA et Facturae, et, pour la réforme française, les rapports d'e-reporting et les statuts du cycle de vie (CDAR). Le tableau place les formats de cette page face aux jeux de règles de la branche `main`, détaillés sur [[Ce que valide ZeRechnung|Ce-que-valide-ZeRechnung]].
 
 | Cas | Pays et formats | Dans ZeRechnung |
 |---|---|---|
@@ -754,6 +754,7 @@ ZeRechnung valide le CII (Factur-X, ZUGFeRD, XRechnung) et l'UBL 2.1, dont les C
 | FatturaPA 1.2 (FPA12, FPR12) | Italie (B2G, B2B, B2C) | paquet `fatturapa` : lecture et écriture ; jeu `Schema` : XSD FatturaPA 1.2.4 ; contrôles du SDI sur le contenu qui ne demandent aucune de ses données (00300 à 00476) ; converti en UBL, le jeu `Italy` s'applique, règles des extensions EXT-IT comprises, et `ubl.Marshal` porte dans ces extensions les données FatturaPA que l'annexe 4.2 leur fait correspondre |
 | Facturae 3.2, 3.2.1 et 3.2.2 | Espagne (B2G sur FACe, B2B) | paquet `facturae` : lecture des trois versions et écriture en 3.2.2, avec une correspondance EN 16931 propre au paquet ; jeu `Schema` : XSD de la version du document ; converti en UBL ou en CII, le jeu `EN16931` s'applique ; signature XAdES-EPES selon la politique de signature de Facturae v3.1 (`facturae.Sign`, `facturae.VerifySignature`, jeu `FACe`) ; pas de règles espagnoles, celles de l'AEAT n'étant qu'un brouillon |
 | Rapports d'e-reporting (flux 10) | France (transactions internationales et B2C, paiements des prestations de services) | paquet `ereporting`, lecture et écriture des rapports de transactions et de paiements ; jeu `Schema` : XSD du flux 10 de France_RFE 1.4.0.04 et valeurs lisibles (ER-01) ; schematron `Flux10.sch` du PPF non appliqué (avertissement ER-02) ; transmission par la plateforme agréée |
+| Statuts du cycle de vie de la réforme française (CDAR D22B) | France (B2B) | paquet `cdar` : lecture, écriture, statuts 200 Déposée et 213 Rejetée construits ; jeu `Schema` : XSD CDAR D22B de France_RFE 1.4.0.04 ; règles BR-FR-CDV, quels que soient les jeux ; échange des statuts par les plateformes agréées ; mode plateforme agréée pas encore fait ([#111](https://github.com/ritoon/zerechnung/issues/111)) |
 | EN 16931 en UBL ou en CII, sans règles nationales | Espagne (B2B en UBL ou CII entre plateformes privées ; l'UBL de la solution publique suit EN 16931:2026 et n'est pas encore écrit), Bulgarie (projet), Chypre, Malte, Liechtenstein ; B2G de l'Estonie, de la Hongrie et de la Tchéquie | jeu `EN16931` (artefacts CEN 1.3.17) |
 | CIUS nationale d'EN 16931 en UBL ou CII, non implémentée | CIUS serbe | les règles EN 16931 s'appliquent, pas les règles nationales |
 | Format national hors UBL 2.1 et CII | KSeF FA(3), Online Számla, ISDOC, ebInterface, Finvoice, TEAPPSXML, OIOUBL (UBL 2.0), e-SLOG, UBL-TR, e-Factura moldave | hors périmètre |

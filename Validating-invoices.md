@@ -9,6 +9,7 @@ How ZeRechnung validates invoices, which rules apply when, and how to pick them.
 - [FatturaPA documents](#fatturapa-documents)
 - [Facturae documents](#facturae-documents)
 - [E-reporting reports (France)](#e-reporting-reports-france)
+- [CDAR statuses (France)](#cdar-statuses-france)
 - [Factur-X or CEN rules](#factur-x-or-cen-rules)
 - [Profiles admitted by country](#profiles-admitted-by-country)
 - [Germany: Leitweg-ID and GEBA](#germany-leitweg-id-and-geba)
@@ -161,6 +162,20 @@ report := validate.XML(xml, nil) // XSD-*, ER-01, and the warning ER-02
 ```
 
 `zerechnung validate` prints the format `e-reporting (flux 10)`.
+
+## CDAR statuses (France)
+
+`validate.XML` recognises a status of the life cycle of a French invoice: a CDAR D22B message (`rsm:CrossDomainAcknowledgementAndResponse`), which the approved platforms exchange with each other and send to the PPF (see [[Reading invoices|Reading-invoices#cdar-statuses-france]] for the `cdar` package). It checks the message against the CDAR D22B "uncoupled" schema of France_RFE 1.4.0.04, with the same XSD-* rules as CII and UBL (the `Schema` set), then against the 43 assertions of the BR-FR-CDV schematron of the FNFE-MPE: BR-FR-CDV-01 to 16, the code lists BR-FR-CDV-CL-01 to 11 (status, reason and action codes, roles, schemes) and BR-FR-04 on the invoice type. They keep the identifiers, levels and messages of the schematron, with the source `BR-FR-CDV`, and are evaluated by the XPath 2.0 interpreter of the CIUS-PT, CIUS-RO and CIUS-HR rules.
+
+The BR-FR-CDV rules apply whatever the sets, as the SDI controls do for a FatturaPA document: a status is French. `validate.Catalog(validate.France)` lists them. The rules of the invoices do not apply to a status. The parity job runs the XSLT `BR-FR-CDV-Schematron-CDAR.xslt` of France_RFE with Saxon-HE 12.10 on the 59 examples of statuses and 2,090 variants of the mutation cases: same rules at the same levels on all 2,149 ([PR #162](https://github.com/ritoon/zerechnung/pull/162)). The WARNING version of the schematron is not reproduced.
+
+```text
+$ zerechnung validate UC3_F202500005_04-CDV-210_Refusee.xml
+Format: CDAR D22B, status 210 Refusée
+0 error(s), 0 warning(s)
+```
+
+`-json` adds a `format` field, and `/v1/validate` of the server names the format `CDAR D22B`.
 
 ## Factur-X or CEN rules
 
@@ -411,4 +426,4 @@ zerechnung validate [-fr] [-de] [-peppol] [-nl] [-it] [-pt] [-ro] [-sk] [-hr] [-
 zerechnung rules [-fr] [-de] [-choruspro] [-peppol] [-nl] [-it] [-pt] [-ro] [-sk] [-hr] [-face]
 ```
 
-`validate` accepts a PDF, or a CII, UBL, FatturaPA or Facturae XML file, or a French e-reporting report. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`, `-it`, `-pt`, `-ro`, `-sk`, `-hr`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol invoice, BR-NL from an NLCIUS invoice, BR-IT from a CIUS-IT invoice, the CIUS-PT rules from a CIUS-PT invoice, the CIUS-RO rules from a CIUS-RO invoice or the CIUS-HR rules from a CIUS-HR invoice. `-json` prints the report as JSON. `rules` lists the rules of the selected sets. `-face` requires and checks the signature of a Facturae document, and `validate` describes that signature in any case (`Signature:` line).
+`validate` accepts a PDF, a CII, UBL, FatturaPA or Facturae XML file, a French e-reporting report or a French CDAR status. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`, `-it`, `-pt`, `-ro`, `-sk`, `-hr`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol invoice, BR-NL from an NLCIUS invoice, BR-IT from a CIUS-IT invoice, the CIUS-PT rules from a CIUS-PT invoice, the CIUS-RO rules from a CIUS-RO invoice or the CIUS-HR rules from a CIUS-HR invoice. `-json` prints the report as JSON. `rules` lists the rules of the selected sets. `-face` requires and checks the signature of a Facturae document, and `validate` describes that signature in any case (`Signature:` line).
