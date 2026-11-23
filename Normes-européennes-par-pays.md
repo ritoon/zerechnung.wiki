@@ -742,7 +742,8 @@ ZeRechnung valide le CII (Factur-X, ZUGFeRD, XRechnung) et l'UBL 2.1, dont les C
 | Cas | Pays et formats | Dans ZeRechnung |
 |---|---|---|
 | Factur-X, ZUGFeRD, CII ou UBL avec les règles françaises ou allemandes | France ; Allemagne | jeux `FacturX`, `France`, `ChorusPro`, `Germany`, `GermanyProfile` |
-| XRechnung 3.0.x | Allemagne ; Luxembourg (B2G) | jeu `Germany` (XRechnung 3.0.2) |
+| XRechnung 3.0.x | Allemagne ; Luxembourg (B2G) | jeu `Germany` (XRechnung 3.0.2, configuration du validateur KoSIT du 31/08/2026) |
+| XRechnung 4.0 (EN 16931-1:2026) | Allemagne ; Luxembourg (B2G) | pas implémentée : seule la préversion du 15/09/2026 est publiée, sans schematron, XSD ni configuration du validateur. Une facture qui la déclare reçoit `EN16931-EDITION-01` et aucune règle BR-DE ([#124](https://github.com/ritoon/zerechnung/issues/124)) |
 | Peppol BIS Billing 3.0, avec les règles nationales que la spécification Peppol prévoit pour le Danemark, la Grèce, l'Islande, l'Italie, la Norvège et la Suède | Belgique, Danemark, Grèce (B2G), Irlande, Islande, Lettonie, Lituanie, Luxembourg, Norvège, Pays-Bas, Slovaquie, Suède ; UBL de l'Autriche et du Royaume-Uni (B2G) | jeu `Peppol` (3.0.21 ; schematrons inchangés en 3.0.22) |
 | NLCIUS (SI-UBL 2.0, NLCIUS-CII, G-rekening) | Pays-Bas | jeu `Netherlands` |
 | CIUS-PT, en UBL | Portugal (B2G) | jeu `Portugal` (schematron CIUS-PT 2.1.1 de l'eSPap : règles BR-CIUS-PT et DT-CIUS-PT, et versions CIUS-PT des règles UBL et EN 16931, qui remplacent les artefacts CEN pour une facture CIUS-PT ; NIF contrôlé en avertissement) |

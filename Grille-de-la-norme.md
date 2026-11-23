@@ -24,7 +24,7 @@
 | Schematrons FNFE (réforme FR) | **France_RFE v1.4.0.04** (fatal à partir du 01/10/2026) | 04/09/2026 |
 | AFNOR XP Z12-012 | v1.4 | 30/06/2026 |
 | Spécifications externes DGFiP | v3.2 | 30/04/2026 |
-| XRechnung | **3.0.2** (4.0.0 en pré-version) | 31/08/2026 |
+| XRechnung | **3.0.2** (4.0.0 en préversion du 15/09/2026, version finale attendue au printemps 2027) | 31/08/2026 |
 | KoSIT | schematron 2.6.0, validator 1.6.3, configuration 2026-08-31 | août 2026 |
 | Peppol BIS Billing | 3.0.22 (UBL et CII ; schematrons inchangés depuis 3.0.21) | — |
 | NLCIUS (Pays-Bas) | **NLCIUS-CII 1.0.3.13** et **SI-UBL 2.0.3.13** (artefacts de validation de l'autorité Peppol néerlandaise, NPa), en vigueur au 17/08/2026 | 21/05/2026 |
@@ -305,7 +305,8 @@ Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans 
 
 | Thème | Issue | Critères |
 |---|---|---|
-| Qualité et veille | [#20](https://github.com/ritoon/zerechnung/issues/20) Veille réglementaire et points ouverts de la norme | X9, X13, X19, DE6, UK2, ES3, ES4, N4 |
+| Qualité et veille | [#20](https://github.com/ritoon/zerechnung/issues/20) Veille réglementaire et points ouverts de la norme | X9, X13, X19, UK2, ES3, ES4, N4 |
+| Allemagne : XRechnung 4.0 | [#124](https://github.com/ritoon/zerechnung/issues/124) Suivre la préversion puis la version finale, et appliquer la version que déclare BT-24 | DE6 |
 | Réforme française : cycle de vie, e-reporting, plateforme agréée | [#109](https://github.com/ritoon/zerechnung/issues/109) Statuts du cycle de vie (CDAR), [#110](https://github.com/ritoon/zerechnung/issues/110) E-reporting (flux 10), [#111](https://github.com/ritoon/zerechnung/issues/111) Mode plateforme agréée, sous-issues de [#75](https://github.com/ritoon/zerechnung/issues/75) | FR15 |
 | Slovaquie : autofacturation Peppol | [#156](https://github.com/ritoon/zerechnung/issues/156) Décider de la prise en charge de Peppol Self-Billing 3.0 | SK5 |
 
@@ -405,7 +406,7 @@ Sont faits : la lecture et l'écriture de tout le jeu de données EXTENDED sans 
 | DE3 | ✅ | Comparaison en CI à chaque push et pull request : KoSIT 1.6.3 (configuration XRechnung 3.0.2 du 2026-08-31) et Mustang 2.26.0 sur 282 factures du corpus et de la suite KoSIT, règles en erreur comparées facture par facture. KoSIT : mêmes erreurs sur 128/128 ; Mustang : 241/282, les 41 écarts justifiés un à un (Peppol BIS et configuration KoSIT non appliqués par Mustang, schematron XRechnung 2.4.0). Les écarts dus aux schematrons Factur-X 1.09.2 ont disparu avec la PR #51 (223/282 et 59 écarts avant). Un écart nouveau fait échouer le job | [#19](https://github.com/ritoon/zerechnung/issues/19) (fermée), [PR #44](https://github.com/ritoon/zerechnung/pull/44), [PR #51](https://github.com/ritoon/zerechnung/pull/51) |
 | DE4 | ✅ | DE-LEITWEG-01 (format de la Formatspezifikation 2.0.2 : Grobadressierung de 2, 3, 5, 8, 9 ou 12 chiffres et code de Land, Feinadressierung facultative) et DE-LEITWEG-02 (clé MOD 97-10), en avertissement, sur BT-10 et sur BT-34 et BT-49 de schéma 0204, en CII et en UBL | [#17](https://github.com/ritoon/zerechnung/issues/17) (fermée), [PR #42](https://github.com/ritoon/zerechnung/pull/42) |
 | DE5 | ✅ | DE-GEBA-01 (format de la spécification GEBA 1.0.1 : W-IdNr, Unterscheidungsmerkmal et sous-adresse facultatifs) et DE-GEBA-02 (clé MOD 11,10 de la W-IdNr), en avertissement, sur BT-34 et BT-49 de schéma 0246 | [#17](https://github.com/ritoon/zerechnung/issues/17) (fermée), [PR #42](https://github.com/ritoon/zerechnung/pull/42) |
-| DE6 | 🟡 | Suivi | [#20](https://github.com/ritoon/zerechnung/issues/20) |
+| DE6 | 🟡 | Suivi : la 3.0.2 est appliquée (configuration du validateur KoSIT du 31/08/2026), en vigueur au moins jusqu'au 31/07/2027. La 4.0 n'a qu'une préversion du 15/09/2026, sans schematron, XSD ni configuration du validateur, qui attendent les artefacts de validation du CEN ; version finale attendue au printemps 2027. Une facture qui déclare l'édition 2026 reçoit `EN16931-EDITION-01` et aucune règle BR-DE, ce que vérifie `TestXRechnung40` ([PR #161](https://github.com/ritoon/zerechnung/pull/161)) | [#124](https://github.com/ritoon/zerechnung/issues/124) |
 
 **UK — Royaume-Uni**
 
@@ -683,7 +684,9 @@ Ce que les librairies proposent au-delà de la norme :
 
 20. **CIUS-HR : artefacts de la Porezna uprava** : le schematron 1.0.0 (document 197), les schémas « UBL2.1 eRačun » (document 198) et les 20 exemples (document 158) sont téléchargés sur porezna.gov.hr à des SHA-256 figés ; aucun n'indique de licence, et seuls les tables générées et les SHA-256 sont dans le dépôt. Le site porezna.gov.hr accepte les téléchargements depuis les runners GitHub : le job de parité les récupère. Les exemples sont datés de 2025, avant l'application du CIUS-HR, et portent des OIB inventés : ils lèvent tous HR-BR-40 et HR-BR-9. Aucune liaison CII n'est publiée. La fiscalisation, l'eIzvještavanje, les points d'accès (AMS, MPS), la signature, MIKROeRAČUN et les factures aux consommateurs restent hors périmètre.
 
-Ces points sont suivis dans l'issue [#20](https://github.com/ritoon/zerechnung/issues/20), les points 12, 13, 15 et 16 viennent de [#69](https://github.com/ritoon/zerechnung/issues/69), fermée le 22/11/2026, le point 17 de [#71](https://github.com/ritoon/zerechnung/issues/71), fermée le 22/11/2026, le point 18 de [#101](https://github.com/ritoon/zerechnung/issues/101), fermée le 23/11/2026, le point 19 de [#102](https://github.com/ritoon/zerechnung/issues/102), fermée le 23/11/2026, et le point 20 de [#103](https://github.com/ritoon/zerechnung/issues/103), fermée le 23/11/2026.
+21. **XRechnung 4.0 sans artefacts techniques** : la préversion du 15/09/2026 n'est qu'un document de spécification, « nicht für den produktiven Einsatz bestimmt » ; schematrons, XSD et configuration du validateur KoSIT attendent les artefacts de validation du CEN pour EN 16931-1:2026, et la version finale est annoncée pour le printemps 2027, sans date. L'identifiant BT-24 de la 4.0 n'est publié ni sur la page de la version 4 ni sur la page des versions et bundles de xeinkauf.de. Tant que ces artefacts manquent, la 3.0.2 reste appliquée, et une facture qui déclare l'édition 2026 reçoit `EN16931-EDITION-01` sans aucune autre règle.
+
+Ces points sont suivis dans l'issue [#20](https://github.com/ritoon/zerechnung/issues/20), les points 12, 13, 15 et 16 viennent de [#69](https://github.com/ritoon/zerechnung/issues/69), fermée le 22/11/2026, le point 17 de [#71](https://github.com/ritoon/zerechnung/issues/71), fermée le 22/11/2026, le point 18 de [#101](https://github.com/ritoon/zerechnung/issues/101), fermée le 23/11/2026, le point 19 de [#102](https://github.com/ritoon/zerechnung/issues/102), fermée le 23/11/2026, le point 20 de [#103](https://github.com/ritoon/zerechnung/issues/103), fermée le 23/11/2026, et le point 21 de [#124](https://github.com/ritoon/zerechnung/issues/124).
 
 ## 9. Méthode et sources
 
