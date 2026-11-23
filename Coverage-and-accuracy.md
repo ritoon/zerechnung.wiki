@@ -116,7 +116,7 @@ The parity job also compares these rules with the NPa XSLTs run by Saxon, file b
 
 ### CIUS-PT
 
-The CIUS-PT rules were compared with the eSPap schematron compiled by SchXslt 1.10.1 and run by Saxon-HE 12.10, rules and elements raised file by file:
+The CIUS-PT rules are compared with the eSPap schematron compiled by SchXslt 1.10.1 and run by Saxon-HE 12.10, rules and elements raised file by file:
 
 | Files | Compared | Same rules, on the same elements | Saxon stops |
 |---|---|---|---|
@@ -124,7 +124,7 @@ The CIUS-PT rules were compared with the eSPap schematron compiled by SchXslt 1.
 | Test invoices of the repository | 3 | 3 (no rule raised) | 0 |
 | Variants of these invoices | 5,765 | 5,462 | 303 |
 
-The 303 stops are XPath type errors in a test, on a repeated element: Saxon stops, ZeRechnung counts the assertion as failed. An error in the context of a rule does not stop Saxon (the element does not match, as XSLT 3.0 says), and ZeRechnung does the same. 1,077 of the variants, with the rules Saxon raises for them, are test cases run on every push: they cover 1,105 of the 1,154 rule identifiers, and the 49 others are listed with the reason. This comparison is not yet part of the parity job.
+The 303 stops are XPath type errors in a test, on a repeated element: Saxon stops, ZeRechnung counts the assertion as failed. An error in the context of a rule does not stop Saxon (the element does not match, as XSLT 3.0 says), and ZeRechnung does the same. 1,077 of the variants, with the rules Saxon raises for them, are test cases run on every push: they cover 1,105 of the 1,154 rule identifiers, and the 49 others are listed with the reason. Since [PR #107](https://github.com/ritoon/zerechnung/pull/107), the parity job runs this comparison on every push and fails on any difference.
 
 ### CIUS-RO
 
