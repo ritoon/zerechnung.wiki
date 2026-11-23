@@ -456,6 +456,8 @@ Facture électronique B2B obligatoire au 01/01/2027, en Peppol BIS Billing 3.0 a
 
 - Aucun report du 01/01/2027 n'a été annoncé. Le projet n° 1454 supprimerait la déclaration côté acheteur et accorderait une tolérance sur les sanctions jusqu'au 31/03/2027 ou au 30/06/2027 selon les versions.
 - L'autorité Peppol est la direction des finances (Finančné riaditeľstvo SR).
+- La transposition 1.13 n'a ni schematron ni identifiants de règle ; la FAQ du 20/11/2026 étend ses exigences aux autofactures (389) et avoirs d'autofacturation (261) de Peppol BIS Self-Billing 3.0.
+- ZeRechnung applique les exigences slovaques au-delà de Peppol BIS, en UBL comme en CII (jeu `Slovakia`, ajouté par `Auto` pour un vendeur établi en Slovaquie, en revue dans la [PR #155](https://github.com/ritoon/zerechnung/pull/155), voir la [section 11](#11-ce-que-cela-implique-pour-zerechnung)) ; le TDD SK est laissé aux points d'accès.
 
 ### Hongrie (HU)
 
@@ -733,7 +735,7 @@ Plateforme nationale e-Factura du Service fiscal d'État (SFS), obligatoire dans
 
 ## 11. Ce que cela implique pour ZeRechnung
 
-ZeRechnung valide le CII (Factur-X, ZUGFeRD, XRechnung) et l'UBL 2.1, dont les CIUS néerlandaise, italienne, portugaise et roumaine, et lit, écrit et valide FatturaPA et Facturae. Le tableau place les formats de cette page face aux jeux de règles de la branche `main`, détaillés sur [[Ce que valide ZeRechnung|Ce-que-valide-ZeRechnung]].
+ZeRechnung valide le CII (Factur-X, ZUGFeRD, XRechnung) et l'UBL 2.1, dont les CIUS néerlandaise, italienne, portugaise et roumaine et les exigences slovaques de l'eFaktúra (ces dernières en revue dans la [PR #155](https://github.com/ritoon/zerechnung/pull/155)), et lit, écrit et valide FatturaPA et Facturae. Le tableau place les formats de cette page face aux jeux de règles de la branche `main`, détaillés sur [[Ce que valide ZeRechnung|Ce-que-valide-ZeRechnung]].
 
 | Cas | Pays et formats | Dans ZeRechnung |
 |---|---|---|
@@ -743,11 +745,12 @@ ZeRechnung valide le CII (Factur-X, ZUGFeRD, XRechnung) et l'UBL 2.1, dont les C
 | NLCIUS (SI-UBL 2.0, NLCIUS-CII, G-rekening) | Pays-Bas | jeu `Netherlands` |
 | CIUS-PT, en UBL | Portugal (B2G) | jeu `Portugal` (schematron CIUS-PT 2.1.1 de l'eSPap : règles BR-CIUS-PT et DT-CIUS-PT, et versions CIUS-PT des règles UBL et EN 16931, qui remplacent les artefacts CEN pour une facture CIUS-PT ; NIF contrôlé en avertissement) |
 | CIUS-RO, en UBL ou CII | Roumanie (B2G, B2B, B2C) | jeu `Romania` (schematron CIUS-RO 1.0.9 de l'ANAF : règles BR-RO et BR-DEC-RO, transposées en CII faute de schematron CII ; CIF contrôlé en avertissement) |
+| eFaktúra : Peppol BIS Billing 3.0 en UBL, avec la transposition slovaque 1.13 (en revue dans la [PR #155](https://github.com/ritoon/zerechnung/pull/155)) | Slovaquie (B2B, B2G) | jeux `Peppol` et `Slovakia`, ajouté par `Auto` pour un vendeur établi en Slovaquie (SK-01 à SK-15 : adresses complètes, adresses électroniques 0245, IČ DPH, IČO, mentions légales BT-33, date du fait générateur, facture corrigée ; format du DIČ, de l'IČ DPH et de l'IČO) ; TDD SK laissé aux points d'accès |
 | CIUS-IT, en UBL ou CII | Italie (B2G) | jeu `Italy` (*Regole tecniche* 2.7, appendices 2 et 3 : règles CIUS-IT et extensions EXT-IT de la facture domestique en UBL) |
 | FatturaPA 1.2 (FPA12, FPR12) | Italie (B2G, B2B, B2C) | paquet `fatturapa` : lecture et écriture ; jeu `Schema` : XSD FatturaPA 1.2.4 ; contrôles du SDI sur le contenu qui ne demandent aucune de ses données (00300 à 00476) ; converti en UBL, le jeu `Italy` s'applique, règles des extensions EXT-IT comprises, et `ubl.Marshal` porte dans ces extensions les données FatturaPA que l'annexe 4.2 leur fait correspondre |
 | Facturae 3.2, 3.2.1 et 3.2.2 | Espagne (B2G sur FACe, B2B) | paquet `facturae` : lecture des trois versions et écriture en 3.2.2, avec une correspondance EN 16931 propre au paquet ; jeu `Schema` : XSD de la version du document ; converti en UBL ou en CII, le jeu `EN16931` s'applique ; signature XAdES-EPES selon la politique de signature de Facturae v3.1 (`facturae.Sign`, `facturae.VerifySignature`, jeu `FACe`) ; pas de règles espagnoles, celles de l'AEAT n'étant qu'un brouillon |
 | EN 16931 en UBL ou en CII, sans règles nationales | Espagne (B2B en UBL ou CII entre plateformes privées ; l'UBL de la solution publique suit EN 16931:2026 et n'est pas encore écrit), Bulgarie (projet), Chypre, Malte, Liechtenstein ; B2G de l'Estonie, de la Hongrie et de la Tchéquie | jeu `EN16931` (artefacts CEN 1.3.17) |
-| CIUS nationale d'EN 16931 en UBL ou CII, non implémentée | CIUS croate, CIUS serbe, transposition slovaque de Peppol BIS | les règles EN 16931 s'appliquent, pas les règles nationales |
+| CIUS nationale d'EN 16931 en UBL ou CII, non implémentée | CIUS croate, CIUS serbe, transposition slovaque de Peppol BIS jusqu'à la fusion de la [PR #155](https://github.com/ritoon/zerechnung/pull/155) | les règles EN 16931 s'appliquent, pas les règles nationales |
 | Format national hors UBL 2.1 et CII | KSeF FA(3), Online Számla, ISDOC, ebInterface, Finvoice, TEAPPSXML, OIOUBL (UBL 2.0), e-SLOG, UBL-TR, e-Factura moldave | hors périmètre |
 
 EN 16931-1:2026 et les liaisons CEN/TS 16931-3-2 et 3-3 de 2026 entraîneront de nouveaux artefacts de validation, dont dépendent aussi XRechnung 4.0, ebInterface 7.0, Nemhandel Faktura (4) et la prochaine version de Factur-X. La durée pendant laquelle l'édition 2017 restera admise n'est pas encore publiée.
