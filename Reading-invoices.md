@@ -271,8 +271,6 @@ Warning ZF1-04, raised whatever the rule sets, says that a ZUGFeRD 1.0 invoice i
 
 ## E-reporting reports (France)
 
-> In review in [PR #163](https://github.com/ritoon/zerechnung/pull/163).
-
 The French reform asks the companies to report to the tax administration, through their approved platform, the transactions that are not e-invoiced in France and the payments of services whose VAT is due on payment: the flux 10 of the external specifications. Package `ereporting` reads and writes these reports, in the model `ereporting.Report`, which follows the XSD of the flux 10 of France_RFE 1.4.0.04 field by field (business terms TT-* and TG-* in its comments):
 
 ```go
