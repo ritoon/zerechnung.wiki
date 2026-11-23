@@ -40,13 +40,11 @@ The report never stops at the first error. Each finding carries the official rul
 
 `validate.Catalog(set)` lists the rules a set implements.
 
-To get the invoice too, `zerechnung.ReadAndCheck(pdf, opts)` and `validate.Parse(xml, opts)` parse the XML once for both (added by [PR #151](https://github.com/ritoon/zerechnung/pull/151), in review; see [[Reading invoices|Reading-invoices#reading-and-validating-at-once]]).
+To get the invoice too, `zerechnung.ReadAndCheck(pdf, opts)` and `validate.Parse(xml, opts)` parse the XML once for both (see [[Reading invoices|Reading-invoices#reading-and-validating-at-once]]).
 
 When the PDF/A conformance is checked elsewhere, or only the invoice and its attachment matter, `validate.Options{PDFA: validate.PDFABasic}` skips the checks that read the pages, the fonts and the file structure: about 85 µs instead of 560 µs on the 149 KB example.
 
 ## Checking many PDFs
-
-> Added by [PR #151](https://github.com/ritoon/zerechnung/pull/151), in review.
 
 The invoices of one issuer come from the same software and usually embed the same fonts, byte for byte. Decompressing the font programs takes about half the time of the full PDF/A check. A `Checker` keeps the font programs it reads, so that the next PDF that embeds them skips their decompression:
 

@@ -52,8 +52,6 @@ The package never writes to its input, and the streams it reads point into it: a
 
 ## Reading and validating at once
 
-> Added by [PR #151](https://github.com/ritoon/zerechnung/pull/151), in review.
-
 To get both the invoice and the validation report, `ReadAndCheck` reads the PDF and parses the XML once, where `Read` followed by `Check` does both twice:
 
 ```go

@@ -10,7 +10,7 @@ The base tests need nothing but the repository. CI ([ci.yml](https://github.com/
 
 ## Cost budgets
 
-Times vary from one run to the next; allocations do not. Two kinds of tests fail when a change makes the package costlier (added by [PR #151](https://github.com/ritoon/zerechnung/pull/151), in review):
+Times vary from one run to the next; allocations do not. Two kinds of tests fail when a change makes the package costlier:
 
 - `TestAllocs` bounds the allocations of `Extract`, `Check` (full and `PDFABasic`), `Checker.Check` and `ReadAndCheck` on `testdata/EN16931_Einfach.pdf`, of `cii.Parse`, and of `validate.XML` and `validate.Parse` on the CII and UBL invoices of `testdata`, with `testing.AllocsPerRun`. The budgets leave about 15 % above the most measured with the two versions of Go of the CI. The race detector allocates on its own: these tests skip under `-race`, and CI runs them in a step of their own, `go test -run Allocs ./...`.
 - `internal/initcost` builds a small program per package (`cii`, `ubl`, `validate`, `zerechnung`), runs it with `GODEBUG=inittrace=1`, and fails when importing the package allocates more than its budget: 100 KiB for `cii` and `ubl`, 300 KiB for `validate` and `zerechnung`, counting the packages of the module only. The tables of the schemas and rule sets are built at their first use, not at import.
@@ -81,7 +81,7 @@ conformance/signature.sh
 
 The benchmarks of the root package (`go test -run '^$' -bench .`) only need `testdata`, except `BenchmarkEmbed` and `BenchmarkEmbedClassic`: they read the host PDFs of [invoice-bench](https://github.com/ritoon/invoice-bench) from the folder `FX_BENCH_HOSTS` (`ecosystem/` in a clone of invoice-bench, after `./run.sh setup`), and are skipped without it. `BenchmarkEmbedSmall` embeds in `testdata/host.pdf` instead.
 
-Some benchmarks follow one cost in particular ([PR #151](https://github.com/ritoon/zerechnung/pull/151), in review):
+Some benchmarks follow one cost in particular:
 
 | Benchmark | Package | What it measures |
 |---|---|---|
