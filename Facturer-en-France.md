@@ -302,7 +302,7 @@ zerechnung info F2026-0318.pdf
 
 ## Ce que ZeRechnung ne fait pas
 
-- Il ne transmet pas les factures et ne remplace pas une plateforme agréée : ni envoi, ni e-reporting, ni statuts de cycle de vie.
+- Il ne transmet pas les factures et ne remplace pas une plateforme agréée : ni envoi, ni transmission de l'e-reporting, ni statuts de cycle de vie. La lecture, l'écriture et la validation des rapports d'e-reporting (flux 10) par leurs schémas sont en revue dans la [PR #163](https://github.com/ritoon/zerechnung/pull/163).
 - Il ne consulte pas l'annuaire : il vérifie la forme des adresses électroniques, pas leur inscription.
 - Il ne lit qu'EN 16931-1:2017. Les limites communes à tous les pays sont sur [[Coverage and accuracy|Coverage-and-accuracy#limitations]].
 

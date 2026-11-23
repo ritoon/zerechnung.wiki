@@ -11,6 +11,7 @@ How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL 
 - [FatturaPA](#fatturapa)
 - [Facturae](#facturae)
 - [ZUGFeRD 1.0](#zugferd-10)
+- [E-reporting reports (France)](#e-reporting-reports-france)
 
 ## From a PDF
 
@@ -267,3 +268,23 @@ ZUGFeRD 1.0 predates EN 16931 and CII D16B. The EN 16931, Factur-X and national 
 - ZF1-03: the data that identifies an invoice (number, type, date, seller, buyer, currency and total amount).
 
 Warning ZF1-04, raised whatever the rule sets, says that a ZUGFeRD 1.0 invoice is not an EN 16931 invoice. The German BMF accepts ZUGFeRD as an e-invoice only from version 2.0.1, and the French reform requires a format that conforms to EN 16931.
+
+## E-reporting reports (France)
+
+> In review in [PR #163](https://github.com/ritoon/zerechnung/pull/163).
+
+The French reform asks the companies to report to the tax administration, through their approved platform, the transactions that are not e-invoiced in France and the payments of services whose VAT is due on payment: the flux 10 of the external specifications. Package `ereporting` reads and writes these reports, in the model `ereporting.Report`, which follows the XSD of the flux 10 of France_RFE 1.4.0.04 field by field (business terms TT-* and TG-* in its comments):
+
+```go
+rep, err := ereporting.Parse(xml)                  // an *ereporting.IssuesError lists what could not be read
+rep, issues := ereporting.ParseTree(root)          // from an already parsed tree
+out, err := ereporting.Marshal(rep, &ereporting.MarshalOptions{Indent: true})
+```
+
+- A report (root `Report`, TB-0, in no namespace) holds the header of the transmission (`Document`, TB-1) and a report of the transactions (`Transactions`, TB-2: the invoices of the international sales and purchases, flux 10.1, and the daily totals of the other transactions, such as the sales to consumers, flux 10.3) or of the payments (`Payments`, TB-3: flux 10.2 and 10.4).
+- Dates are read in the format AAAAMMJJ into `invoice.Date`, the time of the transmission (TT-3) in the format AAAAMMJJHHMMSS, in UTC, amounts, rates and quantities as `invoice.Decimal`, which keeps their decimals.
+- A value that cannot be read, or an element or attribute that the schemas do not define, is an `Issue` with its path and line; the rest of the report is still read. `Marshal` writes the report in the order of the schemas, the required elements always (empty when the model has no value), so a report read and written again keeps all its content.
+- The package builds no report from invoices: the correspondence schematrons BR-FR-MAP, which define the data of the flux 10.1 drawn from an invoice, are not published yet. Sending the report is the job of the approved platform.
+- `zerechnung json` prints a report as JSON, with what could not be read on standard error.
+
+`validate.XML` and `zerechnung validate` check a report against the XSD of the flux 10 (see [[Validating invoices|Validating-invoices#e-reporting-reports-france]]).

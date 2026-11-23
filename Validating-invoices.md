@@ -8,6 +8,7 @@ How ZeRechnung validates invoices, which rules apply when, and how to pick them.
 - [UBL invoices](#ubl-invoices)
 - [FatturaPA documents](#fatturapa-documents)
 - [Facturae documents](#facturae-documents)
+- [E-reporting reports (France)](#e-reporting-reports-france)
 - [Factur-X or CEN rules](#factur-x-or-cen-rules)
 - [Profiles admitted by country](#profiles-admitted-by-country)
 - [Germany: Leitweg-ID and GEBA](#germany-leitweg-id-and-geba)
@@ -148,6 +149,20 @@ report := validate.XML(signed, &validate.Options{
 ```
 
 `validate.Tree` does not keep what the signature covers: it only reports a missing signature. `zerechnung validate -face` applies the set, with `-roots` for the trusted roots; the server takes `rules=face`. See [[Reading invoices|Reading-invoices#signed-facturae-files]] for `facturae.ReadSignature` and `facturae.VerifySignature`.
+
+## E-reporting reports (France)
+
+> In review in [PR #163](https://github.com/ritoon/zerechnung/pull/163).
+
+`validate.XML` recognises a report of the French e-reporting (root element `Report` in no namespace, see [[Reading invoices|Reading-invoices#e-reporting-reports-france]]) and checks it against the five XSD of the flux 10 of France_RFE 1.4.0.04, compiled into the package, with the same XSD-* rules as the invoices (the `Schema` set); xmllint accepts and rejects the same reports. The schemas type the dates as strings: ER-01 (error, `Schema` set) reports the values that `ereporting.Parse` cannot read, such as a date that is not AAAAMMJJ or a time of transmission that is not AAAAMMJJHHMMSS.
+
+A report is not an invoice: the other sets do not apply. The rules of the PPF on the content of a report, the 150 assertions of the schematron `Flux10.sch` of France_RFE (formats of the identifiers and dates, code lists, totals), are not applied, which the warning ER-02 says whatever the sets.
+
+```go
+report := validate.XML(xml, nil) // XSD-*, ER-01, and the warning ER-02
+```
+
+`zerechnung validate` prints the format `e-reporting (flux 10)`.
 
 ## Factur-X or CEN rules
 
@@ -398,4 +413,4 @@ zerechnung validate [-fr] [-de] [-peppol] [-nl] [-it] [-pt] [-ro] [-sk] [-hr] [-
 zerechnung rules [-fr] [-de] [-choruspro] [-peppol] [-nl] [-it] [-pt] [-ro] [-sk] [-hr] [-face]
 ```
 
-`validate` accepts a PDF, or a CII, UBL, FatturaPA or Facturae XML file. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`, `-it`, `-pt`, `-ro`, `-sk`, `-hr`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol invoice, BR-NL from an NLCIUS invoice, BR-IT from a CIUS-IT invoice, the CIUS-PT rules from a CIUS-PT invoice, the CIUS-RO rules from a CIUS-RO invoice or the CIUS-HR rules from a CIUS-HR invoice. `-json` prints the report as JSON. `rules` lists the rules of the selected sets. `-face` requires and checks the signature of a Facturae document, and `validate` describes that signature in any case (`Signature:` line).
+`validate` accepts a PDF, or a CII, UBL, FatturaPA or Facturae XML file, or a French e-reporting report (in review in PR #163). It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`, `-it`, `-pt`, `-ro`, `-sk`, `-hr`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol invoice, BR-NL from an NLCIUS invoice, BR-IT from a CIUS-IT invoice, the CIUS-PT rules from a CIUS-PT invoice, the CIUS-RO rules from a CIUS-RO invoice or the CIUS-HR rules from a CIUS-HR invoice. `-json` prints the report as JSON. `rules` lists the rules of the selected sets. `-face` requires and checks the signature of a Facturae document, and `validate` describes that signature in any case (`Signature:` line).
