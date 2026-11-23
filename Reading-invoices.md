@@ -147,6 +147,22 @@ An extension that does not have exactly the form of appendix 4.2 stays an extens
 
 `ubl.Marshal` writes them when the `cbc:CustomizationID` it writes declares the extension, which it does for a seller in Italy. With `Strict`, it reports what they cannot carry (bank details, CIG and CUP codes beyond BT-17 and BT-11, delivery time, the withholdings of a credit note...). A FatturaPA invoice converted to UBL and back keeps the rest; the UBL written is checked against the BR-IT-DE rules like any domestic invoice.
 
+### The Croatian extension (EXT-HR)
+
+> In review in [PR #157](https://github.com/ritoon/zerechnung/pull/157).
+
+The Croatian invoice (CIUS-HR and EXT-HR 2025) carries data that EN 16931 does not have: UBL elements outside the syntax binding and the UBL extension `hrextac:HRFISK20Data`, which the Croatian specification 1.8 defines. When the `cbc:CustomizationID` that is read declares the CIUS-HR, with or without the extension (`invoice.URNCIUSHR`, profile `invoice.ProfileCIUSHR`), `ubl.Parse` puts:
+
+- the issue time (HR-BT-2, `cbc:IssueTime`), the operator label and OIB (HR-BT-4 and HR-BT-5, `cac:SellerContact`), the indicator of cash accounting (HR-BT-15), and the Croatian VAT breakdown and totals of the extension (HR-BG-2, HR-BT-23 to HR-BT-25) in `inv.Croatia`;
+- the description of a preceding invoice (HR-BT-3) in `DocumentReference.Croatia`;
+- the HR VAT category label and the exemption reason of a document level allowance or charge (HR-BT-6 to HR-BT-8) in `AllowanceCharge.Croatia`;
+- those of an item (HR-BT-12 to HR-BT-14) and the despatch and receiving advices referenced by a line (HR-BT-10, HR-BT-11) in `Line.Croatia`;
+- the copy indicator (HR-BT-1) in `inv.CopyIndicator` and the purchase order of a line (HR-BT-9) in `Line.OrderReference`, fields that the other syntaxes share.
+
+In any other invoice, these elements stay extensions.
+
+`ubl.Marshal` writes them back, in the order of the UBL schema, when the `cbc:CustomizationID` it writes declares the CIUS-HR: the three test invoices of `internal/rules/hr` are written back identical. Written under another specification identifier, or by `cii.Marshal`, the Croatian data is reported as lost by `Strict` (`EXT Croatia.IssueTime`...), as `inv.NationalData()` lists it. The `Schema` set checks the extension against its schema (see [[Validating invoices|Validating-invoices#cius-hr-croatia]]).
+
 ## FatturaPA
 
 `fatturapa.Parse` reads FatturaPA 1.2, the national format of the Italian SDI, for public administrations (FPA12) and between private parties (FPR12), into the same model:
