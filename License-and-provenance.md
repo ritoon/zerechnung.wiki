@@ -20,8 +20,8 @@ The validation rules are rewritten in Go from the official artefacts, which are 
 | Peppol BIS Billing 3.0 schematrons, CII and UBL (OpenPEPPOL/peppol-bis-invoice-3) | 3.0.21 | no license published in the repository |
 | NLCIUS-CII, SI-UBL 2.0 and G-account extension schematrons (Dutch Peppol authority, peppolautoriteit-nl/validation) | 1.0.3.13, 2.0.3.13 and 1.0.2.13 (release 2026-05-21) | MIT (repository); EUPL-1.2 according to the header of the CII schematron |
 | CIUS-RO schematron of ANAF (validation artefacts `ro16931-ubl-1.0.9.zip` of the Romanian ministry of finance, as kept by phax/phive-rules), reproduced in `internal/rules/ro/rules_gen.go` | 1.0.9 (2024-06-05) | EUPL-1.2 according to the NOTICE of phax/phive-rules |
-| CIUS-HR and EXT-HR 2025 schematron of the Porezna uprava (`HRUBLSchematron_13032026-2.zip`, document 197 of porezna.gov.hr), reproduced in `internal/rules/hr/rules_gen.go`; in review in [PR #157](https://github.com/ritoon/zerechnung/pull/157) | 1.0.0 (2026-03-13) | no license stated |
-| XSD schema of the Croatian UBL extension `HRExtensionAggregateComponents-1` (package `UBL2.1 eRačun.zip` of the Porezna uprava, document 198), compiled into `internal/schema/ubl_tables_gen.go`; in review in [PR #157](https://github.com/ritoon/zerechnung/pull/157) | 2026-04-15 | no license stated |
+| CIUS-HR and EXT-HR 2025 schematron of the Porezna uprava (`HRUBLSchematron_13032026-2.zip`, document 197 of porezna.gov.hr), reproduced in `internal/rules/hr/rules_gen.go` | 1.0.0 (2026-03-13) | no license stated |
+| XSD schema of the Croatian UBL extension `HRExtensionAggregateComponents-1` (package `UBL2.1 eRačun.zip` of the Porezna uprava, document 198), compiled into `internal/schema/ubl_tables_gen.go` | 2026-04-15 | no license stated |
 
 ## Test files
 

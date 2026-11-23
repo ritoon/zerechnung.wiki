@@ -149,8 +149,6 @@ An extension that does not have exactly the form of appendix 4.2 stays an extens
 
 ### The Croatian extension (EXT-HR)
 
-> In review in [PR #157](https://github.com/ritoon/zerechnung/pull/157).
-
 The Croatian invoice (CIUS-HR and EXT-HR 2025) carries data that EN 16931 does not have: UBL elements outside the syntax binding and the UBL extension `hrextac:HRFISK20Data`, which the Croatian specification 1.8 defines. When the `cbc:CustomizationID` that is read declares the CIUS-HR, with or without the extension (`invoice.URNCIUSHR`, profile `invoice.ProfileCIUSHR`), `ubl.Parse` puts:
 
 - the issue time (HR-BT-2, `cbc:IssueTime`), the operator label and OIB (HR-BT-4 and HR-BT-5, `cac:SellerContact`), the indicator of cash accounting (HR-BT-15), and the Croatian VAT breakdown and totals of the extension (HR-BG-2, HR-BT-23 to HR-BT-25) in `inv.Croatia`;
