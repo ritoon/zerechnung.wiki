@@ -14,6 +14,7 @@ How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL 
 - [E-reporting reports (France)](#e-reporting-reports-france)
 - [CDAR statuses (France)](#cdar-statuses-france)
 - [ATCUD and QR code (Portugal)](#atcud-and-qr-code-portugal)
+- [Swiss QR Code (Switzerland)](#swiss-qr-code-switzerland)
 
 ## From a PDF
 
@@ -332,3 +333,28 @@ png, err := sym.PNG(400, nil)
 - `qrcode.Encode` is reusable: `Symbol` gives `Version`, `Size`, `Level` and `Module(x, y)`, and `Render{Scale, QuietZone, Overlay}` draws rectangles over the symbol.
 - `Parse` rejects the AT examples 6 and 7 as published, which put a space after the colon of fields G and H, forbidden by the specification.
 - Putting the symbol on the document (30 × 30 mm at least, ATCUD just above it) is left to the invoicing software of the caller; the PDF of the HTTP server does not do it. Signing the documents, software certification, e-fatura and SAF-T (PT) are out of scope.
+
+## Swiss QR Code (Switzerland)
+
+The QR-bill is the payment part of the invoices of Switzerland and Liechtenstein. Its Swiss QR Code holds, line by line, the account, the creditor, the amount, the ultimate debtor, the reference and the billing information, as the Swiss Implementation Guidelines QR-bill of SIX define them: version 2.4, in force from 14 November 2026, and version 2.3, valid until November 2027. The `qrbill` package reads, checks and builds the content, and draws the symbol with its Swiss cross.
+
+```go
+bill, err := qrbill.Parse(content, qrbill.Guidelines24) // or qrbill.Guidelines23
+var fe *qrbill.FieldError
+if errors.As(err, &fe) {
+	fmt.Println(fe.Line, fe.Element) // the line (1 to 34) and its element in table 8: 28 Tp
+}
+info, err := qrbill.ParseS1(bill.BillInformation) // invoice number and date, UID, VAT rates, conditions
+
+ref, err := qrbill.NewQRReference("2026123")                 // 26 digits and their check digit, for a QR-IBAN
+bill, err = qrbill.Build(inv, &qrbill.Data{Reference: ref}) // or a Creditor Reference (RF…) with an IBAN
+fmt.Println(bill.String())                                  // the content, lines separated by LF
+sym, err := bill.Symbol()                                   // level M, byte mode, version 25 at most
+err = sym.SVG(w, qrbill.Render(sym, 4))                     // with the Swiss cross; 46 × 46 mm on the page
+```
+
+- `Parse` reports every line that breaks the guidelines, joined in its error. The errors in the billing information and the alternative procedures (lines 32 to 34), for which a bank must not refuse a QR-bill, are told apart by `FieldError.Additional`. A content that `Parse` accepts is the one that `String` writes back, CR + LF turned into LF.
+- `Build` takes the account from the payment instructions (BT-84: a QR-IBAN with a QR reference, another IBAN otherwise), the creditor from the payee or the seller, the amount due (BT-115) and the currency (CHF or EUR), the buyer as ultimate debtor when its address is complete, the reference and the message from the remittance information (BT-83) or `Data`, and the billing information S1 from the invoice. An invoice with nothing to pay makes a notification ("DO NOT USE FOR PAYMENT", amount 0.00). `Build` does not invent the reference: a QR-IBAN needs one.
+- The address line of EN 16931 goes into the street, with the building number left empty, which the guidelines tolerate; set `BuildingNumber` in the result to split them.
+- `Parse` rejects example 4 of Annex A as printed: its Creditor Reference `RF720191230100405JSH0438` has wrong check digits, ISO 11649 gives `RF24…`.
+- The layout of the payment part and the receipt (210 × 105 mm, headings in the language of the invoice, perforation: Style Guide QR-bill 1.1) is left to the software of the caller; the PDF of the HTTP server does not draw it. eBill and the payment orders to the banks are out of scope.

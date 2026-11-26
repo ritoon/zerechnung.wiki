@@ -21,6 +21,7 @@ How ZeRechnung validates invoices, which rules apply when, and how to pick them.
 - [CIUS-RO (Romania)](#cius-ro-romania)
 - [eFaktúra (Slovakia)](#efaktúra-slovakia)
 - [CIUS-HR (Croatia)](#cius-hr-croatia)
+- [Swiss QR Code (Switzerland)](#swiss-qr-code-switzerland)
 - [Command line](#command-line)
 
 ## Validating a PDF or an XML file
@@ -427,6 +428,10 @@ The `Schema` set checks the content of the extension `hrextac:HRFISK20Data` agai
 ### When it applies
 
 It applies automatically when BT-24 declares the CIUS-HR (`urn:cen.eu:en16931:2017#compliant#urn:mfin.gov.hr:cius-2025:1.0#conformant#urn:mfin.gov.hr:ext-2025:1.0`, profile `invoice.ProfileCIUSHR`; the identifier of the CIUS without the extension is recognised too, and raises HR-BR-5), whatever the sets in `Rules`. Otherwise only on request (`Rules: validate.Default | validate.Croatia`, `zerechnung validate -hr`, `rules=hr` on the server). `Auto` never adds it.
+
+## Swiss QR Code (Switzerland)
+
+The Swiss QR Code of the QR-bill is not an invoice, and no rule set applies to it: `qrbill.Parse` checks a content line by line against the Swiss Implementation Guidelines QR-bill of SIX, version 2.4 or 2.3, and reports each faulty line as a `*qrbill.FieldError` named by its number and its element (see [[Reading invoices|Reading-invoices#swiss-qr-code-switzerland]]). The checks cover the line breaks and the number of lines, the lengths and the character set, the structured addresses, the amount and the currency, the IBAN or QR-IBAN of Switzerland or Liechtenstein, and the reference that goes with it: a QR reference (modulo 10 recursive) with a QR-IBAN, a Creditor Reference (ISO 11649) or none with an IBAN. Since version 2.4, the QR-IBAN and the QR reference are for invoices in CHF only; `qrbill.Guidelines23` still admits them in EUR, until November 2027.
 
 ## Command line
 
