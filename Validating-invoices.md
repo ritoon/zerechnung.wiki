@@ -365,7 +365,7 @@ The schematron also restates the UBL syntax rules and the EN 16931 rules in thei
 
 ZeRechnung does not rewrite these 1,155 assertions by hand: it reproduces the schematron (generated from the official archive by `go generate`) and evaluates it with a pure Go interpreter of the subset of XPath 2.0 it uses, with the semantics of Saxon. Run by Saxon, the schematron raises the same rules on the same elements for the 15 official examples, the test invoices and the variants of them that Saxon completes; see [[Coverage and accuracy|Coverage-and-accuracy]].
 
-The CIUS-PT does not require the ATCUD, the hash or the certificate number of the invoicing software in the XML. It allows them in structured notes (`#NUMBER@ATCERTIFIEDPROGRAM#…#`, `#HASHCODE@ATCERTIFIEDPROGRAM#…#`), whose format its rules check (DT-CIUS-PT-020_6 to 020_8). The printed ATCUD and QR code, SAF-T (PT) and e-fatura are out of scope.
+The CIUS-PT does not require the ATCUD, the hash or the certificate number of the invoicing software in the XML. It allows them in structured notes (`#NUMBER@ATCERTIFIEDPROGRAM#…#`, `#HASHCODE@ATCERTIFIEDPROGRAM#…#`), whose format its rules check (DT-CIUS-PT-020_6 to 020_8). SAF-T (PT) and e-fatura are out of scope. The ATCUD and the QR code are not part of the `Portugal` set: `atcud.Check` checks the content of a QR code field by field (see [[Reading invoices|Reading-invoices#atcud-and-qr-code-portugal]]).
 
 ### When it applies
 

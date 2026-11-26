@@ -348,6 +348,7 @@ B2G en CIUS-PT, avec une dérogation pour les PME. Pas d'obligation B2B structur
 
 - Le budget 2027 doit être voté le 24/11/2026 : les reports à 2027 et 2028 ne sont encore que proposés.
 - La CIUS-PT n'impose dans le XML ni l'ATCUD, ni le hash, ni le numéro de certificat du logiciel de facturation : elle les admet dans des notes structurées. ZeRechnung applique son schematron (jeu `Portugal`, voir la [section 11](#11-ce-que-cela-implique-pour-zerechnung)).
+- L'ATCUD et le QR code (Portaria 195/2020, spécifications techniques de l'AT, version 1.1) : ZeRechnung les construit et les contrôle avec les paquets `atcud` et `qrcode`, sans les apposer sur le document ([PR #170](https://github.com/ritoon/zerechnung/pull/170)).
 
 ### Grèce (GR)
 
@@ -747,6 +748,7 @@ ZeRechnung valide le CII (Factur-X, ZUGFeRD, XRechnung) et l'UBL 2.1, dont les C
 | Peppol BIS Billing 3.0, avec les règles nationales que la spécification Peppol prévoit pour le Danemark, la Grèce, l'Islande, l'Italie, la Norvège et la Suède | Belgique, Danemark, Grèce (B2G), Irlande, Islande, Lettonie, Lituanie, Luxembourg, Norvège, Pays-Bas, Slovaquie, Suède ; UBL de l'Autriche et du Royaume-Uni (B2G) | jeu `Peppol` (3.0.21 ; schematrons inchangés en 3.0.22) |
 | NLCIUS (SI-UBL 2.0, NLCIUS-CII, G-rekening) | Pays-Bas | jeu `Netherlands` |
 | CIUS-PT, en UBL | Portugal (B2G) | jeu `Portugal` (schematron CIUS-PT 2.1.1 de l'eSPap : règles BR-CIUS-PT et DT-CIUS-PT, et versions CIUS-PT des règles UBL et EN 16931, qui remplacent les artefacts CEN pour une facture CIUS-PT ; NIF contrôlé en avertissement) |
+| ATCUD et QR code des factures | Portugal (toutes les factures) | paquet `atcud` : construction et lecture de l'ATCUD, contenu du QR code (champs A à S) construit depuis la facture, lu et contrôlé champ par champ ; paquet `qrcode` : symbole (niveau M, mode octet, version 9 au moins), rendu PNG et SVG ; l'apposition sur le document reste au logiciel de l'appelant ; un seul espace fiscal ; hors périmètre : PDF du serveur, signature des documents, certification, e-fatura, SAF-T (PT) ([PR #170](https://github.com/ritoon/zerechnung/pull/170)) |
 | CIUS-RO, en UBL ou CII | Roumanie (B2G, B2B, B2C) | jeu `Romania` (schematron CIUS-RO 1.0.9 de l'ANAF : règles BR-RO et BR-DEC-RO, transposées en CII faute de schematron CII ; CIF contrôlé en avertissement) |
 | eFaktúra : Peppol BIS Billing 3.0 en UBL, avec la transposition slovaque 1.13 | Slovaquie (B2B, B2G) | jeux `Peppol` et `Slovakia`, ajouté par `Auto` pour un vendeur établi en Slovaquie (SK-01 à SK-15 : adresses complètes, adresses électroniques 0245, IČ DPH, IČO, mentions légales BT-33, date du fait générateur, facture corrigée ; format du DIČ, de l'IČ DPH et de l'IČO) ; TDD SK laissé aux points d'accès |
 | CIUS-HR et extension EXT-HR 2025, en UBL | Croatie (B2B, B2G) | jeu `Croatia` (schematron 1.0.0 de la Porezna uprava : règles HR-BR, listes HR-TB-2 et KPD ; extension HRFISK20Data contrôlée contre son XSD ; OIB des adresses électroniques en avertissement) |

@@ -13,6 +13,7 @@ How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL 
 - [ZUGFeRD 1.0](#zugferd-10)
 - [E-reporting reports (France)](#e-reporting-reports-france)
 - [CDAR statuses (France)](#cdar-statuses-france)
+- [ATCUD and QR code (Portugal)](#atcud-and-qr-code-portugal)
 
 ## From a PDF
 
@@ -311,3 +312,23 @@ out, err := cdar.Marshal(status, &cdar.MarshalOptions{Indent: true})
 - `zerechnung json` reads a CDAR status too, and prints the message.
 
 The transmission of the statuses (the network of the platforms, the directory, the flows to the PPF) and the platform mode, in which a platform applies the life cycle as a whole, are outside the package. See [[Validating invoices|Validating-invoices#cdar-statuses-france]] for the checks.
+
+## ATCUD and QR code (Portugal)
+
+Every Portuguese invoice carries an ATCUD (the validation code of the series, a hyphen and the sequential number) and a QR code, set by Portaria 195/2020 and the technical specifications of the AT (version 1.1). The `atcud` package reads and builds both, and the `qrcode` package draws the symbol.
+
+```go
+code, err := atcud.ParseCode("CSDF7T5H-0035")   // atcud.Code{ValidationCode, Number}
+qr, err := atcud.Build(inv, &atcud.Data{ /* series code, signature, certificate number, SAF-T type and status, fiscal space */ })
+fmt.Println(qr.String())                         // fields A to S, separated by *
+qr, err = atcud.Parse(content)                   // read a QR code content
+err = qr.Check()                                 // one *atcud.FieldError per faulty field
+sym, err := qr.Symbol()                          // level M, byte mode, version 9 at least
+png, err := sym.PNG(400, nil)
+```
+
+- Without `Hash` or `Certificate` in `Data`, `Build` reads the structured notes of the CIUS-PT (`#HASHCODE@ATCERTIFIEDPROGRAM#`, `#NUMBER@ATCERTIFIEDPROGRAM#`); field P comes from the notes `#WITHHOLDINGTAXAMOUNT@…#`. `atcud.HashChars` extracts characters 1, 11, 21 and 31 of the signature.
+- `Build` fills one fiscal space and reads VAT category S as the standard rate, like the CIUS-PT. The stamp duty (M) and the other fiscal spaces are set by hand.
+- `qrcode.Encode` is reusable: `Symbol` gives `Version`, `Size`, `Level` and `Module(x, y)`, and `Render{Scale, QuietZone, Overlay}` draws rectangles over the symbol.
+- `Parse` rejects the AT examples 6 and 7 as published, which put a space after the colon of fields G and H, forbidden by the specification.
+- Putting the symbol on the document (30 × 30 mm at least, ATCUD just above it) is left to the invoicing software of the caller; the PDF of the HTTP server does not do it. Signing the documents, software certification, e-fatura and SAF-T (PT) are out of scope.
