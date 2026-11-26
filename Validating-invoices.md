@@ -72,7 +72,7 @@ From the second PDF with the same fonts, the full check of the 149 KB example ta
 
 | Option | Effect |
 |---|---|
-| `nil` or `&validate.Options{}` | Schema (of the profile, CII D16B for XRECHNUNG, or UBL 2.1), EN 16931 rules and Factur-X profile rules. Also BR-DE for an XRECHNUNG invoice, Peppol for a Peppol BIS Billing 3.0 invoice, BR-NL for an NLCIUS invoice, BR-IT for a CIUS-IT invoice (CII or UBL), the CIUS-PT rules for a CIUS-PT invoice (UBL) and the CIUS-RO rules for a CIUS-RO invoice (UBL or CII); the CIUS-HR rules for a CIUS-HR invoice (UBL). |
+| `nil` or `&validate.Options{}` | Schema (of the profile, CII D16B for XRECHNUNG, or UBL 2.1), EN 16931 rules and Factur-X profile rules. Also BR-DE for an XRECHNUNG invoice, Peppol for a Peppol BIS Billing 3.0 or Self-Billing 3.0 invoice, BR-NL for an NLCIUS invoice, BR-IT for a CIUS-IT invoice (CII or UBL), the CIUS-PT rules for a CIUS-PT invoice (UBL) and the CIUS-RO rules for a CIUS-RO invoice (UBL or CII); the CIUS-HR rules for a CIUS-HR invoice (UBL). |
 | `Auto: true` | Adds the rules of the seller's country (BT-40): BR-FR and the profiles admitted in France for a seller in France, the profiles the BMF accepts for a seller in Germany, the Slovak requirements of the eFaktúra for a seller in Slovakia. `Check` also applies the `/AFRelationship` admitted in that country. |
 | `Rules: validate.Default \| validate.France` | Picks the rule sets explicitly (`France`, `Germany`, `GermanyProfile`, `ChorusPro`, `Peppol`, `Netherlands`, `Italy`, `Portugal`, `Romania`, `Slovakia`, `Croatia`). BR-DE for XRECHNUNG, Peppol for a Peppol invoice, BR-NL for an NLCIUS invoice, BR-IT for a CIUS-IT invoice the CIUS-PT rules for a CIUS-PT invoice, the CIUS-RO rules for a CIUS-RO invoice and the CIUS-HR rules for a CIUS-HR invoice are always added. |
 | `RejectBasicWL: true` | With the French rules, reports BASIC WL as an error (FR-PROFILE-03). |
@@ -99,7 +99,7 @@ The rule sets are bit flags:
 | `Germany` | German rules BR-DE (XRechnung), Leitweg-ID and GEBA formats (DE-LEITWEG-*, DE-GEBA-*) |
 | `GermanyProfile` | Profiles the BMF accepts as e-invoices (DE-PROFILE-01) |
 | `ChorusPro` | French B2G checks for Chorus Pro (CPRO-*) |
-| `Peppol` | Peppol BIS Billing 3.0 rules and their national rules |
+| `Peppol` | Peppol BIS Billing 3.0 rules and their national rules; for a PEPPOL-SELF-BILLING invoice in UBL, the rules of Peppol BIS Self-Billing 3.0, without national rules |
 | `Netherlands` | Dutch NLCIUS rules (BR-NL), and for UBL the SI-UBL 2.0 version check and the G-account rules (BR-GA) |
 | `Italy` | Italian CIUS-IT rules (BR-IT) and the rules of its extensions (BR-IT-DE), the specification identifier check (IT-PROFILE-01), Partita IVA and Codice Fiscale (IT-PIVA-*, IT-CF-*) |
 | `Portugal` | Portuguese CIUS-PT rules of the eSPap schematron (BR-CIUS-PT, DT-CIUS-PT), the UBL syntax of a CIUS-PT invoice (PT-SYNTAX-01) and the NIF (PT-NIF-*) |
@@ -269,9 +269,21 @@ The UBL schematron also has rules of its own: no empty element (PEPPOL-EN16931-R
 
 ### When it applies
 
-It applies automatically when BT-24 is the Peppol identifier (`urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0`, profile `invoice.ProfilePeppol`), whatever the sets in `Rules`. Otherwise only on request (`Rules: validate.Default | validate.Peppol`, `zerechnung validate -peppol`).
+It applies automatically when BT-24 is the Peppol identifier (`urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0`, profile `invoice.ProfilePeppol`) or the Self-Billing one (profile `invoice.ProfilePeppolSelfBilling`, see [Self-Billing](#self-billing)), whatever the sets in `Rules`. Otherwise only on request (`Rules: validate.Default | validate.Peppol`, `zerechnung validate -peppol`).
 
 `Auto` never adds it. Most valid Factur-X and ZUGFeRD invoices do not meet these rules (no Peppol BT-23, no electronic address, no buyer reference), and applying them unconditionally would flag them wrongly. In UBL, BT-24 is `cbc:CustomizationID`. `cii.Marshal` and `ubl.Marshal` write the Peppol BT-23 (`invoice.ProcessPeppolBilling`) for a Peppol invoice that has none.
+
+### Self-Billing
+
+In Peppol BIS Self-Billing 3.0, the buyer issues the document on behalf of the seller: a self-billed invoice (type code 389), a self-billed debit note (527) or a self-billed credit note (261). Its BT-24 is `urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:selfbilling:3.0` (profile `invoice.ProfilePeppolSelfBilling`, `PEPPOL-SELF-BILLING`) and its BT-23 `urn:fdc:peppol.eu:2017:poacc:selfbilling:01:1.0`, which `ubl.Marshal` writes by default for that profile (see [[Reading invoices|Reading-invoices#peppol-bis-self-billing]]).
+
+For such a UBL document, the `Peppol` set applies the 62 assertions of the Self-Billing schematron `PEPPOL-EN16931-UBL-SB.sch`, release 3.0.2, instead of those of Billing: 53 errors and 9 warnings, with the same identifiers as Billing 3.0.22. Only four rules differ: PEPPOL-EN16931-R004 requires the Self-Billing identifier, R007 the Self-Billing process (or one of the two French Peppol processes, as for Billing), and P0100 and P0101 admit 389 and 527 for an invoice and 261 for a credit note. Self-Billing has none of the national rules of Billing, nor PEPPOL-EN16931-P0112. The other rule sets apply as to any invoice: the `Slovakia` set, for one, is added by `Auto` for a seller in Slovakia, as the eFaktúra carries self-billed invoices and credit notes with the requirements of the invoice 380.
+
+Self-Billing has no CII syntax. A CII invoice that declares it gets the Peppol rules of Billing for CII, whose PEPPOL-EN16931-R004 refuses its identifier.
+
+`Profile: invoice.ProfilePeppolSelfBilling` (`zerechnung validate -profile peppol-self-billing`) checks an invoice as a self-billed one, and `Profile: invoice.ProfilePeppol` a self-billed invoice as a Billing one: each then breaks the identifier and process rules (R004, R007) of the profile it is checked against, and a self-billed invoice between two Slovak parties also P0112 of Billing for its type code 389.
+
+The self-billing agreement between the buyer and the seller, which Self-Billing requires, is not carried by the invoice, so it is not checked. Release 3.1.0 of Billing and Self-Billing, mandatory from 22/02/2027, is not applied yet ([#176](https://github.com/ritoon/zerechnung/issues/176)).
 
 ### Quirks reproduced from the schematrons
 
@@ -408,7 +420,9 @@ An unconditional requirement is an error. A conditional one is an error when the
 
 Only the formats of the DIČ, the IČ DPH and the IČO are checked: no official source publishes a check digit. The Slovak IČO has no ISO 6523 scheme (0154 and 0158 are the Czech IČO), so it is expected without one. `ubl.Marshal` writes an invoice that meets these requirements when the model carries their data (see `Example_slovakia`).
 
-The tax data document (TDD SK, `urn:peppol:taxdata:sk-1`) is left to the Peppol access points, which produce it and send it to the Finančná správa. Peppol transmission (AS4, SMP) and IS EFA are out of scope. Peppol Self-Billing, which the eFaktúra also carries, is not recognised yet ([#156](https://github.com/ritoon/zerechnung/issues/156)).
+The tax data document (TDD SK, `urn:peppol:taxdata:sk-1`) is left to the Peppol access points, which produce it and send it to the Finančná správa. Peppol transmission (AS4, SMP) and IS EFA are out of scope.
+
+The eFaktúra also carries the self-billed invoices (389) and credit notes (261) of Peppol BIS Self-Billing 3.0, with the requirements of the invoice 380 (FAQ of 20/11/2026). They get the Peppol rules of Self-Billing (see [Self-Billing](#self-billing)) and, with `Auto`, the `Slovakia` set, as any invoice of a seller in Slovakia.
 
 ### When it applies
 
@@ -442,4 +456,4 @@ zerechnung validate [-fr] [-de] [-peppol] [-nl] [-it] [-pt] [-ro] [-sk] [-hr] [-
 zerechnung rules [-fr] [-de] [-choruspro] [-peppol] [-nl] [-it] [-pt] [-ro] [-sk] [-hr] [-face]
 ```
 
-`validate` accepts a PDF, a CII, UBL, FatturaPA or Facturae XML file, a French e-reporting report or a French CDAR status. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`, `-it`, `-pt`, `-ro`, `-sk`, `-hr`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol invoice, BR-NL from an NLCIUS invoice, BR-IT from a CIUS-IT invoice, the CIUS-PT rules from a CIUS-PT invoice, the CIUS-RO rules from a CIUS-RO invoice or the CIUS-HR rules from a CIUS-HR invoice. `-json` prints the report as JSON. `rules` lists the rules of the selected sets. `-face` requires and checks the signature of a Facturae document, and `validate` describes that signature in any case (`Signature:` line).
+`validate` accepts a PDF, a CII, UBL, FatturaPA or Facturae XML file, a French e-reporting report or a French CDAR status. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`, `-it`, `-pt`, `-ro`, `-sk`, `-hr`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol or Peppol Self-Billing invoice, BR-NL from an NLCIUS invoice, BR-IT from a CIUS-IT invoice, the CIUS-PT rules from a CIUS-PT invoice, the CIUS-RO rules from a CIUS-RO invoice or the CIUS-HR rules from a CIUS-HR invoice. `-profile` validates against a profile instead of the one declared in BT-24: `minimum`, `basicwl`, `basic`, `en16931`, `extended`, `xrechnung`, `extended-ctc-fr`, `peppol`, `peppol-self-billing`, `nlcius`, `cius-it`, `cius-pt`, `cius-ro` or `cius-hr`. `-json` prints the report as JSON. `rules` lists the rules of the selected sets. `-face` requires and checks the signature of a Facturae document, and `validate` describes that signature in any case (`Signature:` line).

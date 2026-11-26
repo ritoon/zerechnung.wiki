@@ -121,6 +121,20 @@ Both syntaxes share one model, so an invoice read in one can be written in the o
 - Reading follows the EN 16931 UBL binding (CEN/TS 16931-3-2) and accepts any namespace prefix. An unreadable value is reported (`ubl.Issue`) and reading goes on.
 - `ubl.Marshal` writes the EN 16931 data set in UBL 2.1 schema order. What the binding cannot carry (the EXTENDED fields of the model, the extensions) is not written; `Strict` reports it (`*ubl.LossError`), as with `cii.Marshal`.
 
+### Peppol BIS Self-Billing
+
+In Peppol BIS Self-Billing 3.0, the buyer issues the invoice on behalf of the seller. `ubl.Parse` reads such a document like any UBL invoice: its BT-24 (`invoice.URNPeppolSB`, `urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:selfbilling:3.0`) gives the profile `invoice.ProfilePeppolSelfBilling` (`PEPPOL-SELF-BILLING`), and the seller and the buyer stay in their usual elements, as Self-Billing does not swap their roles.
+
+To write one, set the profile and leave BT-24 and BT-23 empty:
+
+```go
+inv.Profile = invoice.ProfilePeppolSelfBilling
+inv.TypeCode = "389" // self-billed invoice; 527 a self-billed debit note, 261 a self-billed credit note
+out, err := ubl.Marshal(inv, nil)
+```
+
+`ubl.Marshal` then writes the Self-Billing identifier in BT-24 and its business process, `invoice.ProcessPeppolSelfBilling` (`urn:fdc:peppol.eu:2017:poacc:selfbilling:01:1.0`), in BT-23. Type code 261 is written as a `CreditNote`, 389 and 527 as an `Invoice`. Self-Billing has a UBL syntax only: `cii.Marshal` writes the same BT-24 and BT-23, but a CII invoice that declares Self-Billing gets the Peppol rules of Billing for CII (see [[Validating invoices|Validating-invoices#peppol-bis-billing-30]]).
+
 ### The NLCIUS G-account extension
 
 The G-rekening (G-account) extension of NLCIUS is read and written in UBL.
