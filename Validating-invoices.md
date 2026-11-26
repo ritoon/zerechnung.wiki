@@ -155,13 +155,24 @@ report := validate.XML(signed, &validate.Options{
 
 `validate.XML` recognises a report of the French e-reporting (root element `Report` in no namespace, see [[Reading invoices|Reading-invoices#e-reporting-reports-france]]) and checks it against the five XSD of the flux 10 of France_RFE 1.4.0.04, compiled into the package, with the same XSD-* rules as the invoices (the `Schema` set); xmllint accepts and rejects the same reports. The schemas type the dates as strings: ER-01 (error, `Schema` set) reports the values that `ereporting.Parse` cannot read, such as a date that is not AAAAMMJJ or a time of transmission that is not AAAAMMJJHHMMSS.
 
-A report is not an invoice: the other sets do not apply. The rules of the PPF on the content of a report, the 150 assertions of the schematron `Flux10.sch` of France_RFE (formats of the identifiers and dates, code lists, totals), are not applied, which the warning ER-02 says whatever the sets.
+The report is then checked against the rules of the PPF on its content, whatever the sets ([PR #171](https://github.com/ritoon/zerechnung/pull/171)): the 150 assertions of the schematron `Flux10.sch` of France_RFE 1.4.0.04, drawn from annex 7 v1.8 of the external specifications of the DGFiP. They check the transmission (identifier, date and time, type, sender, declarant), the transactions report (periods, invoice types and business processes, identifiers and dates, identifiers of the seller and of the buyer by scheme, countries, VAT categories, rates and exemptions, amounts and totals, currencies) and the payments report (period, dates, rates, amounts). All are errors, with the source `Flux10`, and are evaluated by the XPath 2.0 interpreter of the CIUS-PT, CIUS-RO, CIUS-HR and BR-FR-CDV rules; `validate.Catalog(validate.France)` lists them.
 
-```go
-report := validate.XML(xml, nil) // XSD-*, ER-01, and the warning ER-02
+The assertions of the schematron have no identifier, and a code of annex 7 recurs within a pattern and across patterns. A rule takes the identifier of its pattern, and the second and following assertions of a pattern a suffix `-2`, `-3`…, in schematron order: `F10-TRANSMISSION-G1.104`, `F10-TRANSMISSION-G1.104-2`. The messages are the French ones of the schematron, with the code of annex 7 and its source; here the test report of the `ereporting` package, with the total without VAT of an invoice changed to 950.5:
+
+```text
+$ zerechnung validate report.xml
+Format: e-reporting (flux 10)
+error [Flux10] F10-TOTAL-G1.53: [G1.53] Le montant total hors taxe (950.5) doit être égal à la somme des bases d'imposition TVA (950), avec une tolérance de 0,01 EUR par montant HT additionné. | Source : Annexe 7 v1.8 G1.53 (/Report/TransactionsReport/Invoice[1], line 29)
+1 error(s), 0 warning(s)
 ```
 
-`zerechnung validate` prints the format `e-reporting (flux 10)`.
+A report is not an invoice: the other sets do not apply. The checks that need the directories of the PPF (whether a SIREN, a country or a currency code exists) are not made.
+
+```go
+report := validate.XML(xml, nil) // XSD-*, ER-01 and the 150 rules of the PPF (F10-*)
+```
+
+The XSLT `Flux10.xslt` of France_RFE, run by Saxon-HE 12.10, raises the same assertions with the same messages and values on the 155 test reports (see [[Coverage and accuracy|Coverage-and-accuracy#french-e-reporting-reports]]).
 
 ## CDAR statuses (France)
 

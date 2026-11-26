@@ -286,7 +286,7 @@ out, err := ereporting.Marshal(rep, &ereporting.MarshalOptions{Indent: true})
 - The package builds no report from invoices: the correspondence schematrons BR-FR-MAP, which define the data of the flux 10.1 drawn from an invoice, are not published yet. Sending the report is the job of the approved platform.
 - `zerechnung json` prints a report as JSON, with what could not be read on standard error.
 
-`validate.XML` and `zerechnung validate` check a report against the XSD of the flux 10 (see [[Validating invoices|Validating-invoices#e-reporting-reports-france]]).
+`validate.XML` and `zerechnung validate` check a report against the XSD of the flux 10 and the 150 rules of the PPF of the schematron `Flux10.sch` (see [[Validating invoices|Validating-invoices#e-reporting-reports-france]]).
 
 ## CDAR statuses (France)
 
