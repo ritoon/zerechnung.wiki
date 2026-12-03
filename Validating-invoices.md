@@ -280,16 +280,18 @@ These are codes of the list of the status 213 (BR-FR-CDV-CL-09_MDT-113_213). `NO
 
 ## Peppol BIS Billing 3.0
 
-The `Peppol` set applies the Peppol BIS Billing 3.0 schematron of the invoice's syntax: the 90 assertions of `PEPPOL-EN16931-CII.sch` to a CII invoice, and the 165 of `PEPPOL-EN16931-UBL.sch` to a UBL invoice, checked on the UBL document itself and not on its CII view.
+The `Peppol` set applies the Peppol BIS Billing 3.0 schematron of the invoice's syntax, release 3.1.0 (23 November 2026, mandatory from 22 February 2027), which ZeRechnung applies from now on, before that date, in place of release 3.0.22 ([PR #177](https://github.com/ritoon/zerechnung/pull/177)): the 94 rules of `PEPPOL-EN16931-CII.sch` to a CII invoice, and the 294 assertions of `PEPPOL-EN16931-UBL.sch` to a UBL invoice, checked on the UBL document itself and not on its CII view.
 
 Both share:
 
 - the PEPPOL-EN16931-R rules: business process BT-23, specification identifier BT-24, buyer or order reference, electronic addresses of seller and buyer, a single note, VAT totals, allowances and charges, line net amount, line periods;
-- identifier formats by ICD scheme (PEPPOL-COMMON-R: GLN, Norwegian, Swedish, Danish, Belgian and Dutch organisation numbers, Italian codes, Australian ABN...);
+- identifier formats by ICD scheme (PEPPOL-COMMON-R: GLN, Norwegian, Swedish, Danish, Belgian, Dutch and Luxembourgish organisation numbers, Italian codes, Australian ABN...), and the Belgian, Dutch and Luxembourgish VAT identifiers;
 - restricted code lists;
 - Norwegian, Danish, Italian, Swedish and Dutch national rules, applied by the seller's country.
 
-The UBL schematron also has rules of its own: no empty element (PEPPOL-EN16931-R008), one currency for all amounts (R051), allowances on the price (R044, R046), invoice and credit note type codes (P0100, P0101, P0112), VAT exemption reasons (P0104 to P0111), and Greek (GR-*), Icelandic (IS-R-*) and German (DE-R-*) national rules.
+The UBL schematron also has rules of its own: no empty element (PEPPOL-EN16931-R008), one currency for all amounts (R051), allowances on the price (R044, R046), invoice and credit note type codes (P0100, P0101, P0112), VAT exemption reasons (P0104 to P0111), Greek (GR-*), Icelandic (IS-R-*), German (DE-R-*) and Slovak (SK-R-*) national rules, and the 120 cardinality rules PEPPOL-EN16931-R141 to R276: an element of the semantic model that is present has each of its mandatory children exactly once.
+
+What passed release 3.0.22 and fails 3.1.0 becomes an error: an element present without one of its mandatory children, or with two (R141 to R276, UBL only), a GLN that is not 13 digits (PEPPOL-COMMON-R040), a Belgian enterprise number that does not start with 0 or 1 (R043), a malformed Dutch identifier (R054 to R057, warnings before), an external attachment of a German invoice without an absolute URL (DE-R-T02), a Danish classification version (DK-R-003, in CII too) and, for a Danish buyer, a legal identifier without scheme 0184 (DK-R-017, now in CII). Release 3.1.0 also adds warnings on the Belgian and Luxembourgish VAT identifiers (R062, R058), the Luxembourgish national identifier (R059) and the domestic Slovak invoice (SK-R-001 to SK-R-007), limits SE-R-006 to a Swedish buyer and drops GR-R-001-5. The rules of the SBDH envelope (BR-SBDH-*) are not applied: the package reads the invoice, not its envelope.
 
 ### When it applies
 
@@ -301,25 +303,27 @@ It applies automatically when BT-24 is the Peppol identifier (`urn:cen.eu:en1693
 
 In Peppol BIS Self-Billing 3.0, the buyer issues the document on behalf of the seller: a self-billed invoice (type code 389), a self-billed debit note (527) or a self-billed credit note (261). Its BT-24 is `urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:selfbilling:3.0` (profile `invoice.ProfilePeppolSelfBilling`, `PEPPOL-SELF-BILLING`) and its BT-23 `urn:fdc:peppol.eu:2017:poacc:selfbilling:01:1.0`, which `ubl.Marshal` writes by default for that profile (see [[Reading invoices|Reading-invoices#peppol-bis-self-billing]]).
 
-For such a UBL document, the `Peppol` set applies the 62 assertions of the Self-Billing schematron `PEPPOL-EN16931-UBL-SB.sch`, release 3.0.2, instead of those of Billing: 53 errors and 9 warnings, with the same identifiers as Billing 3.0.22. Only four rules differ: PEPPOL-EN16931-R004 requires the Self-Billing identifier, R007 the Self-Billing process (or one of the two French Peppol processes, as for Billing), and P0100 and P0101 admit 389 and 527 for an invoice and 261 for a credit note. Self-Billing has none of the national rules of Billing, nor PEPPOL-EN16931-P0112. The other rule sets apply as to any invoice: the `Slovakia` set, for one, is added by `Auto` for a seller in Slovakia, as the eFaktúra carries self-billed invoices and credit notes with the requirements of the invoice 380.
+For such a UBL document, the `Peppol` set applies the 185 assertions of the Self-Billing schematron `PEPPOL-EN16931-UBL-SB.sch`, release 3.1.0, instead of those of Billing: 178 errors and 7 warnings, with the same identifiers as Billing 3.1.0, cardinality rules included. Only four rules differ: PEPPOL-EN16931-R004 requires the Self-Billing identifier, R007 the Self-Billing process (or one of the two French Peppol processes, as for Billing), and P0100 and P0101 admit 389 and 527 for an invoice and 261 for a credit note. The schemes 0096 and 0198 (PEPPOL-COMMON-R052, R053) are checked after the Belgian VAT identifier (R062), as in its schematron. Self-Billing has none of the national rules of Billing, nor PEPPOL-EN16931-P0112. The other rule sets apply as to any invoice: the `Slovakia` set, for one, is added by `Auto` for a seller in Slovakia, as the eFaktúra carries self-billed invoices and credit notes with the requirements of the invoice 380.
 
 Self-Billing has no CII syntax. A CII invoice that declares it gets the Peppol rules of Billing for CII, whose PEPPOL-EN16931-R004 refuses its identifier.
 
 `Profile: invoice.ProfilePeppolSelfBilling` (`zerechnung validate -profile peppol-self-billing`) checks an invoice as a self-billed one, and `Profile: invoice.ProfilePeppol` a self-billed invoice as a Billing one: each then breaks the identifier and process rules (R004, R007) of the profile it is checked against, and a self-billed invoice between two Slovak parties also P0112 of Billing for its type code 389.
 
-The self-billing agreement between the buyer and the seller, which Self-Billing requires, is not carried by the invoice, so it is not checked. Release 3.1.0 of Billing and Self-Billing, mandatory from 22/02/2027, is not applied yet ([#176](https://github.com/ritoon/zerechnung/issues/176)).
+The self-billing agreement between the buyer and the seller, which Self-Billing requires, is not carried by the invoice, so it is not checked.
 
 ### Quirks reproduced from the schematrons
 
 The rules reproduce each schematron as written. The CII schematron sometimes targets UBL more than CII:
 
-- VAT identifiers are looked up with the UBL `schemeID` `VAT`. A CII identifier (`VA`) is used neither to find the seller's country (its address then decides the Norwegian and Italian rules) nor for NO-R-001, SE-R-001 and SE-R-002;
 - PEPPOL-EN16931-P0100 looks at `ram:ExchangedDocument/ram:TypeCode`, which a CII invoice does not have (the document is `rsm:ExchangedDocument`), so the rule never fires;
-- DK-R-007 looks for the direct debit mandate under the payment means, while CII puts it in the payment terms.
+- DK-R-007 looks for the direct debit mandate under the payment means, while CII puts it in the payment terms;
+- PEPPOL-EN16931-R002 also fails for a single note with a subject code.
 
-In UBL, the seller's country for the Norwegian, Italian and Greek rules is the prefix of its VAT identifier (or that of its tax representative), and its address only when there is none. The Danish, Icelandic, Dutch and German rules look at addresses.
+Since release 3.1.0, the CII schematron looks up the VAT identifier under the CII `schemeID` `VA`, so the Norwegian, Swedish and Italian rules apply to a seller whose VAT identifier has that country, and it no longer checks the `ram:GlobalID` of the delivery location and of the item. Where the reference validator would stop on an XPath type error, the first value is used, and an assertion that needs a value that cannot be cast is skipped.
 
-The UBL schematron has its own oddities: PEPPOL-EN16931-R080 applies only to a credit note, DK-R-005 to DK-R-011 only to an invoice, NL-R-001 only to a `cbc:CreditNoteTypeCode`. IS-R-009 and IS-R-010 look for the due date at document level, where a credit note does not carry it. DE-R-022 compares file names case-sensitively. DK-R-003 is an error there, while the CII schematron makes it a warning.
+In UBL, the seller's country for the Norwegian, Italian and Greek rules, and for SK-R-001, is the prefix of its first VAT identifier (or that of its tax representative), and its address only when there is none. The Danish, Icelandic, Dutch and German rules, and the Slovak rules on the addresses (SK-R-002 to SK-R-007), look at addresses. The SK-R rules partly overlap the `Slovakia` set (SK-01 to SK-03, SK-15): each raises its own identifiers.
+
+The UBL schematron has its own oddities: PEPPOL-EN16931-R080 applies only to a credit note, DK-R-005 to DK-R-011 only to an invoice, NL-R-001 only to a `cbc:CreditNoteTypeCode`. IS-R-009 and IS-R-010 look for the due date at document level, where a credit note does not carry it. DE-R-022 compares file names case-sensitively.
 
 ## NLCIUS (the Netherlands)
 

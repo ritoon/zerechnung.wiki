@@ -17,7 +17,8 @@ The validation rules are rewritten in Go from the official artefacts, which are 
 | Factur-X MINIMUM and BASIC WL schematrons (FNFE-MPE / FeRD) | 1.09 | Apache-2.0 |
 | Factur-X BASIC, EN 16931 and EXTENDED schematrons and their code lists (FeRD, ZUGFeRD 2.5.2), code list assertions | 1.09.2 | Apache-2.0 |
 | EXTENDED validation XSLT (FeRD, ZUGFeRD 2.5.2) | 1.09.2 | Apache-2.0 |
-| Peppol BIS Billing 3.0 schematrons, CII and UBL (OpenPEPPOL/peppol-bis-invoice-3) | 3.0.21 | no license published in the repository |
+| Peppol BIS Billing 3.0 schematrons, CII and UBL (OpenPEPPOL/peppol-bis-invoice-3) | 3.1.0 (commit `7f776f3`, branch `2026-Q4-QA2`) | no license published in the repository |
+| Peppol BIS Self-Billing 3.0 schematron, UBL (`PEPPOL-EN16931-UBL-SB.sch`, the copy of docs.peppol.eu kept by phax/phive-rules) | 3.1.0 (2026-11) | no license published by OpenPEPPOL; phax/phive-rules under Apache-2.0 |
 | NLCIUS-CII, SI-UBL 2.0 and G-account extension schematrons (Dutch Peppol authority, peppolautoriteit-nl/validation) | 1.0.3.13, 2.0.3.13 and 1.0.2.13 (release 2026-05-21) | MIT (repository); EUPL-1.2 according to the header of the CII schematron |
 | CIUS-RO schematron of ANAF (validation artefacts `ro16931-ubl-1.0.9.zip` of the Romanian ministry of finance, as kept by phax/phive-rules), reproduced in `internal/rules/ro/rules_gen.go` | 1.0.9 (2024-06-05) | EUPL-1.2 according to the NOTICE of phax/phive-rules |
 | CIUS-HR and EXT-HR 2025 schematron of the Porezna uprava (`HRUBLSchematron_13032026-2.zip`, document 197 of porezna.gov.hr), reproduced in `internal/rules/hr/rules_gen.go` | 1.0.0 (2026-03-13) | no license stated |
