@@ -252,7 +252,7 @@ zerechnung info rechnung.pdf
 ## Was ZeRechnung nicht übernimmt
 
 - Es versendet keine Rechnungen: weder über Peppol noch über die Plattformen von Bund und Ländern.
-- Es prüft XRechnung 3.0.2 (Validator-Konfiguration der KoSIT vom 31.08.2026), die bis mindestens 31.07.2027 in Kraft bleibt. XRechnung 4.0, die der EN 16931-1:2026 folgt, ist nicht unterstützt: veröffentlicht ist nur das Spezifikationsdokument, als Vorabversion vom 15.09.2026, die nicht für den produktiven Einsatz bestimmt ist; Schematron, XSD und Validator-Konfiguration warten auf die CEN-Validierungsartefakte, die endgültige Version wird für das Frühjahr 2027 erwartet. Eine Rechnung, die sie angibt, erhält `EN16931-EDITION-01` und keine weitere Regel.
+- Es prüft XRechnung 3.0.2 (Validator-Konfiguration der KoSIT vom 31.08.2026), die bis mindestens 31.07.2027 in Kraft bleibt. XRechnung 4.0, die der EN 16931-1:2026 folgt, ist nicht unterstützt: veröffentlicht ist nur das Spezifikationsdokument, als Vorabversion vom 15.09.2026, die nicht für den produktiven Einsatz bestimmt ist; Schematron, XSD und Validator-Konfiguration warten auf die CEN-Validierungsartefakte, die endgültige Version wird für das Frühjahr 2027 erwartet. Eine Rechnung, die sie angibt, mit der Spezifikationskennung `urn:cen.eu:en16931:2026#compliant#urn:xeinkauf.de:kosit:xrechnung_4.0` aus der Vorabversion (BT-24; die Kennungen der Extension und der CVD-Variante stehen noch nicht fest), erhält `EN16931-EDITION-01` und keine weitere Regel.
 - Es liest nur EN 16931-1:2017. Die Grenzen, die für alle Länder gelten, stehen auf [[Coverage and accuracy|Coverage-and-accuracy#limitations]].
 
 ## Weiterführende Quellen
