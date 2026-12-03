@@ -160,7 +160,7 @@ error [BR-FR] BR-FR-12_BT-49: BR-FR-12/BT-49 : l'adresse électronique de l'ache
 error [BR-FR] BR-FR-21_BT-49: BR-FR-21/BT-49 : avec le traitement BAR B2B, l'adresse électronique (BT-49) doit commencer par le SIREN (BT-47) et son schemeID doit être 0225 ; adresse : "", schemeID : "", SIREN : "987654324". (…/ram:BuyerTradeParty, line 1)
 ```
 
-Chaque constat est une aide : il signale ce qu'une plateforme agréée refuserait, au moment où le corriger ne coûte rien. Les règles françaises s'ajoutent avec `Rules: validate.Default | validate.France`, ou avec `Auto: true`, qui applique les règles du pays du vendeur. Une facture qui déclare le profil EXTENDED-CTC-FR, en CII comme en UBL, reçoit d'office les règles du schématron EXTENDED-CTC-FR de la FNFE-MPE à la place de celles du CEN : règles de gestion BR-FREXT (sous-lignes, totaux et ventilation de TVA avec leur tolérance), listes de codes et règles de syntaxe.
+Chaque constat est une aide : il signale ce qu'une plateforme agréée refuserait, au moment où le corriger ne coûte rien. Les règles françaises s'ajoutent avec `Rules: validate.Default | validate.France`, ou avec `Auto: true`, qui applique les règles du pays du vendeur. `Platform: true` contrôle la facture comme une plateforme agréée avant de l'accepter : les règles françaises s'appliquent quelles que soient les autres options, et BASIC est refusé comme MINIMUM. Une facture qui déclare le profil EXTENDED-CTC-FR, en CII comme en UBL, reçoit d'office les règles du schématron EXTENDED-CTC-FR de la FNFE-MPE à la place de celles du CEN : règles de gestion BR-FREXT (sous-lignes, totaux et ventilation de TVA avec leur tolérance), listes de codes et règles de syntaxe.
 
 ## Micro-entreprise en franchise en base
 

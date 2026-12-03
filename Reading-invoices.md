@@ -317,16 +317,17 @@ for _, d := range st.Details {
 }
 
 status, err := cdar.Deposited(inv, &cdar.BuildOptions{Platform: platform}) // 200 Déposée
+report := validate.XML(invoiceXML, &validate.Options{Platform: true})      // as an approved platform
 status, err = cdar.Rejected(inv, report, &cdar.BuildOptions{PPF: true})    // 213 Rejetée, for the PPF alone
 out, err := cdar.Marshal(status, &cdar.MarshalOptions{Indent: true})
 ```
 
 - A `cdar.Message` holds the context (business process MDT-2, profile MDT-3), the identification and date of the message, its sender, issuer and recipients, and the statuses: the phase (305 transmission, 23 processing), and for each referenced invoice its number, type and date, the status code and label, the seller, and the details (reason, requested action, notes, and the collected amounts that the status 212 Encaissée carries). The fields name the data of the specifications (MDT-*).
 - Reading is as tolerant as for invoices: any namespace prefix, elements in any order, values trimmed; a value that cannot be read, or an element the model does not hold, is an issue with its path and line, and the rest is read. `cdar.Parse` fails only on XML that is not well-formed or a root that is not a CDAR message (`cdar.ErrNotCDAR`). `cdar.Marshal` writes in the order of the schema, and `Parse` reads back what it writes.
-- `cdar.Deposited` (200 Déposée) and `cdar.Rejected` (213 Rejetée, one reason `REJ_SEMAN` per error of the validation report, with the rule and its message) build the status from the invoice, sent to the seller and the PPF, or to the PPF alone with `BuildOptions.PPF` (profile `einvoicingF2`); `ToBuyer` adds the buyer to the recipients. The messages built pass the CDAR D22B schema and the BR-FR-CDV rules.
+- `cdar.Deposited` (200 Déposée) and `cdar.Rejected` (213 Rejetée, one detail per error of the validation report, with the rule and its message, whose reason `cdar.RejectReason` finds: `MONTANTTOTAL_ERR` for the totals, `CALCUL_ERR` for the VAT breakdown, `ADR_ERR` for the electronic addresses, `REJ_CONT_B2G` for Chorus Pro, `REJ_SEMAN` otherwise) build the status from the invoice, sent to the seller and the PPF, or to the PPF alone with `BuildOptions.PPF` (profile `einvoicingF2`); `ToBuyer` adds the buyer to the recipients. The messages built pass the CDAR D22B schema and the BR-FR-CDV rules.
 - `zerechnung json` reads a CDAR status too, and prints the message.
 
-The transmission of the statuses (the network of the platforms, the directory, the flows to the PPF) and the platform mode, in which a platform applies the life cycle as a whole, are outside the package. See [[Validating invoices|Validating-invoices#cdar-statuses-france]] for the checks.
+The transmission of the statuses (the network of the platforms, the directory, the flows to the PPF) is outside the package. An approved platform validates the invoice with `validate.Options.Platform` before it builds the status 213 (see [[Validating invoices|Validating-invoices#france-approved-platform-mode]]). See [[Validating invoices|Validating-invoices#cdar-statuses-france]] for the checks of the statuses.
 
 ## ATCUD and QR code (Portugal)
 

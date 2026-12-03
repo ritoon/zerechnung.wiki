@@ -14,6 +14,7 @@ How ZeRechnung validates invoices, which rules apply when, and how to pick them.
 - [Profiles admitted by country](#profiles-admitted-by-country)
 - [Germany: Leitweg-ID and GEBA](#germany-leitweg-id-and-geba)
 - [France: B2G invoices for Chorus Pro](#france-b2g-invoices-for-chorus-pro)
+- [France: approved platform mode](#france-approved-platform-mode)
 - [Peppol BIS Billing 3.0](#peppol-bis-billing-30)
 - [NLCIUS (the Netherlands)](#nlcius-the-netherlands)
 - [CIUS-IT (Italy)](#cius-it-italy)
@@ -76,6 +77,7 @@ From the second PDF with the same fonts, the full check of the 149 KB example ta
 | `Auto: true` | Adds the rules of the seller's country (BT-40): BR-FR and the profiles admitted in France for a seller in France, the profiles the BMF accepts for a seller in Germany, the Slovak requirements of the eFaktúra for a seller in Slovakia. `Check` also applies the `/AFRelationship` admitted in that country. |
 | `Rules: validate.Default \| validate.France` | Picks the rule sets explicitly (`France`, `Germany`, `GermanyProfile`, `ChorusPro`, `Peppol`, `Netherlands`, `Italy`, `Portugal`, `Romania`, `Slovakia`, `Croatia`). BR-DE for XRECHNUNG, Peppol for a Peppol invoice, BR-NL for an NLCIUS invoice, BR-IT for a CIUS-IT invoice the CIUS-PT rules for a CIUS-PT invoice, the CIUS-RO rules for a CIUS-RO invoice and the CIUS-HR rules for a CIUS-HR invoice are always added. |
 | `RejectBasicWL: true` | With the French rules, reports BASIC WL as an error (FR-PROFILE-03). |
+| `Platform: true` | Validates as an approved platform of the French reform does before it accepts an invoice or rejects it: adds `France` whatever the other options, refuses MINIMUM and BASIC, and `Check` reports the checks of the Factur-X attachment and of its XMP description as errors (see [France: approved platform mode](#france-approved-platform-mode)). |
 | `Rules: ... \| validate.ChorusPro` | Adds the Chorus Pro B2G checks (see below). |
 | `Rules: ... \| validate.Peppol` | Adds the Peppol BIS Billing 3.0 rules to an invoice that does not declare itself Peppol. |
 | `Rules: ... \| validate.Netherlands` | Adds the Dutch NLCIUS rules to an invoice that does not declare itself NLCIUS. |
@@ -211,7 +213,7 @@ The official schematrons do not check the profile. These checks have identifiers
 | Rule | Severity | Set | Finding |
 |---|---|---|---|
 | FR-PROFILE-01 | error | `France` | MINIMUM, excluded from the French reform |
-| FR-PROFILE-02 | warning | `France` | BASIC, which the reform does not list (absent from the FNFE-MPE package and from the directory capabilities) |
+| FR-PROFILE-02 | warning, error with `Platform` | `France` | BASIC, which the reform does not list (absent from the FNFE-MPE package and from the directory capabilities) |
 | FR-PROFILE-03 | error | `France` with `RejectBasicWL` | BASIC WL, admitted today with no published end date. The option lets you refuse it now, or once it is no longer admitted. |
 | DE-PROFILE-01 | error | `GermanyProfile` | MINIMUM and BASIC WL, which the BMF does not accept as e-invoices (BMF letter of 15/10/2024: ZUGFeRD from 2.0.1, except these two profiles) |
 
@@ -253,6 +255,28 @@ report := validate.XML(xml, &validate.Options{
 | CPRO-08 | The invoice number (BT-1) and the preceding invoice number (BT-25) have at most 20 characters: ASCII letters and digits, space, `-`, `+`, `_` and `/` | FOR-049 |
 
 Sources: EDI annex of the Chorus Pro external specifications V4.23 (rules G1.05, G2.06, G2.07, G2.16 to G2.19, G2.29, G3.01, G3.03, G3.04, S2.04, S2.13), error message annex V3.02, Chorus Pro file of the DGFiP external specifications v3.1 (invoice number limited to 20 characters in B2G after the reform). No official schematron covers these checks, so the identifiers are specific to ZeRechnung. What Chorus Pro checks in its directory (that the SIRET and service code exist, that the body is active) cannot be checked offline.
+
+## France: approved platform mode
+
+An approved platform (plateforme agréée) checks an invoice of the flux 2 before it accepts it, and rejects it with a status 213 Rejetée when it fails. `Platform: true`, and `zerechnung validate -platform`, validate as it does ([PR #179](https://github.com/ritoon/zerechnung/pull/179)):
+
+- the French rules apply whatever `Rules` and `Auto`, in their standard version, whose assertions are all fatal;
+- MINIMUM (FR-PROFILE-01) and BASIC (FR-PROFILE-02, a warning outside this mode) are refused; BASIC WL follows `RejectBasicWL`;
+- `zerechnung.Check` reports as errors what the Factur-X specification requires of the attachment and of its XMP description: PDF-11 (file name `factur-x.xml`), PDF-17 (MIME type `text/xml`), PDF-26 and PDF-27 (XMP schema version and namespace);
+- the findings come in the order of the explanatory note of the FNFE-MPE v1.4.0: schema, rules of EN 16931 and of the profile (EXTENDED-CTC-FR, Factur-X), rules BR-FR, then Chorus Pro;
+- CDAR statuses and e-reporting reports are unchanged: their rules already apply in their fatal version.
+
+`cdar.Rejected` then builds the status 213 from the report, with one detail per error, whose reason is the one `cdar.RejectReason` finds for it:
+
+| Errors | Reason |
+|---|---|
+| Totals (BG-22): BR-CO-10 to BR-CO-16, and their BR-FREXT and BR-FXEXT versions | `MONTANTTOTAL_ERR` |
+| VAT breakdown (BG-23): BR-CO-17, BR-xx-08, BR-xx-09, and their BR-FREXT and BR-FXEXT versions | `CALCUL_ERR` |
+| Electronic addresses BT-34 and BT-49: BR-62, BR-63, BR-CL-25, and the BR-FR rules on them | `ADR_ERR` |
+| Chorus Pro (CPRO-*) | `REJ_CONT_B2G` |
+| Any other error | `REJ_SEMAN` |
+
+These are codes of the list of the status 213 (BR-FR-CDV-CL-09_MDT-113_213). `NON_CONFORME`, `TX_TVA_ERR` and `SIRET_ERR` are not: the buyer gives them, with the statuses 206 to 208 and 210. What needs a state or the network stays with the platform: the duplicates (`DOUBLON`, `REJ_UNI`), the directory and the routing (`DEST_INC`, `REJ_ADR`, status 221), the transmission to the PPF, the archiving, and the reasons the report cannot tell (`REJ_COH`, `REJ_REF_PJ`, `REJ_ASS_PJ`). The HTTP server takes the option as `platform` ([PR #183](https://github.com/ritoon/zerechnung/pull/183)).
 
 ## Peppol BIS Billing 3.0
 
@@ -450,10 +474,10 @@ The Swiss QR Code of the QR-bill is not an invoice, and no rule set applies to i
 ## Command line
 
 ```text
-zerechnung validate [-fr] [-de] [-peppol] [-nl] [-it] [-pt] [-ro] [-sk] [-hr] [-face] [-auto] [-reject-basicwl]
+zerechnung validate [-fr] [-de] [-peppol] [-nl] [-it] [-pt] [-ro] [-sk] [-hr] [-face] [-auto] [-platform] [-reject-basicwl]
                     [-choruspro [-service-required] [-engagement-required]]
                     [-profile p] [-hybrid] [-json] invoice.pdf|invoice.xml
 zerechnung rules [-fr] [-de] [-choruspro] [-peppol] [-nl] [-it] [-pt] [-ro] [-sk] [-hr] [-face]
 ```
 
-`validate` accepts a PDF, a CII, UBL, FatturaPA or Facturae XML file, a French e-reporting report or a French CDAR status. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`, `-it`, `-pt`, `-ro`, `-sk`, `-hr`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol or Peppol Self-Billing invoice, BR-NL from an NLCIUS invoice, BR-IT from a CIUS-IT invoice, the CIUS-PT rules from a CIUS-PT invoice, the CIUS-RO rules from a CIUS-RO invoice or the CIUS-HR rules from a CIUS-HR invoice. `-profile` validates against a profile instead of the one declared in BT-24: `minimum`, `basicwl`, `basic`, `en16931`, `extended`, `xrechnung`, `extended-ctc-fr`, `peppol`, `peppol-self-billing`, `nlcius`, `cius-it`, `cius-pt`, `cius-ro` or `cius-hr`. `-json` prints the report as JSON. `rules` lists the rules of the selected sets. `-face` requires and checks the signature of a Facturae document, and `validate` describes that signature in any case (`Signature:` line).
+`validate` accepts a PDF, a CII, UBL, FatturaPA or Facturae XML file, a French e-reporting report or a French CDAR status. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`, `-it`, `-pt`, `-ro`, `-sk`, `-hr`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol or Peppol Self-Billing invoice, BR-NL from an NLCIUS invoice, BR-IT from a CIUS-IT invoice, the CIUS-PT rules from a CIUS-PT invoice, the CIUS-RO rules from a CIUS-RO invoice or the CIUS-HR rules from a CIUS-HR invoice. `-profile` validates against a profile instead of the one declared in BT-24: `minimum`, `basicwl`, `basic`, `en16931`, `extended`, `xrechnung`, `extended-ctc-fr`, `peppol`, `peppol-self-billing`, `nlcius`, `cius-it`, `cius-pt`, `cius-ro` or `cius-hr`. `-platform` validates as an approved platform of the French reform (see [France: approved platform mode](#france-approved-platform-mode)). `-json` prints the report as JSON. `rules` lists the rules of the selected sets. `-face` requires and checks the signature of a Facturae document, and `validate` describes that signature in any case (`Signature:` line).
