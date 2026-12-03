@@ -1,4 +1,4 @@
-How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML, FatturaPA XML, Facturae XML, ebInterface XML and old ZUGFeRD 1.0 files.
+How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML (the Danish OIOUBL and the UBL of the public solution of the Spanish AEAT included), FatturaPA XML, Facturae XML, ebInterface XML and old ZUGFeRD 1.0 files, and the Spanish billing records and Basque TicketBAI files.
 
 ## Contents
 
@@ -17,6 +17,7 @@ How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL 
 - [ATCUD and QR code (Portugal)](#atcud-and-qr-code-portugal)
 - [Swiss QR Code (Switzerland)](#swiss-qr-code-switzerland)
 - [VERI\*FACTU billing records and QR code (Spain)](#verifactu-billing-records-and-qr-code-spain)
+- [TicketBAI files, identifier and QR code (Basque Country)](#ticketbai-files-identifier-and-qr-code-basque-country)
 
 ## From a PDF
 
@@ -182,6 +183,39 @@ In any other invoice, these elements stay extensions.
 
 `ubl.Marshal` writes them back, in the order of the UBL schema, when the `cbc:CustomizationID` it writes declares the CIUS-HR: the three test invoices of `internal/rules/hr` are written back identical. Written under another specification identifier, or by `cii.Marshal`, the Croatian data is reported as lost by `Strict` (`EXT Croatia.IssueTime`...), as `inv.NationalData()` lists it. The `Schema` set checks the extension against its schema (see [[Validating invoices|Validating-invoices#cius-hr-croatia]]).
 
+### The Spanish terms of the public solution of the AEAT (BT-ES, BG-ES)
+
+The public solution of electronic invoicing of the AEAT (Spain) receives the UBL of annex I of Orden HAC/1028/2026, an extension of EN 16931:2026 with Spanish terms, BT-ES and BG-ES. When the `cbc:CustomizationID` that is read contains `#conformant#urn:aeat.es:spfe:1.0.0:extended` (`invoice.SPFEExtension`; the identifier of the annex is `invoice.URNSPFE`), `ubl.Parse` puts them in the Spanish blocks of the model, those that `facturae.Parse` fills when the meaning is the same ([PR #186](https://github.com/ritoon/zerechnung/pull/186)):
+
+- the copy indicator (BT-ES-1, `cbc:CopyIndicator`) in `inv.CopyIndicator`, and the payment date (BT-ES-2, `cac:PrepaidPayment/cbc:PaidDate`) in `inv.Spain.PaymentDate`;
+- the third party that issues the invoice (BG-ES-1, BT-ES-3 to BT-ES-5, `cac:ServiceProviderParty` of the seller) in `inv.Spain.ThirdParty`;
+- the tax of a document level allowance or charge (BG-ES-2, BT-ES-6 to BT-ES-9, `cac:AllowanceCharge/cac:TaxTotal`) and the tax type of a line allowance or charge (BT-ES-22) in `AllowanceCharge.Spain`;
+- the withholdings (BT-ES-17, BG-ES-4, BT-ES-18 to BT-ES-21, `cac:WithholdingTaxTotal`) in `inv.Spain.Withholdings`;
+- the property and the VAT regime keys of a line (BT-ES-23 and BT-ES-24, `cac:AdditionalItemProperty` RCAT and REGI) in `Line.Spain`;
+- the QR code of a VERI\*FACTU invoice (BT-ES-25), the authorizations (BT-ES-26) and the references of a corrective invoice (BT-ES-27 to BT-ES-29), given as `cac:AdditionalDocumentReference` QR, AUT and RECT:*, in `inv.Spain.QR`, `inv.Spain.Authorizations` and `inv.Spain.Rectification`.
+
+The NIF of the seller, of the buyer and of the third party is written in the local scheme of the annex (`cbc:CompanyID schemeID="FC"`, `cac:TaxScheme/cbc:ID` LOC) and read into `Party.TaxRegistrationID`, and BT-23 is `invoice.ProcessSPFE` by default. The QR code (BT-ES-25) is the URL that `verifactu.QR` builds and `verifactu.ParseQR` checks (see [VERI\*FACTU](#verifactu-billing-records-and-qr-code-spain)). The amounts that the annex writes twice (the tax of a charge, the total of the withholdings) are implicit when they agree, and kept as extensions otherwise.
+
+`ubl.Marshal` writes them back, in UBL 2.1, when the `cbc:CustomizationID` it writes declares the extension: the example invoice of the AEAT is read, and a fictitious corrective invoice that carries every term is written back identical in strict mode. Written under another specification identifier, or by `cii.Marshal`, the Spanish terms are reported as lost by `Strict`; `facturae.Marshal` carries the third party and the withholdings and reports the rest. A credit note has neither `cac:PrepaidPayment` nor `cac:WithholdingTaxTotal` in the UBL schema: there the payment date and the withholdings are reported as lost.
+
+- The annex takes UBL 2.5 as its reference, and the validations of the AEAT (version 0.1.1 of 24 November 2026) also admit UBL 2.1, which `Marshal` writes. The charges collected on behalf of a third party (suplidos, BG-34, with BT-ES-10, BT-ES-11, BT-ES-15, BT-ES-16 and BG-ES-3, `cac:CollectionInvoiceLine`), which only UBL 2.5 has, are kept as extensions by `Parse` and not written. The EN 16931 terms stay in the binding of the 2017 edition, so the elements that the 2026 binding moves or adds (the notes in `cac:Annotation`, for example) are kept as extensions too.
+- Where the annex published in the BOE and the documentation of the AEAT differ (the business process type, the path of BT-ES-5), the package follows the AEAT and its example invoice.
+- These invoices get `EN16931-EDITION-01` and no other rule: the business rules of the AEAT (version 0.1 of 19 November 2026) are a draft, and the AEAT publishes neither XSD, nor schematron, nor the check of the NIF. The transmission to the AEAT is out of scope.
+
+### OIOUBL (Denmark)
+
+OIOUBL 2.1, the Danish format of the invoices and credit notes of NemHandel, is a customization of UBL 2.1 that predates EN 16931 and is not a CIUS of it: its `cbc:TaxExclusiveAmount` holds the total of the taxes, not the amount without VAT, and its VAT categories are Danish. When the `cbc:CustomizationID` starts with `OIOUBL-` (`invoice.IsOIOUBL`), `ubl.Parse`, and through it `validate.Parse` and `zerechnung json`, read the document with the meaning that the guidelines of Erhvervsstyrelsen give its elements ([PR #184](https://github.com/ritoon/zerechnung/pull/184)):
+
+- `cbc:TaxExclusiveAmount`, the total of the taxes (guideline *OIOUBL Totaler*, section 3.9), is the VAT amount (BT-110) plus the other taxes, and the amount without VAT (BT-109), which OIOUBL does not give, is the sum of the line net amounts minus the allowances plus the charges;
+- the VAT breakdown (BG-23) and BT-110 come from the `cac:TaxTotal` of the VAT scheme (63, Moms), and BT-111 from the tax amount in the VAT currency;
+- the VAT categories StandardRated, ZeroRated and ReverseCharge are read as S, Z and AE of UNTDID 5305 (`invoice.VATCategoryFromOIOUBL`), and B, M, L, K, O and G, which version 1.4 of the code list takes from it, as themselves; a category without UNTDID 5305 code is read as written;
+- the VAT of a line gives its category and rate (BT-151, BT-152), and a credit note without type code is of type 381;
+- the card type and the payment identification of an inpayment form (FIK, 93) or of a giro payment (50) are the remittance information (BT-83), written `71#000000002026418` as the Danish rules of Peppol BIS Billing 3.0 require it.
+
+What EN 16931 has no term for goes to the national blocks of the model: the taxes other than VAT (excise duties) in `inv.Denmark`, the tax totals of a line in `Line.Denmark`, the payment channel in `PaymentMeans.Denmark`. `inv.NationalData()` lists them, and `Strict` reports them as lost when the invoice is written in UBL or CII, as for the Austrian blocks. The identifier schemes of OIOUBL (DK:CVR, DK:SE, GLN, GTIN…) are read as written, not translated to the schemes of ISO 6523 that EN 16931 expects, and the exchange rates, the address format, the UUID and the other elements without EN 16931 term are kept as extensions (`Invoice.Unmodeled`).
+
+`ubl.Marshal` does not write OIOUBL: it refuses an OIOUBL customization identifier, and writes an invoice read from OIOUBL in the EN 16931 binding with `urn:cen.eu:en16931:2017`, which NemHandel accepts as Peppol BIS Billing 3.0. OIOUBL requires what the model does not hold, such as the taxes of each line, its code lists and the address format. The six test documents of `internal/rules/dk` and the five official examples (`FX_DK`) are read without unexpected loss, and the fuzz target `ubl.FuzzParse` checks that what `Parse` reads, `Marshal` writes and `Parse` reads again. `validate.XML` checks an OIOUBL document against the UBL 2.1 schema and the OIOUBL schematron (see [[Validating invoices|Validating-invoices#oioubl-documents-denmark]]). Nemhandel Faktura (4), the Danish CIUS of EN 16931 announced for NemHandel, is not published yet.
+
 ## FatturaPA
 
 `fatturapa.Parse` reads FatturaPA 1.2, the national format of the Italian SDI, for public administrations (FPA12) and between private parties (FPR12), into the same model:
@@ -233,7 +267,7 @@ out, err := facturae.Marshal(inv, &facturae.MarshalOptions{Strict: true})
 ```
 
 - No official mapping between Facturae and EN 16931 is published: the package follows its own, described in the package documentation (section *Mapping*). BT-1 is the series followed by the number; a corrective invoice (OR) reads as 384, a self-billed invoice (AF) as 389, a corrective self-billed invoice as 471.
-- What has no EN 16931 term goes to typed national blocks: `inv.Spain`, `Party.Spain`, `Line.Spain`, `VATBreakdown.Spain`, `PaymentMeans.Spain`, `AdditionalDocument.Spain`. They hold the taxes withheld (IRPF), the equivalence surcharge, the DIR3 administrative centres that FACe requires, the commercial registry data, the payments on account and the executable totals. With `Strict`, `cii.Marshal`, `ubl.Marshal` and `fatturapa.Marshal` report them as lost (`EXT Spain.SeriesCode`...), as `inv.NationalData()` lists them.
+- What has no EN 16931 term goes to typed national blocks: `inv.Spain`, `Party.Spain`, `Line.Spain`, `VATBreakdown.Spain`, `PaymentMeans.Spain`, `AdditionalDocument.Spain`. They hold the taxes withheld (IRPF), the equivalence surcharge, the DIR3 administrative centres that FACe requires, the commercial registry data, the payments on account and the executable totals. With `Strict`, `cii.Marshal`, `ubl.Marshal` and `fatturapa.Marshal` report them as lost (`EXT Spain.SeriesCode`...), as `inv.NationalData()` lists them; `ubl.Marshal` writes the third party and the withholdings of an invoice of the public solution of the AEAT (see [The Spanish terms of the public solution of the AEAT](#the-spanish-terms-of-the-public-solution-of-the-aeat-bt-es-bg-es)).
 - `facturae.Marshal` writes any invoice. When the national blocks are empty, it derives the Facturae values from EN 16931 (person type and residence from the parties, tax type from the VAT category, payment means from BT-81). A credit note is written as a corrective invoice with its amounts negated and a derived `Corrective` block (reason 16, method 01 or 02, tax period). With `Strict`, it lists the EN 16931 terms Facturae cannot carry.
 - Reading is as tolerant as for CII: any namespace prefix, unknown elements kept as extensions and written back, malformed values reported with their path and line. The XAdES signature is skipped (see [Signed Facturae files](#signed-facturae-files)), and `Marshal` writes an unsigned document.
 - `zerechnung json` reads Facturae too, and prints an array for a batch.
@@ -414,4 +448,32 @@ q, err := verifactu.ParseQR(url) // each parameter that breaks the specification
 
 - The hash follows the specification of the AEAT of 27 August 2024 (version 0.1.2), whose three examples are reproduced by the tests; the QR code follows that of 10 December 2025 (version 0.5.0): URLs of the test and production environments, services `ValidarQR` and `ValidarQRNoVerifactu` (`QR.NoVeriFactu`), parameters encoded as `java.net.URLEncoder` does.
 - `ParseRecord` and `ParseBatch` keep the text of the amounts and of the time of generation as written, so that `Verify` computes the hash of a received record on what its system hashed.
-- Placing the symbol on the invoice, with the texts `Heading` and `Legend` (or `ShortLegend`), is left to the invoicing software. The package does not fill a record from an `invoice.Invoice`, does not send the records to the AEAT, does not sign them (the XAdES signature of the systems that are not VERI\*FACTU, article 14 of the Orden) and does not keep the register of events. TicketBAI, the SII and the UBL invoices of the public solution of the AEAT are out of scope.
+- Placing the symbol on the invoice, with the texts `Heading` and `Legend` (or `ShortLegend`), is left to the invoicing software. The package does not fill a record from an `invoice.Invoice`, does not send the records to the AEAT, does not sign them (the XAdES signature of the systems that are not VERI\*FACTU, article 14 of the Orden) and does not keep the register of events. TicketBAI is the `ticketbai` package ([below](#ticketbai-files-identifier-and-qr-code-basque-country)), and the UBL invoices of the public solution of the AEAT are read and written by `ubl` ([above](#the-spanish-terms-of-the-public-solution-of-the-aeat-bt-es-bg-es)), their QR code being the one of `verifactu.QR`; the SII is out of scope.
+
+## TicketBAI files, identifier and QR code (Basque Country)
+
+In the three historical territories of the Basque Country (Álava, Bizkaia and Gipuzkoa), the invoicing software generates a file for every invoice before issuing it (`Invoice`, the alta file) or cancelling it (`Cancellation`), chains it to the file of the previous invoice, signs it in XAdES-EPES under the policy of the territory, and prints on the invoice the TicketBAI identifier and a QR code that lead to the service of the provincial council. The `ticketbai` package writes, reads and checks the files of the schemas 1.2.2, the same in the three territories, chains and signs them, verifies their signatures, and builds and checks the identifier and the QR code; `Territory` (`ticketbai.Araba`, `Bizkaia`, `Gipuzkoa`) holds what differs between them ([PR #185](https://github.com/ritoon/zerechnung/pull/185)).
+
+```go
+err := inv.Chain(prev)                // links the file to the previous invoice: series, number, date, first 100 characters of its signature
+err = inv.Check()                     // the values the schemas refuse
+doc, err := ticketbai.Marshal(inv, nil)
+signed, err := ticketbai.Sign(doc, &ticketbai.SignOptions{Territory: ticketbai.Gipuzkoa, Signer: key, Chain: certs})
+f, err := ticketbai.Parse(signed)     // *ticketbai.Invoice or *ticketbai.Cancellation, with the value of its signature
+id, err := f.(*ticketbai.Invoice).Identifier()      // TBAI-<NIF>-<date>-<13 characters of the signature>-<CRC-8>
+qr, err := f.(*ticketbai.Invoice).QR(ticketbai.Gipuzkoa)
+sym, err := qr.Symbol()               // level M, 30 to 40 mm wide, under the identifier
+
+// On reception: the signature, the policy of the territory, the chain, the identifier and the QR code.
+s, err := ticketbai.ReadSignature(signed)
+err = s.Check(ticketbai.Gipuzkoa)
+err = ticketbai.VerifyChain(invoices...)
+id, err = ticketbai.ParseIdentifier(text)
+q, err := ticketbai.ParseQR(url)      // the URL of the territory, the identifier and the CRC-8
+```
+
+- `Parse` reports the unreadable values and the elements and attributes the schemas do not define, and `Marshal` writes both branches of a choice when both are filled, so that nothing is lost silently. `Check` applies the code lists, lengths, amounts, forms of the NIF, dates and times and numbers of occurrences of the schemas by hand: neither the validations of the territories between the values (the total against the breakdown, the address of the recipient that Gipuzkoa requires) nor the control character of the NIF are checked.
+- `Sign` writes an enveloped XAdES-EPES signature with RSA, RSA-PSS or ECDSA, under the current policy of the territory (Álava, its policy of 2022, whose earlier digest it also accepts; Bizkaia, version 1.2 of its specifications, Orden Foral 601/2025; Gipuzkoa, version 1.2 of 19 February 2026). Álava only admits RSA keys of more than 1,024 bits. `ReadSignature` verifies a signature and describes it, territory included; trust in its certificate and revocation are left to the caller.
+- `CRC8` computes the check digits of the identifier and of the QR code (annex V of the orders of the territories: polynomial 0x07). The QR code is the URL of the territory, in production or test (`Territory.URL`), and `QR.Symbol` encodes it at level M; the decoders gozxing and piglig read it back (`conformance/qr`).
+- The six official examples of Álava and Gipuzkoa (`FX_TBAI`) are read, checked and written back identical, the value of the signature excepted. The signatures of the examples of Álava verify; those of the examples of Gipuzkoa, indented and edited after signing, do not, and are read and checked only. The schemas of Bizkaia, identical, are on batuz.eus, which refuses automated downloads.
+- The package does not send the files to the provincial councils (the web services of Álava and Gipuzkoa, the LROE of Bizkaia, which wraps the files) and does not fill a file from an `invoice.Invoice`.

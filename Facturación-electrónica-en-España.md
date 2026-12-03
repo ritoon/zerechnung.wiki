@@ -12,7 +12,9 @@ Desde el 15 de enero de 2015, los proveedores de las administraciones públicas 
 - [Qué señalan los controles](#qué-señalan-los-controles)
 - [Recibir una factura](#recibir-una-factura)
 - [Línea de comandos](#línea-de-comandos)
+- [UBL de la solución pública de la AEAT](#ubl-de-la-solución-pública-de-la-aeat)
 - [Registros VERI\*FACTU y código QR](#registros-verifactu-y-código-qr)
+- [TicketBAI en el País Vasco](#ticketbai-en-el-país-vasco)
 - [Correspondencias](#correspondencias)
 - [Lo que ZeRechnung no hace](#lo-que-zerechnung-no-hace)
 - [Para saber más](#para-saber-más)
@@ -27,7 +29,7 @@ Desde el 15 de enero de 2015, los proveedores de las administraciones públicas 
 
 Facturae 3.2.2 es la versión vigente, y las versiones 3.2 y 3.2.1 se siguen recibiendo. La factura entre empresas sigue el modelo EN 16931 en una de cuatro sintaxis, UBL, CII, EDIFACT o Facturae (Real Decreto 238/2026, art. 7.1); la solución pública y gratuita de la AEAT usa UBL. VERI\*FACTU, los sistemas informáticos de facturación (Real Decreto 1007/2023), es otro proyecto: sus fechas legales son hoy el 01/01/2027 para las sociedades y el 01/07/2027 para los demás, y el Gobierno anunció el 05/10/2026 un aplazamiento a octubre de 2028, todavía no publicado. Fuentes y fechas en [[Normes européennes par pays|Normes-européennes-par-pays#espagne-es]] (en francés).
 
-ZeRechnung prepara la factura, la firma en XAdES-EPES según la política de firma de Facturae y comprueba las que recibes, firma incluida. El envío a FACe o a tu plataforma corre de tu cuenta o de tu proveedor.
+ZeRechnung prepara la factura, la firma en XAdES-EPES según la política de firma de Facturae y comprueba las que recibes, firma incluida. También lee y escribe el UBL de la solución pública de la AEAT con sus términos españoles, los registros VERI\*FACTU y los ficheros TicketBAI de Álava, Bizkaia y Gipuzkoa. El envío a FACe, a tu plataforma, a la AEAT o a tu diputación foral corre de tu cuenta o de tu proveedor.
 
 El paquete `facturae` llegó a la rama `main` después de la versión v0.1.0: mientras no se publique una versión nueva, instala ZeRechnung desde `main`.
 
@@ -484,6 +486,42 @@ error [syntax] XSD-TYPE: IssueDate: value "20/11/2026" is not a valid xs:date (/
 error [syntax] FE-01: invalid date "20/11/2026": parsing time "20/11/2026" as "2006-01-02": cannot parse "20/11/2026" as "2006" (/fe:Facturae/Invoices/Invoice/InvoiceIssueData/IssueDate, line 122)
 ```
 
+## UBL de la solución pública de la AEAT
+
+La solución pública y gratuita de facturación electrónica de la AEAT recibe el UBL del anexo I de la Orden HAC/1028/2026: una extensión de EN 16931:2026 con términos españoles, BT-ES y BG-ES. Cuando el identificador de especificación (BT-24) contiene `#conformant#urn:aeat.es:spfe:1.0.0:extended` (`invoice.SPFEExtension`; el identificador del anexo es `invoice.URNSPFE`), `ubl.Parse` lee esos términos y `ubl.Marshal` los escribe, en los mismos bloques que Facturae cuando el sentido es el mismo:
+
+| Término del anexo | En el UBL | Campo ZeRechnung |
+|---|---|---|
+| Indicador de copia (BT-ES-1) | `cbc:CopyIndicator`, siempre escrito | `CopyIndicator` |
+| Fecha de pago (BT-ES-2) | `cac:PrepaidPayment/cbc:PaidDate` | `Spain.PaymentDate` |
+| Facturación por tercero (BG-ES-1, BT-ES-3 a 5) | `cac:ServiceProviderParty` del vendedor | `Spain.ThirdParty`, el mismo campo que en Facturae |
+| Impuesto de un descuento o cargo (BG-ES-2, BT-ES-6 a 9; BT-ES-22 en las líneas) | `cac:AllowanceCharge/cac:TaxTotal` | `AllowanceCharge.Spain` |
+| Retenciones (BT-ES-17, BG-ES-4, BT-ES-18 a 21) | `cac:WithholdingTaxTotal` | `Spain.Withholdings`, con su concepto |
+| Propiedad y claves de régimen de la línea (BT-ES-23, BT-ES-24) | `cac:AdditionalItemProperty` RCAT y REGI | `Line.Spain.Property`, `Line.Spain.Regimes` |
+| QR de VERI\*FACTU (BT-ES-25) | `cac:AdditionalDocumentReference` QR | `Spain.QR`, `Spain.QRType` |
+| Autorizaciones (BT-ES-26) | `cac:AdditionalDocumentReference` AUT | `Spain.Authorizations` |
+| Rectificación (BT-ES-27 a 29) | `cac:AdditionalDocumentReference` RECT:TIPO, RECT:MODALIDAD, RECT:IMPORTES | `Spain.Rectification` |
+
+```go
+inv := &invoice.Invoice{
+	SpecificationID: invoice.URNSPFE, // BT-23 vale invoice.ProcessSPFE por defecto
+	Number:          "SPFE-1",
+	Seller:          invoice.Party{Name: "Vendedor SL", TaxRegistrationID: "B00000034"},
+	Lines: []invoice.Line{{ID: "1", Item: invoice.Item{Name: "Servicio"},
+		Spain: &invoice.SpainLine{Regimes: []invoice.SpainRegime{{Tax: "IVA", Code: "01"}}}}},
+	Spain: &invoice.Spain{QR: url, QRType: "VERIFACTU"}, // la URL de verifactu.QR
+	// ...
+}
+out, err := ubl.Marshal(inv, &ubl.MarshalOptions{Strict: true})
+```
+
+- El NIF del vendedor, del comprador y del tercero se escribe en el esquema local del anexo (`cbc:CompanyID schemeID="FC"`, `cac:TaxScheme/cbc:ID` LOC) y se lee en `Party.TaxRegistrationID`.
+- El QR (BT-ES-25) es la URL que construye `verifactu.QR` y que comprueba `verifactu.ParseQR` (ver [Registros VERI\*FACTU y código QR](#registros-verifactu-y-código-qr)).
+- Escrita con otro identificador, o con `cii.Marshal`, la factura pierde estos términos, y `Strict` los señala. `facturae.Marshal` conserva el tercero y las retenciones y señala lo demás. Una nota de crédito no tiene `cac:PrepaidPayment` ni `cac:WithholdingTaxTotal` en el esquema UBL: ahí la fecha de pago y las retenciones se señalan como perdidas.
+- El anexo toma UBL 2.5 como referencia, y las validaciones de la AEAT (versión 0.1.1 del 24/11/2026) admiten también UBL 2.1, que es lo que escribe `ubl.Marshal`. Los suplidos (BG-34, con BT-ES-10, 11, 15, 16 y BG-ES-3, `cac:CollectionInvoiceLine`), que solo existen en UBL 2.5, se conservan como extensiones al leer y no se escriben.
+- Donde el anexo publicado en el BOE y la documentación de la AEAT difieren (el tipo de proceso BT-23, la ruta de BT-ES-5), ZeRechnung sigue a la AEAT y su factura de ejemplo, que lee.
+- Estas facturas reciben `EN16931-EDITION-01` y ninguna otra regla: las reglas de negocio de la AEAT (versión 0.1 del 19/11/2026) son un borrador, y la AEAT no publica XSD, schematron ni la comprobación del NIF.
+
 ## Registros VERI\*FACTU y código QR
 
 Los sistemas informáticos de facturación (Real Decreto 1007/2023) generan un registro por cada factura que emiten (`Alta`) o anulan (`Anulacion`), encadenan cada registro con el anterior por su huella SHA-256 e imprimen en la factura un código QR cuya URL permite al destinatario cotejarla con la AEAT (Orden HAC/1177/2024). El paquete `verifactu` escribe, lee y comprueba los registros según los diseños de la AEAT (`SuministroInformacion.xsd` y `SuministroLR.xsd`, versión 1.0), calcula y comprueba sus huellas, y construye y comprueba el código QR.
@@ -504,6 +542,36 @@ q, err := verifactu.ParseQR(url) // cada parámetro que incumple la especificaci
 
 La huella sigue la especificación de la AEAT del 27/08/2024 (versión 0.1.2) y el código QR la del 10/12/2025 (versión 0.5.0). `Verify` calcula la huella de un registro recibido sobre el texto de sus importes y de su fecha y hora tal como están escritos, y admite un minuto de desfase entre registros (art. 7 de la Orden). Colocar el símbolo en la factura, con los textos `Heading` y `Legend`, corre de cuenta del programa de facturación.
 
+## TicketBAI en el País Vasco
+
+En Álava, Bizkaia y Gipuzkoa, el programa de facturación genera un fichero por cada factura antes de expedirla (`Invoice`, el fichero de alta) o de anularla (`Cancellation`), lo encadena con el de la factura anterior, lo firma en XAdES-EPES según la política de firma del territorio e imprime en la factura el código TicketBAI y un código QR que llevan al servicio de la diputación foral. El paquete `ticketbai` escribe, lee y comprueba los ficheros según los esquemas 1.2.2, los mismos en los tres territorios, los encadena y los firma, verifica sus firmas, y construye y comprueba el código TicketBAI y el código QR. `Territory` (`ticketbai.Araba`, `ticketbai.Bizkaia`, `ticketbai.Gipuzkoa`) recoge lo que cambia de un territorio a otro.
+
+```go
+err := inv.Chain(anterior)             // serie, número, fecha y 100 primeros caracteres de la firma de la factura anterior
+err = inv.Check()                      // los valores que los esquemas no admiten
+doc, err := ticketbai.Marshal(inv, nil)
+firmado, err := ticketbai.Sign(doc, &ticketbai.SignOptions{Territory: ticketbai.Gipuzkoa, Signer: clave, Chain: certs})
+f, err := ticketbai.Parse(firmado)     // relee el valor de la firma
+id, err := f.(*ticketbai.Invoice).Identifier() // TBAI-NIF-DDMMAA-firma-CRC, 39 caracteres
+qr, err := f.(*ticketbai.Invoice).QR(ticketbai.Gipuzkoa)
+sym, err := qr.Symbol()                // nivel M, entre 30 y 40 mm, bajo el código TicketBAI
+
+// Al recibirlos: la firma, la política del territorio, la cadena, el código QR.
+s, err := ticketbai.ReadSignature(firmado)
+err = s.Check(ticketbai.Gipuzkoa)
+err = ticketbai.VerifyChain(facturas...)
+q, err := ticketbai.ParseQR(url)       // la URL del territorio, el código TicketBAI y el CRC-8
+```
+
+| | Álava | Bizkaia | Gipuzkoa |
+|---|---|---|---|
+| URL del QR | `ticketbai.araba.eus/tbai/qrtbai/` | `batuz.eus/QRTBAI/` | `tbai.egoitza.gipuzkoa.eus/qr/` |
+| URL del QR en pruebas | `pruebas-ticketbai.araba.eus/tbai/qrtbai/` | ninguna | `tbai.prep.gipuzkoa.eus/qr/` |
+| Claves de firma | solo RSA de más de 1024 bits | RSA o ECDSA | RSA o ECDSA |
+| Envío (fuera de ZeRechnung) | servicios web | LROE de Batuz, que envuelve los ficheros | servicios web |
+
+La firma sigue la política vigente del territorio: Álava, la de 2022, y también la huella anterior, que llevan sus ejemplos; Bizkaia, la versión 1.2 de sus especificaciones (Orden Foral 601/2025); Gipuzkoa, la versión 1.2 del 19/02/2026. El código TicketBAI y el QR siguen el anexo V de las órdenes forales (Orden Foral 802/2021 de Álava, 1482/2020 de Bizkaia, 521/2020 de Gipuzkoa), con su CRC-8. Los ejemplos oficiales de Álava y de Gipuzkoa se leen, se comprueban y se reescriben idénticos, salvo el valor de la firma; las firmas de los de Álava se verifican, las de Gipuzkoa no, porque esos ficheros se modificaron después de firmarlos.
+
 ## Correspondencias
 
 | En tu factura | Término EN 16931 | Campo ZeRechnung |
@@ -518,7 +586,10 @@ La huella sigue la especificación de la AEAT del 27/08/2024 (versión 0.1.2) y 
 | Referencia del contrato / del pedido | BT-12 / BT-13 | `ContractReference` / `PurchaseOrderReference` |
 | IVA, IGIC, IPSI | BG-23 (categorías S, Z, E, O; L para el IGIC, M para el IPSI) | `VATBreakdown` |
 | Recargo de equivalencia | — | `VATBreakdown.Spain.SurchargeRate`, `SurchargeAmount` |
-| Retención del IRPF | — | `Spain.Withholdings` (tipo 04), `Line.Spain.Withholdings` |
+| Retención del IRPF | — (BG-ES-4 en el UBL de la AEAT) | `Spain.Withholdings` (tipo 04), `Line.Spain.Withholdings` |
+| Facturación por tercero | — (BG-ES-1 en el UBL de la AEAT) | `Spain.ThirdParty` |
+| Clave de régimen del IVA | — (BT-ES-24 en el UBL de la AEAT) | `Line.Spain.Regimes` |
+| QR de VERI\*FACTU | — (BT-ES-25 en el UBL de la AEAT) | `Spain.QR` |
 | Anticipos | BT-113 | `Totals.PaidAmount`, `Spain.PaymentsOnAccount` |
 | Importe del vencimiento | — (BT-115 no descuenta las retenciones) | `PaymentMeans.Spain.Amount` |
 | Forma de pago (04 transferencia, 02 domiciliación…) | BT-81 | `PaymentMeans.TypeCode` (30 o 58, 49…) |
@@ -527,13 +598,14 @@ La huella sigue la especificación de la AEAT del 27/08/2024 (versión 0.1.2) y 
 
 ## Lo que ZeRechnung no hace
 
-- No envía las facturas a FACe, a las plataformas privadas ni a la solución pública de la AEAT, y no gestiona los estados de la factura.
+- No envía las facturas a FACe, a las plataformas privadas ni a la solución pública de la AEAT, ni los ficheros TicketBAI a las diputaciones forales, y no gestiona los estados de la factura.
 - No escribe el formato XAdES-X-L de la política de firma (sello de tiempo y datos de validación), no incluye la lista de confianza española y no consulta @firma: la confianza y la revocación se comprueban con las raíces, las CRL y las respuestas OCSP que le das.
 - No aplica reglas españolas: las de la AEAT son todavía un borrador sin códigos de error, y la comprobación del NIF no está publicada. Facturae se comprueba con su esquema XSD y con FE-01; las reglas EN 16931 se aplican a su versión UBL o CII. El contenido de los elementos `Extensions` no se comprueba, y el de `ds:Signature` solo con `facturae.VerifySignature` o el juego `FACe`.
-- No escribe todavía el UBL de la solución pública de la AEAT (anexo I de la Orden HAC/1028/2026): `ubl.Marshal` escribe UBL 2.1 según EN 16931:2017, sin los elementos españoles BT-ES y BG-ES (retenciones, tercero emisor, clave de régimen, rectificación, QR de VERI\*FACTU), aunque los bloques `invoice.Spain` llevan ya la mayoría de esos datos.
+- Del UBL de la solución pública de la AEAT, `ubl.Marshal` escribe UBL 2.1, no UBL 2.5: no escribe los suplidos (BG-34, BG-ES-3), que solo existen en UBL 2.5, y deja los términos EN 16931 en la vinculación de la edición de 2017. No aplica las reglas de negocio de la AEAT, todavía un borrador.
 - No hay una correspondencia oficial entre Facturae y EN 16931: ZeRechnung sigue la suya, y otra herramienta puede hacer otras elecciones.
 - No envía los registros VERI\*FACTU a la AEAT, no los firma en XAdES (sistemas que no son VERI\*FACTU, art. 14 de la Orden HAC/1177/2024), no lleva el registro de eventos ni rellena un registro a partir de una factura `invoice.Invoice`, y no aplica las validaciones de negocio de la AEAT.
-- No trata EDIFACT, TicketBAI ni el SII. `facturae.Marshal` escribe una factura por fichero.
+- De TicketBAI, no comprueba las validaciones de los territorios entre valores (el total frente al desglose, la dirección del destinatario que exige Gipuzkoa) ni la letra del NIF, deja la confianza en el certificado y su revocación a tu cargo, y no rellena un fichero a partir de una factura `invoice.Invoice`.
+- No trata EDIFACT ni el SII. `facturae.Marshal` escribe una factura por fichero.
 - Las limitaciones comunes a todos los países están en [[Coverage and accuracy|Coverage-and-accuracy#limitations]] (en inglés).
 
 ## Para saber más
@@ -543,5 +615,6 @@ La huella sigue la especificación de la AEAT del 27/08/2024 (versión 0.1.2) y 
 - [FACe, punto general de entrada de facturas electrónicas](https://proveedores.face.gob.es/es)
 - [BOE, Ley 25/2013, de impulso de la factura electrónica](https://www.boe.es/buscar/act.php?id=BOE-A-2013-13722)
 - [BOE, Real Decreto 238/2026](https://www.boe.es/eli/es/rd/2026/03/25/238) y [Orden HAC/1028/2026](https://www.boe.es/eli/es/o/2026/10/02/hac1028)
-- [AEAT, solución pública de facturación electrónica](https://sede.agenciatributaria.gob.es/Sede/todas-noticias/2026/octubre/7/solucion-publica-facturacion-electronica.html)
+- [AEAT, solución pública de facturación electrónica](https://sede.agenciatributaria.gob.es/Sede/todas-noticias/2026/octubre/7/solucion-publica-facturacion-electronica.html) y [BOE, anexo I de la Orden HAC/1028/2026](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-20587)
+- TicketBAI: [Diputación Foral de Gipuzkoa](https://www.gipuzkoa.eus/es/web/ogasuna/ticketbai), [Diputación Foral de Álava](https://web.araba.eus/es/hacienda/ticketbai), [Batuz (Bizkaia)](https://www.batuz.eus/)
 - En este wiki: [[Reading invoices|Reading-invoices]] y [[Validating invoices|Validating-invoices]] (en inglés), las otras [[guías por país|Guides-par-pays]].
