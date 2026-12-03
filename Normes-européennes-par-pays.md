@@ -272,6 +272,7 @@ B2G fédéral obligatoire depuis 2014, en ebInterface ou en UBL Peppol. Pas d'ob
 | UBL 2.1, Peppol BIS Billing 3.0 | B2G | en vigueur | — | [e-rechnung.gv.at, UBL](https://www.erechnung.gv.at/erb/de_AT/tec_formats_ubl) |
 
 - Aucun projet d'obligation B2B trouvé. La WKO évoque une future déclaration fiscale via Peppol, sans date.
+- ebInterface 4.3 à 6.1 : ZeRechnung les lit, écrit la 6.1 et valide chaque document contre le XSD de sa version (paquet `ebinterface`) ; la 7.0 n'est pas encore publiée, et la transmission à e-Rechnung.gv.at reste au logiciel de l'appelant ([PR #181](https://github.com/ritoon/zerechnung/pull/181)).
 
 ### Suisse (CH)
 
@@ -741,7 +742,7 @@ Plateforme nationale e-Factura du Service fiscal d'État (SFS), obligatoire dans
 
 ## 11. Ce que cela implique pour ZeRechnung
 
-ZeRechnung valide le CII (Factur-X, ZUGFeRD, XRechnung) et l'UBL 2.1, dont les CIUS néerlandaise, italienne, portugaise, roumaine et croate et les exigences slovaques de l'eFaktúra, lit, écrit et valide FatturaPA et Facturae, écrit, lit et contrôle les registres VERI\*FACTU, et, pour la réforme française, les rapports d'e-reporting et les statuts du cycle de vie (CDAR). Le tableau place les formats de cette page face aux jeux de règles de la branche `main`, détaillés sur [[Ce que valide ZeRechnung|Ce-que-valide-ZeRechnung]].
+ZeRechnung valide le CII (Factur-X, ZUGFeRD, XRechnung) et l'UBL 2.1, dont les CIUS néerlandaise, italienne, portugaise, roumaine et croate et les exigences slovaques de l'eFaktúra, lit, écrit et valide FatturaPA, Facturae et ebInterface, écrit, lit et contrôle les registres VERI\*FACTU, et, pour la réforme française, les rapports d'e-reporting et les statuts du cycle de vie (CDAR). Le tableau place les formats de cette page face aux jeux de règles de la branche `main`, détaillés sur [[Ce que valide ZeRechnung|Ce-que-valide-ZeRechnung]].
 
 | Cas | Pays et formats | Dans ZeRechnung |
 |---|---|---|
@@ -761,11 +762,12 @@ ZeRechnung valide le CII (Factur-X, ZUGFeRD, XRechnung) et l'UBL 2.1, dont les C
 | CIUS-IT, en UBL ou CII | Italie (B2G) | jeu `Italy` (*Regole tecniche* 2.7, appendices 2 et 3 : règles CIUS-IT et extensions EXT-IT de la facture domestique en UBL) |
 | FatturaPA 1.2 (FPA12, FPR12) | Italie (B2G, B2B, B2C) | paquet `fatturapa` : lecture et écriture ; jeu `Schema` : XSD FatturaPA 1.2.4 ; contrôles du SDI sur le contenu qui ne demandent aucune de ses données (00300 à 00476) ; converti en UBL, le jeu `Italy` s'applique, règles des extensions EXT-IT comprises, et `ubl.Marshal` porte dans ces extensions les données FatturaPA que l'annexe 4.2 leur fait correspondre |
 | Facturae 3.2, 3.2.1 et 3.2.2 | Espagne (B2G sur FACe, B2B) | paquet `facturae` : lecture des trois versions et écriture en 3.2.2, avec une correspondance EN 16931 propre au paquet ; jeu `Schema` : XSD de la version du document ; converti en UBL ou en CII, le jeu `EN16931` s'applique ; signature XAdES-EPES selon la politique de signature de Facturae v3.1 (`facturae.Sign`, `facturae.VerifySignature`, jeu `FACe`) ; pas de règles espagnoles, celles de l'AEAT n'étant qu'un brouillon |
+| ebInterface 4.3, 5.0, 6.0 et 6.1 | Autriche (B2G fédéral sur e-Rechnung.gv.at ; B2B volontaire) | paquet `ebinterface` : lecture des quatre versions et écriture en 6.1, avec la correspondance EN 16931 d'AUSTRIAPRO ; jeu `Schema` : XSD de la version du document ; converti en UBL ou en CII, le jeu `EN16931` s'applique ; la 7.0, pas encore publiée, n'est pas reconnue ([PR #181](https://github.com/ritoon/zerechnung/pull/181)) |
 | Rapports d'e-reporting (flux 10) | France (transactions internationales et B2C, paiements des prestations de services) | paquet `ereporting`, lecture et écriture des rapports de transactions et de paiements ; jeu `Schema` : XSD du flux 10 de France_RFE 1.4.0.04 et valeurs lisibles (ER-01) ; les 150 règles du schematron `Flux10.sch` du PPF, quels que soient les jeux ([PR #171](https://github.com/ritoon/zerechnung/pull/171)) ; transmission par la plateforme agréée |
 | Statuts du cycle de vie de la réforme française (CDAR D22B) | France (B2B) | paquet `cdar` : lecture, écriture, statuts 200 Déposée et 213 Rejetée construits ; jeu `Schema` : XSD CDAR D22B de France_RFE 1.4.0.04 ; règles BR-FR-CDV, quels que soient les jeux ; échange des statuts par les plateformes agréées ; mode plateforme agréée : `validate.Options.Platform`, et motifs du statut 213 tirés des constats par `cdar.RejectReason` ([PR #179](https://github.com/ritoon/zerechnung/pull/179)) |
 | EN 16931 en UBL ou en CII, sans règles nationales | Espagne (B2B en UBL ou CII entre plateformes privées ; l'UBL de la solution publique suit EN 16931:2026 et n'est pas encore écrit), Bulgarie (projet), Chypre, Malte, Liechtenstein ; B2G de l'Estonie, de la Hongrie et de la Tchéquie | jeu `EN16931` (artefacts CEN 1.3.17) |
 | CIUS nationale d'EN 16931 en UBL ou CII, non implémentée | CIUS serbe | les règles EN 16931 s'appliquent, pas les règles nationales |
-| Format national hors UBL 2.1 et CII | KSeF FA(3), Online Számla, ISDOC, ebInterface, Finvoice, TEAPPSXML, OIOUBL (UBL 2.0), e-SLOG, UBL-TR, e-Factura moldave | hors périmètre |
+| Format national hors UBL 2.1 et CII | KSeF FA(3), Online Számla, ISDOC, Finvoice, TEAPPSXML, OIOUBL (UBL 2.0), e-SLOG, UBL-TR, e-Factura moldave | hors périmètre |
 
 EN 16931-1:2026 et les liaisons CEN/TS 16931-3-2 et 3-3 de 2026 entraîneront de nouveaux artefacts de validation, dont dépendent aussi XRechnung 4.0, ebInterface 7.0, Nemhandel Faktura (4) et la prochaine version de Factur-X. La durée pendant laquelle l'édition 2017 restera admise n'est pas encore publiée.
 

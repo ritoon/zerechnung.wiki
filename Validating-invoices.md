@@ -8,6 +8,7 @@ How ZeRechnung validates invoices, which rules apply when, and how to pick them.
 - [UBL invoices](#ubl-invoices)
 - [FatturaPA documents](#fatturapa-documents)
 - [Facturae documents](#facturae-documents)
+- [ebInterface documents](#ebinterface-documents)
 - [E-reporting reports (France)](#e-reporting-reports-france)
 - [CDAR statuses (France)](#cdar-statuses-france)
 - [Factur-X or CEN rules](#factur-x-or-cen-rules)
@@ -154,6 +155,12 @@ report := validate.XML(signed, &validate.Options{
 ```
 
 `validate.Tree` does not keep what the signature covers: it only reports a missing signature. `zerechnung validate -face` applies the set, with `-roots` for the trusted roots; the server takes `rules=face`. See [[Reading invoices|Reading-invoices#signed-facturae-files]] for `facturae.ReadSignature` and `facturae.VerifySignature`.
+
+## ebInterface documents
+
+`validate.XML` recognises an ebInterface invoice (root element `Invoice` in the namespace of version 4.3, 5.0, 6.0 or 6.1) and checks it against the schema of its version, published by AUSTRIAPRO, with the same XSD-* rules as CII and UBL (the `Schema` set): the four schemas are compiled into Go tables, with their `fractionDigits` and `totalDigits` facets and the qualified attributes of version 4.3 ([PR #181](https://github.com/ritoon/zerechnung/pull/181)). The XML signature of version 4.3, the extensions and the content of the `Custom` elements are not checked. EB-01 reports a value the `ebinterface` package cannot read (amount, rate, quantity, date) or amounts in accounting currency given in several currencies.
+
+ebInterface is not a syntax of EN 16931: the other sets do not apply, which the warning EB-02 says whatever the sets. To apply the EN 16931 rules, read the document with `ebinterface.Parse` and validate the UBL or CII that `ubl.Marshal` or `cii.Marshal` writes, following the mapping of AUSTRIAPRO. The taxes other than VAT (`OtherTax`) are part of the total of ebInterface, not of EN 16931, so an invoice that has some breaks the EN 16931 rules on the totals once converted. ebInterface 7.0 is not recognised yet. `zerechnung validate` prints `Format: ebInterface 6.1` instead of a profile.
 
 ## E-reporting reports (France)
 
@@ -495,4 +502,4 @@ zerechnung validate [-fr] [-de] [-peppol] [-nl] [-it] [-pt] [-ro] [-sk] [-hr] [-
 zerechnung rules [-fr] [-de] [-choruspro] [-peppol] [-nl] [-it] [-pt] [-ro] [-sk] [-hr] [-face]
 ```
 
-`validate` accepts a PDF, a CII, UBL, FatturaPA or Facturae XML file, a French e-reporting report or a French CDAR status. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`, `-it`, `-pt`, `-ro`, `-sk`, `-hr`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol or Peppol Self-Billing invoice, BR-NL from an NLCIUS invoice, BR-IT from a CIUS-IT invoice, the CIUS-PT rules from a CIUS-PT invoice, the CIUS-RO rules from a CIUS-RO invoice or the CIUS-HR rules from a CIUS-HR invoice. `-profile` validates against a profile instead of the one declared in BT-24: `minimum`, `basicwl`, `basic`, `en16931`, `extended`, `xrechnung`, `extended-ctc-fr`, `peppol`, `peppol-self-billing`, `nlcius`, `cius-it`, `cius-pt`, `cius-ro` or `cius-hr`. `-platform` validates as an approved platform of the French reform (see [France: approved platform mode](#france-approved-platform-mode)). `-json` prints the report as JSON. `rules` lists the rules of the selected sets. `-face` requires and checks the signature of a Facturae document, and `validate` describes that signature in any case (`Signature:` line).
+`validate` accepts a PDF, a CII, UBL, FatturaPA, Facturae or ebInterface XML file, a French e-reporting report or a French CDAR status. It exits with code 1 when the invoice has errors, so you can use it in CI. The rule options (`-fr`, `-de`, `-choruspro`, `-peppol`, `-nl`, `-it`, `-pt`, `-ro`, `-sk`, `-hr`) add to the default rules. They never remove BR-DE from an XRECHNUNG invoice, Peppol from a Peppol or Peppol Self-Billing invoice, BR-NL from an NLCIUS invoice, BR-IT from a CIUS-IT invoice, the CIUS-PT rules from a CIUS-PT invoice, the CIUS-RO rules from a CIUS-RO invoice or the CIUS-HR rules from a CIUS-HR invoice. `-profile` validates against a profile instead of the one declared in BT-24: `minimum`, `basicwl`, `basic`, `en16931`, `extended`, `xrechnung`, `extended-ctc-fr`, `peppol`, `peppol-self-billing`, `nlcius`, `cius-it`, `cius-pt`, `cius-ro` or `cius-hr`. `-platform` validates as an approved platform of the French reform (see [France: approved platform mode](#france-approved-platform-mode)). `-json` prints the report as JSON. `rules` lists the rules of the selected sets. `-face` requires and checks the signature of a Facturae document, and `validate` describes that signature in any case (`Signature:` line).

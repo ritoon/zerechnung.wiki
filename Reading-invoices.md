@@ -1,4 +1,4 @@
-How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML, FatturaPA XML, Facturae XML and old ZUGFeRD 1.0 files.
+How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML, FatturaPA XML, Facturae XML, ebInterface XML and old ZUGFeRD 1.0 files.
 
 ## Contents
 
@@ -10,6 +10,7 @@ How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL 
 - [UBL](#ubl)
 - [FatturaPA](#fatturapa)
 - [Facturae](#facturae)
+- [ebInterface](#ebinterface)
 - [ZUGFeRD 1.0](#zugferd-10)
 - [E-reporting reports (France)](#e-reporting-reports-france)
 - [CDAR statuses (France)](#cdar-statuses-france)
@@ -47,6 +48,7 @@ inv, err := cii.Parse(xml) // CII, ZUGFeRD 1.0 included
 inv, err := ubl.Parse(xml) // UBL 2.1 Invoice or CreditNote
 inv, err := fatturapa.Parse(xml) // FatturaPA 1.2 (Italy)
 inv, err := facturae.Parse(xml)  // Facturae 3.2, 3.2.1 or 3.2.2 (Spain)
+inv, err := ebinterface.Parse(xml) // ebInterface 4.3, 5.0, 6.0 or 6.1 (Austria)
 ```
 
 `zerechnung.DetectProfile(xml)` returns the profile a CII invoice declares in BT-24, without building the model.
@@ -65,7 +67,7 @@ inv, report, att, err := zerechnung.ReadAndCheck(pdf, &validate.Options{Auto: tr
 
 The invoice and the error are those of `Read`, the report and the attachment those of `Check`. A PDF without an invoice, encrypted, or whose XML cannot be read gives the error of `Read` and the report that says why; only a PDF that cannot be read at all gives no report. `Checker.ReadAndCheck` does the same with the font cache of a `Checker` (see [[Validating invoices|Validating-invoices#checking-many-pdfs]]).
 
-For an XML file, `validate.Parse(xml, opts)` gives the report of `validate.XML` and the invoice and error of the `Parse` function of its syntax (`cii`, `ubl`, `fatturapa` or `facturae`; the first document of a FatturaPA or Facturae batch), or `validate.ErrNotInvoice` for another root element:
+For an XML file, `validate.Parse(xml, opts)` gives the report of `validate.XML` and the invoice and error of the `Parse` function of its syntax (`cii`, `ubl`, `fatturapa`, `facturae` or `ebinterface`; the first document of a FatturaPA or Facturae batch), or `validate.ErrNotInvoice` for another root element:
 
 ```go
 inv, report, err := validate.Parse(xml, &validate.Options{Auto: true})
@@ -254,6 +256,23 @@ signed, err := facturae.Sign(xml, &facturae.SignOptions{Signer: key, Chain: []*x
 `Sign` writes the basic format of the policy: signing time, signing certificate, policy, role (from `InvoiceIssuerType`, `emisor` by default) and a signed `ds:KeyInfo`, with RSA, RSA-PSS or ECDSA and SHA-256. The key is a `crypto.Signer`, so it can stay in a smart card, an HSM or a remote signing service. The second format of the policy, XAdES-X-L (time-stamp and validation data), is not written. Any change to a signed document breaks its signature, writing it again with `facturae.Marshal` included: sign the final document. `zerechnung validate` describes the signature of a Facturae document (`Signature:` line, `signature` field with `-json`).
 
 `validate.XML` and `zerechnung validate` check a Facturae document against the XSD of its version and the readability of its values (see [[Validating invoices|Validating-invoices#facturae-documents]]). The EN 16931 rules apply once the invoice is written in UBL or CII.
+
+## ebInterface
+
+`ebinterface.Parse` reads ebInterface 4.3, 5.0, 6.0 and 6.1, the Austrian format of AUSTRIAPRO that the federal administration receives through e-Rechnung.gv.at, into the same `invoice.Invoice` model, and `ebinterface.Marshal` writes version 6.1 ([PR #181](https://github.com/ritoon/zerechnung/pull/181)):
+
+```go
+inv, err := ebinterface.Parse(xml)  // the version comes from the namespace of the root (ebinterface.Version)
+ciiXML, err := cii.Marshal(inv, nil) // the EN 16931 rules apply to the CII or UBL written from it
+out, err := ebinterface.Marshal(inv, &ebinterface.MarshalOptions{Strict: true}) // *LossError for what ebInterface cannot carry
+```
+
+- The mapping to EN 16931 follows the one AUSTRIAPRO publishes (*Business Terms - Mapping ebInterface5p0*, version 1.1), listed in the package documentation (section *Mapping*): `DocumentType` gives BT-3 (Invoice and FinalSettlement 380, CreditMemo and SubsequentCredit 381, InvoiceForAdvancePayment 386, SelfBilling 389...), the order reference of the recipient gives BT-10, the payment methods give SEPA credit transfer, SEPA direct debit or payment card, and `BelowTheLineItem` (6.1) gives BG-34.
+- What has no EN 16931 term goes to the national blocks `inv.Austria`, `Party.Austria` and `DocumentReference.Austria`: discounts for early payment (Skonto), taxes other than VAT (`OtherTax`), descriptions before and after the lines, `NoPayment`, the direct debit type, the further identifiers and the accounting area of the parties. `cii.Marshal` and `ubl.Marshal` report them as lost in strict mode.
+- An invoice read from version 6.1 is written back as it was read; one read from an older version is written in 6.1. Reading is as tolerant as for CII: any namespace prefix, unknown elements kept as extensions, malformed values reported with their path and line; the qualified attributes of version 4.3 are read with or without their prefix.
+- The taxes other than VAT are part of the total of ebInterface, not of EN 16931: an invoice that has some breaks the EN 16931 rules on the totals once written in UBL or CII.
+- ebInterface 7.0 is not supported: `Parse` returns `ebinterface.ErrNotEbInterface` for a document of its namespace. The XML signature of version 4.3 is not read, and the transmission to e-Rechnung.gv.at is out of scope.
+- `validate.XML` and `zerechnung validate` check an ebInterface document against the XSD of its version (see [[Validating invoices|Validating-invoices#ebinterface-documents]]), and `zerechnung json` reads it.
 
 ## ZUGFeRD 1.0
 

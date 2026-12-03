@@ -23,6 +23,7 @@ The validation rules are rewritten in Go from the official artefacts, which are 
 | CIUS-RO schematron of ANAF (validation artefacts `ro16931-ubl-1.0.9.zip` of the Romanian ministry of finance, as kept by phax/phive-rules), reproduced in `internal/rules/ro/rules_gen.go` | 1.0.9 (2024-06-05) | EUPL-1.2 according to the NOTICE of phax/phive-rules |
 | CIUS-HR and EXT-HR 2025 schematron of the Porezna uprava (`HRUBLSchematron_13032026-2.zip`, document 197 of porezna.gov.hr), reproduced in `internal/rules/hr/rules_gen.go` | 1.0.0 (2026-03-13) | no license stated |
 | XSD schema of the Croatian UBL extension `HRExtensionAggregateComponents-1` (package `UBL2.1 eRačun.zip` of the Porezna uprava, document 198), compiled into `internal/schema/ubl_tables_gen.go` | 2026-04-15 | no license stated |
+| ebInterface XML schemas 4.3, 5.0, 6.0 and 6.1 (AUSTRIAPRO, [austriapro/ebinterface-standards](https://github.com/austriapro/ebinterface-standards)), compiled into `internal/schema/ebinterface_tables_gen.go`; the official examples are not copied | commit `f7e4e4e` (6.1 of 2022-06-25) | no license stated in the repository |
 
 ## Test files
 
