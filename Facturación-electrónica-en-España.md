@@ -12,6 +12,7 @@ Desde el 15 de enero de 2015, los proveedores de las administraciones públicas 
 - [Qué señalan los controles](#qué-señalan-los-controles)
 - [Recibir una factura](#recibir-una-factura)
 - [Línea de comandos](#línea-de-comandos)
+- [Registros VERI\*FACTU y código QR](#registros-verifactu-y-código-qr)
 - [Correspondencias](#correspondencias)
 - [Lo que ZeRechnung no hace](#lo-que-zerechnung-no-hace)
 - [Para saber más](#para-saber-más)
@@ -483,6 +484,26 @@ error [syntax] XSD-TYPE: IssueDate: value "20/11/2026" is not a valid xs:date (/
 error [syntax] FE-01: invalid date "20/11/2026": parsing time "20/11/2026" as "2006-01-02": cannot parse "20/11/2026" as "2006" (/fe:Facturae/Invoices/Invoice/InvoiceIssueData/IssueDate, line 122)
 ```
 
+## Registros VERI\*FACTU y código QR
+
+Los sistemas informáticos de facturación (Real Decreto 1007/2023) generan un registro por cada factura que emiten (`Alta`) o anulan (`Anulacion`), encadenan cada registro con el anterior por su huella SHA-256 e imprimen en la factura un código QR cuya URL permite al destinatario cotejarla con la AEAT (Orden HAC/1177/2024). El paquete `verifactu` escribe, lee y comprueba los registros según los diseños de la AEAT (`SuministroInformacion.xsd` y `SuministroLR.xsd`, versión 1.0), calcula y comprueba sus huellas, y construye y comprueba el código QR.
+
+```go
+a := &verifactu.Alta{ID: verifactu.InvoiceID{Issuer: "89890001K", Number: "12345678/G33", Date: invoice.NewDate(2024, 1, 1)},
+	Type: "F1", TaxTotal: invoice.MustDecimal("12.35"), Total: invoice.MustDecimal("123.45") /* ... */}
+err := verifactu.Seal(ultimo, a)     // encadena el registro con el último del sistema y calcula su huella
+err = a.Check()                      // los valores que el esquema de la AEAT no admite
+doc, err := verifactu.Marshal(a, nil) // o MarshalBatch, RegFactuSistemaFacturacion
+sym, err := a.QR().Symbol()          // nivel M; entre 30 y 40 mm, bajo verifactu.Heading y sobre verifactu.Legend
+
+// Al recibirlos: la huella de cada registro, los enlaces de la cadena, el orden de los registros.
+lote, err := verifactu.ParseBatch(data)
+err = verifactu.Verify(lote.Records...)
+q, err := verifactu.ParseQR(url) // cada parámetro que incumple la especificación, con el código de error de la AEAT
+```
+
+La huella sigue la especificación de la AEAT del 27/08/2024 (versión 0.1.2) y el código QR la del 10/12/2025 (versión 0.5.0). `Verify` calcula la huella de un registro recibido sobre el texto de sus importes y de su fecha y hora tal como están escritos, y admite un minuto de desfase entre registros (art. 7 de la Orden). Colocar el símbolo en la factura, con los textos `Heading` y `Legend`, corre de cuenta del programa de facturación.
+
 ## Correspondencias
 
 | En tu factura | Término EN 16931 | Campo ZeRechnung |
@@ -511,7 +532,8 @@ error [syntax] FE-01: invalid date "20/11/2026": parsing time "20/11/2026" as "2
 - No aplica reglas españolas: las de la AEAT son todavía un borrador sin códigos de error, y la comprobación del NIF no está publicada. Facturae se comprueba con su esquema XSD y con FE-01; las reglas EN 16931 se aplican a su versión UBL o CII. El contenido de los elementos `Extensions` no se comprueba, y el de `ds:Signature` solo con `facturae.VerifySignature` o el juego `FACe`.
 - No escribe todavía el UBL de la solución pública de la AEAT (anexo I de la Orden HAC/1028/2026): `ubl.Marshal` escribe UBL 2.1 según EN 16931:2017, sin los elementos españoles BT-ES y BG-ES (retenciones, tercero emisor, clave de régimen, rectificación, QR de VERI\*FACTU), aunque los bloques `invoice.Spain` llevan ya la mayoría de esos datos.
 - No hay una correspondencia oficial entre Facturae y EN 16931: ZeRechnung sigue la suya, y otra herramienta puede hacer otras elecciones.
-- No trata EDIFACT, VERI\*FACTU, TicketBAI ni el SII. `facturae.Marshal` escribe una factura por fichero.
+- No envía los registros VERI\*FACTU a la AEAT, no los firma en XAdES (sistemas que no son VERI\*FACTU, art. 14 de la Orden HAC/1177/2024), no lleva el registro de eventos ni rellena un registro a partir de una factura `invoice.Invoice`, y no aplica las validaciones de negocio de la AEAT.
+- No trata EDIFACT, TicketBAI ni el SII. `facturae.Marshal` escribe una factura por fichero.
 - Las limitaciones comunes a todos los países están en [[Coverage and accuracy|Coverage-and-accuracy#limitations]] (en inglés).
 
 ## Para saber más

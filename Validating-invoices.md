@@ -23,6 +23,7 @@ How ZeRechnung validates invoices, which rules apply when, and how to pick them.
 - [eFaktúra (Slovakia)](#efaktúra-slovakia)
 - [CIUS-HR (Croatia)](#cius-hr-croatia)
 - [Swiss QR Code (Switzerland)](#swiss-qr-code-switzerland)
+- [VERI\*FACTU billing records (Spain)](#verifactu-billing-records-spain)
 - [Command line](#command-line)
 
 ## Validating a PDF or an XML file
@@ -474,6 +475,16 @@ It applies automatically when BT-24 declares the CIUS-HR (`urn:cen.eu:en16931:20
 ## Swiss QR Code (Switzerland)
 
 The Swiss QR Code of the QR-bill is not an invoice, and no rule set applies to it: `qrbill.Parse` checks a content line by line against the Swiss Implementation Guidelines QR-bill of SIX, version 2.4 or 2.3, and reports each faulty line as a `*qrbill.FieldError` named by its number and its element (see [[Reading invoices|Reading-invoices#swiss-qr-code-switzerland]]). The checks cover the line breaks and the number of lines, the lengths and the character set, the structured addresses, the amount and the currency, the IBAN or QR-IBAN of Switzerland or Liechtenstein, and the reference that goes with it: a QR reference (modulo 10 recursive) with a QR-IBAN, a Creditor Reference (ISO 11649) or none with an IBAN. Since version 2.4, the QR-IBAN and the QR reference are for invoices in CHF only; `qrbill.Guidelines23` still admits them in EUR, until November 2027.
+
+## VERI\*FACTU billing records (Spain)
+
+The billing records of the Spanish invoicing systems (Real Decreto 1007/2023) are not invoices, and no rule set applies to them: the `verifactu` package checks them itself ([PR #180](https://github.com/ritoon/zerechnung/pull/180), see [[Reading invoices|Reading-invoices#verifactu-billing-records-and-qr-code-spain]]).
+
+- `Alta.Check` and `Anulacion.Check` report what the record designs of the AEAT (`SuministroInformacion.xsd`, version 1.0) refuse: missing elements, lengths, codes, amounts. The schema is applied by hand, not compiled into the `validate` package.
+- `verifactu.Verify` checks a chain of records given in the order of their generation: the hash of each record (SHA-256, specification of the AEAT 0.1.2), the link of each record to the previous one, and the order of their times of generation, with the one-minute tolerance of article 7 of Orden HAC/1177/2024. Each fault is a `*verifactu.ChainError` that names the record. The hash of a received record is computed on its amounts and its time as written (`12.3`, a time in UTC), so a record is checked as its system hashed it.
+- `verifactu.ParseQR` and `QR.Check` check each parameter of the URL of the QR code against the specification of the AEAT 0.5.0, with the error code that the service of the AEAT returns for it (1001 to 2006).
+
+Neither the business rules of the AEAT (its error codes on reception) nor the control character of the NIF are checked.
 
 ## Command line
 

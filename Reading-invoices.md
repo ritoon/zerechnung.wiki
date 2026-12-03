@@ -15,6 +15,7 @@ How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL 
 - [CDAR statuses (France)](#cdar-statuses-france)
 - [ATCUD and QR code (Portugal)](#atcud-and-qr-code-portugal)
 - [Swiss QR Code (Switzerland)](#swiss-qr-code-switzerland)
+- [VERI\*FACTU billing records and QR code (Spain)](#verifactu-billing-records-and-qr-code-spain)
 
 ## From a PDF
 
@@ -373,3 +374,25 @@ err = sym.SVG(w, qrbill.Render(sym, 4))                     // with the Swiss cr
 - The address line of EN 16931 goes into the street, with the building number left empty, which the guidelines tolerate; set `BuildingNumber` in the result to split them.
 - `Parse` rejects example 4 of Annex A as printed: its Creditor Reference `RF720191230100405JSH0438` has wrong check digits, ISO 11649 gives `RF24…`.
 - The layout of the payment part and the receipt (210 × 105 mm, headings in the language of the invoice, perforation: Style Guide QR-bill 1.1) is left to the software of the caller; the PDF of the HTTP server does not draw it. eBill and the payment orders to the banks are out of scope.
+
+## VERI\*FACTU billing records and QR code (Spain)
+
+From 2027, the invoicing software of Spanish companies (Real Decreto 1007/2023) writes a billing record for every invoice it issues (`Alta`) or cancels (`Anulacion`), chains each record to the previous one by its SHA-256 hash and prints a QR code on the invoice, whose URL lets the buyer check it with the AEAT (Orden HAC/1177/2024). The `verifactu` package writes, reads and checks the records of the designs of the AEAT (`SuministroInformacion.xsd` and `SuministroLR.xsd`, version 1.0), computes and checks their hashes, and builds and checks the QR code ([PR #180](https://github.com/ritoon/zerechnung/pull/180)).
+
+```go
+a := &verifactu.Alta{ID: verifactu.InvoiceID{Issuer: "89890001K", Number: "12345678/G33", Date: invoice.NewDate(2024, 1, 1)},
+	Type: "F1", TaxTotal: invoice.MustDecimal("12.35"), Total: invoice.MustDecimal("123.45") /* ... */}
+err := verifactu.Seal(last, a)        // links the record to the last one of the system and computes its hash
+err = a.Check()                       // the values the schema of the AEAT refuses
+doc, err := verifactu.Marshal(a, nil) // or MarshalBatch, RegFactuSistemaFacturacion
+sym, err := a.QR().Symbol()           // level M; 30 to 40 mm wide, under verifactu.Heading and above verifactu.Legend
+
+// On reception: the hash of each record, the links of the chain, the order of the records.
+batch, err := verifactu.ParseBatch(data)
+err = verifactu.Verify(batch.Records...)
+q, err := verifactu.ParseQR(url) // each parameter that breaks the specification, with the error code of the AEAT
+```
+
+- The hash follows the specification of the AEAT of 27 August 2024 (version 0.1.2), whose three examples are reproduced by the tests; the QR code follows that of 10 December 2025 (version 0.5.0): URLs of the test and production environments, services `ValidarQR` and `ValidarQRNoVerifactu` (`QR.NoVeriFactu`), parameters encoded as `java.net.URLEncoder` does.
+- `ParseRecord` and `ParseBatch` keep the text of the amounts and of the time of generation as written, so that `Verify` computes the hash of a received record on what its system hashed.
+- Placing the symbol on the invoice, with the texts `Heading` and `Legend` (or `ShortLegend`), is left to the invoicing software. The package does not fill a record from an `invoice.Invoice`, does not send the records to the AEAT, does not sign them (the XAdES signature of the systems that are not VERI\*FACTU, article 14 of the Orden) and does not keep the register of events. TicketBAI, the SII and the UBL invoices of the public solution of the AEAT are out of scope.
