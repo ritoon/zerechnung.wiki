@@ -1,4 +1,4 @@
-How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML (the Danish OIOUBL and the UBL of the public solution of the Spanish AEAT included), FatturaPA XML, Facturae XML, ebInterface XML, Finvoice XML, Estonian e-arve XML and old ZUGFeRD 1.0 files, and the Spanish billing records and Basque TicketBAI files.
+How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML (the Danish OIOUBL and the UBL of the public solution of the Spanish AEAT included), FatturaPA XML, Facturae XML, ebInterface XML, Finvoice XML, Estonian e-arve XML, Hungarian Online Számla invoice data and old ZUGFeRD 1.0 files, and the Spanish billing records and Basque TicketBAI files.
 
 ## Contents
 
@@ -13,6 +13,7 @@ How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL 
 - [ebInterface](#ebinterface)
 - [Finvoice](#finvoice)
 - [e-arve](#e-arve)
+- [Online Számla (Hungary)](#online-számla-hungary)
 - [ZUGFeRD 1.0](#zugferd-10)
 - [E-reporting reports (France)](#e-reporting-reports-france)
 - [CDAR statuses (France)](#cdar-statuses-france)
@@ -54,6 +55,7 @@ inv, err := facturae.Parse(xml)  // Facturae 3.2, 3.2.1 or 3.2.2 (Spain)
 inv, err := ebinterface.Parse(xml) // ebInterface 4.3, 5.0, 6.0 or 6.1 (Austria)
 inv, err := finvoice.Parse(xml)    // Finvoice 3.0 or 2.01 (Finland)
 inv, err := earve.Parse(xml)       // e-arve 1.2 or 1.2.EN (Estonia); earve.ParseAll for a file of several invoices
+inv, err := onlineszamla.Parse(xml) // Online Számla 3.0 invoice data (Hungary); onlineszamla.ParseAll for data that modify several invoices
 ```
 
 `zerechnung.DetectProfile(xml)` returns the profile a CII invoice declares in BT-24, without building the model.
@@ -72,7 +74,7 @@ inv, report, att, err := zerechnung.ReadAndCheck(pdf, &validate.Options{Auto: tr
 
 The invoice and the error are those of `Read`, the report and the attachment those of `Check`. A PDF without an invoice, encrypted, or whose XML cannot be read gives the error of `Read` and the report that says why; only a PDF that cannot be read at all gives no report. `Checker.ReadAndCheck` does the same with the font cache of a `Checker` (see [[Validating invoices|Validating-invoices#checking-many-pdfs]]).
 
-For an XML file, `validate.Parse(xml, opts)` gives the report of `validate.XML` and the invoice and error of the `Parse` function of its syntax (`cii`, `ubl`, `fatturapa`, `facturae`, `ebinterface`, `finvoice` or `earve`; the first document of a FatturaPA or Facturae batch, the first invoice of an e-arve file), or `validate.ErrNotInvoice` for another root element:
+For an XML file, `validate.Parse(xml, opts)` gives the report of `validate.XML` and the invoice and error of the `Parse` function of its syntax (`cii`, `ubl`, `fatturapa`, `facturae`, `ebinterface`, `finvoice`, `earve` or `onlineszamla`; the first document of a FatturaPA or Facturae batch, the first invoice of an e-arve file or of invoice data that modify several invoices), or `validate.ErrNotInvoice` for another root element:
 
 ```go
 inv, report, err := validate.Parse(xml, &validate.Options{Auto: true})
@@ -347,6 +349,25 @@ out, err := earve.MarshalAll(invs, &earve.MarshalOptions{Strict: true}) // *Loss
 - A file of version 1.2 has no payment means code (BT-81), which the EN 16931 rules report once the invoice is written in UBL or CII.
 - The bank files of e-arve (the transport file of the banks and its responses), the operators and the XBRL GL VAT declaration planned for 2027 are out of scope.
 - `validate.XML` and `zerechnung validate` check an e-arve file against the schema 1.2.EN (see [[Validating invoices|Validating-invoices#e-arve-files-estonia]]); `validate.Parse` reads its first invoice, and `zerechnung json` all of them, as an array when there are several.
+
+## Online Számla (Hungary)
+
+`onlineszamla.ParseAll` reads the invoice data of Online Számla 3.0 (the `InvoiceData` document of the schema `invoiceData.xsd`), the data that Hungarian sellers report to the NAV (Nemzeti Adó- és Vámhivatal, the tax and customs administration) for every invoice they issue, into the same `invoice.Invoice` model; `onlineszamla.Parse` reads the first invoice. `onlineszamla.Marshal` writes invoice data from an invoice, so that an invoice read from UBL or CII can be reported ([PR #191](https://github.com/ritoon/zerechnung/pull/191)):
+
+```go
+invs, err := onlineszamla.ParseAll(xml)  // one invoice, or one per modified invoice (batchInvoice)
+ublXML, err := ubl.Marshal(invs[0], nil) // the EN 16931 rules apply to the UBL or CII written from it
+out, err := onlineszamla.Marshal(invs[0], &onlineszamla.MarshalOptions{Strict: true}) // *LossError for what the invoice data cannot carry
+```
+
+- Online Számla is not a syntax of EN 16931: it is the data that a seller reports, not the invoice exchanged with the buyer. The mapping to EN 16931 is that of the package, from chapter 2 of the interface specification of the NAV (version 3.0 of 12 February 2026), listed in the package documentation (section *Mapping*).
+- Online Számla has no invoice type code: a modification of an earlier invoice (`invoiceReference`) is read as a corrected invoice (384), a self-billed invoice as 389, an invoice whose lines are all advance payments as 386, any other as 380. `Marshal` writes a credit note as a modification with negative quantities and amounts, as Online Számla reports a reduction.
+- The VAT rate comes from `vatPercentage`, a fraction (0.27 gives 27 %), or, on a simplified invoice whose amounts include VAT, from the VAT content `vatContent` (0.2126 gives 27 %); the net amounts are then derived.
+- What has no EN 16931 term goes to the national blocks `inv.Hungary`, `Party.Hungary` and those of the addresses, the lines and the VAT breakdown: the amounts in forints, the category (NORMAL, SIMPLIFIED, AGGREGATE) and form of the invoice, the completeness indicator, the modification data, the product codes (VTSZ, SZJ, KN...), the VAT status of the buyer, the exemption cases. The product fee data stay as extensions. `cii.Marshal` and `ubl.Marshal` report the national blocks as lost in strict mode.
+- As the specification requires, `Marshal` writes neither the name nor the address of a buyer who is a private person. It writes a single invoice, in `invoiceMain/invoice`, or in a `batchInvoice` when the national block gives its index; it does not write a document that modifies several invoices.
+- Written in UBL or CII, an invoice whose seller has no community VAT number breaks BR-CO-26, as Online Számla gives the Hungarian tax number of the seller (BT-32), and a line without unit price or quantity, which Online Számla admits, breaks BR-22, BR-23 or BR-26.
+- Nothing is sent to the NAV: its API (`manageInvoice`, authentication, signature), the technical annulment (`InvoiceAnnulment`) and the eÁFA are out of scope.
+- `validate.XML` and `zerechnung validate` check the invoice data against the schema 3.0 of the NAV (see [[Validating invoices|Validating-invoices#online-számla-invoice-data-hungary]]); `validate.Parse` reads the first invoice, and `zerechnung json` all of them, as an array when there are several.
 
 ## ZUGFeRD 1.0
 
