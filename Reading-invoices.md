@@ -1,4 +1,4 @@
-How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML (the Danish OIOUBL and the UBL of the public solution of the Spanish AEAT included), FatturaPA XML, Facturae XML, ebInterface XML and old ZUGFeRD 1.0 files, and the Spanish billing records and Basque TicketBAI files.
+How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML (the Danish OIOUBL and the UBL of the public solution of the Spanish AEAT included), FatturaPA XML, Facturae XML, ebInterface XML, Finvoice XML and old ZUGFeRD 1.0 files, and the Spanish billing records and Basque TicketBAI files.
 
 ## Contents
 
@@ -11,6 +11,7 @@ How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL 
 - [FatturaPA](#fatturapa)
 - [Facturae](#facturae)
 - [ebInterface](#ebinterface)
+- [Finvoice](#finvoice)
 - [ZUGFeRD 1.0](#zugferd-10)
 - [E-reporting reports (France)](#e-reporting-reports-france)
 - [CDAR statuses (France)](#cdar-statuses-france)
@@ -50,6 +51,7 @@ inv, err := ubl.Parse(xml) // UBL 2.1 Invoice or CreditNote
 inv, err := fatturapa.Parse(xml) // FatturaPA 1.2 (Italy)
 inv, err := facturae.Parse(xml)  // Facturae 3.2, 3.2.1 or 3.2.2 (Spain)
 inv, err := ebinterface.Parse(xml) // ebInterface 4.3, 5.0, 6.0 or 6.1 (Austria)
+inv, err := finvoice.Parse(xml)    // Finvoice 3.0 or 2.01 (Finland)
 ```
 
 `zerechnung.DetectProfile(xml)` returns the profile a CII invoice declares in BT-24, without building the model.
@@ -68,7 +70,7 @@ inv, report, att, err := zerechnung.ReadAndCheck(pdf, &validate.Options{Auto: tr
 
 The invoice and the error are those of `Read`, the report and the attachment those of `Check`. A PDF without an invoice, encrypted, or whose XML cannot be read gives the error of `Read` and the report that says why; only a PDF that cannot be read at all gives no report. `Checker.ReadAndCheck` does the same with the font cache of a `Checker` (see [[Validating invoices|Validating-invoices#checking-many-pdfs]]).
 
-For an XML file, `validate.Parse(xml, opts)` gives the report of `validate.XML` and the invoice and error of the `Parse` function of its syntax (`cii`, `ubl`, `fatturapa`, `facturae` or `ebinterface`; the first document of a FatturaPA or Facturae batch), or `validate.ErrNotInvoice` for another root element:
+For an XML file, `validate.Parse(xml, opts)` gives the report of `validate.XML` and the invoice and error of the `Parse` function of its syntax (`cii`, `ubl`, `fatturapa`, `facturae`, `ebinterface` or `finvoice`; the first document of a FatturaPA or Facturae batch), or `validate.ErrNotInvoice` for another root element:
 
 ```go
 inv, report, err := validate.Parse(xml, &validate.Options{Auto: true})
@@ -307,6 +309,23 @@ out, err := ebinterface.Marshal(inv, &ebinterface.MarshalOptions{Strict: true}) 
 - The taxes other than VAT are part of the total of ebInterface, not of EN 16931: an invoice that has some breaks the EN 16931 rules on the totals once written in UBL or CII.
 - ebInterface 7.0 is not supported: `Parse` returns `ebinterface.ErrNotEbInterface` for a document of its namespace. The XML signature of version 4.3 is not read, and the transmission to e-Rechnung.gv.at is out of scope.
 - `validate.XML` and `zerechnung validate` check an ebInterface document against the XSD of its version (see [[Validating invoices|Validating-invoices#ebinterface-documents]]), and `zerechnung json` reads it.
+
+## Finvoice
+
+`finvoice.Parse` reads Finvoice 3.0 and 2.01, the Finnish format of Finanssiala (Finance Finland) that banks and operators exchange, for companies and for consumers, into the same `invoice.Invoice` model, and `finvoice.Marshal` writes version 3.0, encoded in ISO-8859-15 as the guidelines of Finanssiala require ([PR #190](https://github.com/ritoon/zerechnung/pull/190)):
+
+```go
+inv, err := finvoice.Parse(xml)      // the version comes from the attribute Version of the root (finvoice.Version)
+ublXML, err := ubl.Marshal(inv, nil) // the EN 16931 rules apply to the UBL or CII written from it
+out, err := finvoice.Marshal(inv, &finvoice.MarshalOptions{Strict: true}) // *LossError for what Finvoice cannot carry
+```
+
+- The mapping to EN 16931 follows the column EN16931 of the Finvoice 3.0 data list of Finanssiala (*Finvoice_def_3_0.xls*, 17 December 2020). The package documentation lists it (section *Mapping*), with the choices the package makes where the list says nothing: BT-150 from the attribute `QuantityUnitCodeUN` of the price, BT-3 from INV01 or INV02 when `InvoiceTypeCodeUN` is absent (version 2.01), BT-82 on the first payment means only, BT-123 from `InvoiceUrlNameText`, a GTIN (scheme 0160) for an `EanCode` without scheme.
+- What has no EN 16931 term goes to the national block `inv.Finland`: the type of the document, the transmission details of the message (`MessageTransmissionDetails`), and the payment instruction (`EpiDetails`) when it differs from what the package derives from the due date, the invoice number and the first account of the seller. `cii.Marshal` and `ubl.Marshal` report it as lost in strict mode.
+- An invoice read from version 3.0 is written back as it was read; one read from version 2.01 is written in 3.0. Reading is tolerant: elements in any order, unknown elements and attributes kept as extensions, a decimal point or an ISO date accepted, malformed values reported with their path and line. `Marshal` cuts the free texts to the lengths of the schema and reports the ones it cuts.
+- Finvoice lacks some data that EN 16931 requires. The rows made only of `SubInvoiceRow` (summaries of electricity invoices) are kept as extensions, which `Marshal` loses; a row that gives only amounts with VAT, as on consumer invoices, has no line net amount (BT-131); the codes of `DefinitionCode` are business sectors, not UNTDID 4451 subject codes (BR-CL-08). Without an account of the seller (BT-84), `Marshal` writes a payment instruction that the schema rejects.
+- TEAPPSXML 3.0, Finvoice 1.3 and 2.0 are not supported: `Parse` returns `finvoice.ErrNotFinvoice`. The SOAP and ebXML envelopes of the transmission and the rendering by the XSL style sheets are out of scope.
+- `validate.XML` and `zerechnung validate` check a Finvoice document against the XSD of its version (see [[Validating invoices|Validating-invoices#finvoice-documents]]), and `zerechnung json` reads it.
 
 ## ZUGFeRD 1.0
 
