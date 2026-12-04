@@ -1,4 +1,4 @@
-How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML (the Danish OIOUBL and the UBL of the public solution of the Spanish AEAT included), FatturaPA XML, Facturae XML, ebInterface XML, Finvoice XML, Estonian e-arve XML, Hungarian Online Számla invoice data and old ZUGFeRD 1.0 files, and the Spanish billing records and Basque TicketBAI files.
+How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML (the Danish OIOUBL and the UBL of the public solution of the Spanish AEAT included), FatturaPA XML, Facturae XML, ebInterface XML, Finvoice XML, TEAPPSXML XML, Estonian e-arve XML, Hungarian Online Számla invoice data and old ZUGFeRD 1.0 files, and the Spanish billing records and Basque TicketBAI files.
 
 ## Contents
 
@@ -12,6 +12,7 @@ How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL 
 - [Facturae](#facturae)
 - [ebInterface](#ebinterface)
 - [Finvoice](#finvoice)
+- [TEAPPSXML](#teappsxml)
 - [e-arve](#e-arve)
 - [Online Számla (Hungary)](#online-számla-hungary)
 - [ZUGFeRD 1.0](#zugferd-10)
@@ -54,6 +55,7 @@ inv, err := fatturapa.Parse(xml) // FatturaPA 1.2 (Italy)
 inv, err := facturae.Parse(xml)  // Facturae 3.2, 3.2.1 or 3.2.2 (Spain)
 inv, err := ebinterface.Parse(xml) // ebInterface 4.3, 5.0, 6.0 or 6.1 (Austria)
 inv, err := finvoice.Parse(xml)    // Finvoice 3.0 or 2.01 (Finland)
+inv, err := teappsxml.Parse(xml)   // TEAPPSXML 3.0 (Finland); teappsxml.ParseAll for a batch of several invoices
 inv, err := earve.Parse(xml)       // e-arve 1.2 or 1.2.EN (Estonia); earve.ParseAll for a file of several invoices
 inv, err := onlineszamla.Parse(xml) // Online Számla 3.0 invoice data (Hungary); onlineszamla.ParseAll for data that modify several invoices
 ```
@@ -74,7 +76,7 @@ inv, report, att, err := zerechnung.ReadAndCheck(pdf, &validate.Options{Auto: tr
 
 The invoice and the error are those of `Read`, the report and the attachment those of `Check`. A PDF without an invoice, encrypted, or whose XML cannot be read gives the error of `Read` and the report that says why; only a PDF that cannot be read at all gives no report. `Checker.ReadAndCheck` does the same with the font cache of a `Checker` (see [[Validating invoices|Validating-invoices#checking-many-pdfs]]).
 
-For an XML file, `validate.Parse(xml, opts)` gives the report of `validate.XML` and the invoice and error of the `Parse` function of its syntax (`cii`, `ubl`, `fatturapa`, `facturae`, `ebinterface`, `finvoice`, `earve` or `onlineszamla`; the first document of a FatturaPA or Facturae batch, the first invoice of an e-arve file or of invoice data that modify several invoices), or `validate.ErrNotInvoice` for another root element:
+For an XML file, `validate.Parse(xml, opts)` gives the report of `validate.XML` and the invoice and error of the `Parse` function of its syntax (`cii`, `ubl`, `fatturapa`, `facturae`, `ebinterface`, `finvoice`, `teappsxml`, `earve` or `onlineszamla`; the first document of a FatturaPA or Facturae batch, the first invoice of a TEAPPSXML batch or of an e-arve file or of invoice data that modify several invoices), or `validate.ErrNotInvoice` for another root element:
 
 ```go
 inv, report, err := validate.Parse(xml, &validate.Options{Auto: true})
@@ -328,8 +330,24 @@ out, err := finvoice.Marshal(inv, &finvoice.MarshalOptions{Strict: true}) // *Lo
 - What has no EN 16931 term goes to the national block `inv.Finland`: the type of the document, the transmission details of the message (`MessageTransmissionDetails`), and the payment instruction (`EpiDetails`) when it differs from what the package derives from the due date, the invoice number and the first account of the seller. `cii.Marshal` and `ubl.Marshal` report it as lost in strict mode.
 - An invoice read from version 3.0 is written back as it was read; one read from version 2.01 is written in 3.0. Reading is tolerant: elements in any order, unknown elements and attributes kept as extensions, a decimal point or an ISO date accepted, malformed values reported with their path and line. `Marshal` cuts the free texts to the lengths of the schema and reports the ones it cuts.
 - Finvoice lacks some data that EN 16931 requires. The rows made only of `SubInvoiceRow` (summaries of electricity invoices) are kept as extensions, which `Marshal` loses; a row that gives only amounts with VAT, as on consumer invoices, has no line net amount (BT-131); the codes of `DefinitionCode` are business sectors, not UNTDID 4451 subject codes (BR-CL-08). Without an account of the seller (BT-84), `Marshal` writes a payment instruction that the schema rejects.
-- TEAPPSXML 3.0, Finvoice 1.3 and 2.0 are not supported: `Parse` returns `finvoice.ErrNotFinvoice`. The SOAP and ebXML envelopes of the transmission and the rendering by the XSL style sheets are out of scope.
+- Finvoice 1.3 and 2.0 are not supported: `Parse` returns `finvoice.ErrNotFinvoice`. TEAPPSXML 3.0 is read by its own package (see [TEAPPSXML](#teappsxml)). The SOAP and ebXML envelopes of the transmission and the rendering by the XSL style sheets are out of scope.
 - `validate.XML` and `zerechnung validate` check a Finvoice document against the XSD of its version (see [[Validating invoices|Validating-invoices#finvoice-documents]]), and `zerechnung json` and `/v1/extract?format=json` of the server read it ([PR #193](https://github.com/ritoon/zerechnung/pull/193)).
+
+## TEAPPSXML
+
+`teappsxml.ParseAll` reads the invoices of a TEAPPSXML 3.0 document, the format of the Finnish operator Tieto (root `INVOICE_CENTER`, no namespace), into the same `invoice.Invoice` model; `teappsxml.Parse` reads a document that holds a single invoice. `teappsxml.Marshal` and `teappsxml.MarshalAll` write version 3.0, encoded in ISO-8859-1, with character references for the characters outside Latin-1 ([PR #195](https://github.com/ritoon/zerechnung/pull/195)):
+
+```go
+invs, err := teappsxml.ParseAll(xml)     // the invoices of every batch (CONTENT_FRAME) of the document
+ublXML, err := ubl.Marshal(invs[0], nil) // the EN 16931 rules apply to the UBL or CII written from it
+out, err := teappsxml.MarshalAll(invs, &teappsxml.MarshalOptions{Strict: true}) // *LossError for what TEAPPSXML cannot carry
+```
+
+- The mapping to EN 16931 follows the correlation table Finvoice 3.0 – TEAPPSXML 3.0 of Tieto (7 June 2021) and its column « EU Norm », listed in the package documentation (section *Mapping*), with the choices the package makes where the table says nothing: BT-3 from `INVOICE_TYPE` when its attribute `UNTDID_CODE` is absent, BT-8 converted between the UNTDID 2005 codes of TEAPPSXML (3, 35, 432) and the UNTDID 2475 codes of EN 16931 (5, 29, 72), amounts signed by their attribute `SIGN`, the lines from the rows of type `SPECIFICATION`, the net price derived from the gross price and the discount, an RF reference written as `IPI_REFERENCE`, the payee (BG-10) and the tax representative (BG-11) as `OTHER_PARTNER`.
+- The data that TEAPPSXML shares with Finvoice go to the national block `inv.Finland`, as the table maps them: the subject of the document (`InvoiceTypeText`), the operators of the seller and of the buyer (`Message`) and the identifier of the payment instruction (`Epi.InstructionID`). The data of the batch (type of the document, sender, identifier, time) go to `inv.Finland.TEAPPSXML`, only when they differ from what `Marshal` derives from the EN 16931 fields. `cii.Marshal`, `ubl.Marshal` and `finvoice.Marshal` report that block as lost in strict mode.
+- The two fictitious test invoices of the package (an invoice and a credit note) are written back byte for byte. Reading is tolerant: unknown elements are kept as extensions and malformed values reported with their path and line. A `MAIN` row with specification rows, and the `SUBTOTAL` and `INFO` rows, are kept as extensions; so are the amounts with VAT of the lines and of the prices, the attachments and links (BT-124 has no counterpart in the table) and the transport frames of the operators (`TRANSPORT_FRAME`), which `Marshal` reports as lost.
+- TEAPPSXML 2.x is not supported: `Parse` returns `teappsxml.ErrNotTEAPPSXML` for a document whose `FORMAT_VERSION` is not 3.0. The other messages of TEAPPSXML and the SOAP and ebXML envelopes are out of scope.
+- `validate.XML` and `zerechnung validate` check a TEAPPSXML document against the schema of Tieto (see [[Validating invoices|Validating-invoices#teappsxml-documents]]); `validate.Parse` reads its first invoice, and `zerechnung json` and `/v1/extract?format=json` of the server all of them, as an array when there are several.
 
 ## e-arve
 
