@@ -312,7 +312,7 @@ out, err := ebinterface.Marshal(inv, &ebinterface.MarshalOptions{Strict: true}) 
 - An invoice read from version 6.1 is written back as it was read; one read from an older version is written in 6.1. Reading is as tolerant as for CII: any namespace prefix, unknown elements kept as extensions, malformed values reported with their path and line; the qualified attributes of version 4.3 are read with or without their prefix.
 - The taxes other than VAT are part of the total of ebInterface, not of EN 16931: an invoice that has some breaks the EN 16931 rules on the totals once written in UBL or CII.
 - ebInterface 7.0 is not supported: `Parse` returns `ebinterface.ErrNotEbInterface` for a document of its namespace. The XML signature of version 4.3 is not read, and the transmission to e-Rechnung.gv.at is out of scope.
-- `validate.XML` and `zerechnung validate` check an ebInterface document against the XSD of its version (see [[Validating invoices|Validating-invoices#ebinterface-documents]]), and `zerechnung json` reads it.
+- `validate.XML` and `zerechnung validate` check an ebInterface document against the XSD of its version (see [[Validating invoices|Validating-invoices#ebinterface-documents]]), and `zerechnung json` and `/v1/extract?format=json` of the server read it ([PR #193](https://github.com/ritoon/zerechnung/pull/193)).
 
 ## Finvoice
 
@@ -329,7 +329,7 @@ out, err := finvoice.Marshal(inv, &finvoice.MarshalOptions{Strict: true}) // *Lo
 - An invoice read from version 3.0 is written back as it was read; one read from version 2.01 is written in 3.0. Reading is tolerant: elements in any order, unknown elements and attributes kept as extensions, a decimal point or an ISO date accepted, malformed values reported with their path and line. `Marshal` cuts the free texts to the lengths of the schema and reports the ones it cuts.
 - Finvoice lacks some data that EN 16931 requires. The rows made only of `SubInvoiceRow` (summaries of electricity invoices) are kept as extensions, which `Marshal` loses; a row that gives only amounts with VAT, as on consumer invoices, has no line net amount (BT-131); the codes of `DefinitionCode` are business sectors, not UNTDID 4451 subject codes (BR-CL-08). Without an account of the seller (BT-84), `Marshal` writes a payment instruction that the schema rejects.
 - TEAPPSXML 3.0, Finvoice 1.3 and 2.0 are not supported: `Parse` returns `finvoice.ErrNotFinvoice`. The SOAP and ebXML envelopes of the transmission and the rendering by the XSL style sheets are out of scope.
-- `validate.XML` and `zerechnung validate` check a Finvoice document against the XSD of its version (see [[Validating invoices|Validating-invoices#finvoice-documents]]), and `zerechnung json` reads it.
+- `validate.XML` and `zerechnung validate` check a Finvoice document against the XSD of its version (see [[Validating invoices|Validating-invoices#finvoice-documents]]), and `zerechnung json` and `/v1/extract?format=json` of the server read it ([PR #193](https://github.com/ritoon/zerechnung/pull/193)).
 
 ## e-arve
 
