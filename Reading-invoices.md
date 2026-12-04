@@ -1,4 +1,4 @@
-How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML (the Danish OIOUBL and the UBL of the public solution of the Spanish AEAT included), FatturaPA XML, Facturae XML, ebInterface XML, Finvoice XML and old ZUGFeRD 1.0 files, and the Spanish billing records and Basque TicketBAI files.
+How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML (the Danish OIOUBL and the UBL of the public solution of the Spanish AEAT included), FatturaPA XML, Facturae XML, ebInterface XML, Finvoice XML, Estonian e-arve XML and old ZUGFeRD 1.0 files, and the Spanish billing records and Basque TicketBAI files.
 
 ## Contents
 
@@ -12,6 +12,7 @@ How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL 
 - [Facturae](#facturae)
 - [ebInterface](#ebinterface)
 - [Finvoice](#finvoice)
+- [e-arve](#e-arve)
 - [ZUGFeRD 1.0](#zugferd-10)
 - [E-reporting reports (France)](#e-reporting-reports-france)
 - [CDAR statuses (France)](#cdar-statuses-france)
@@ -52,6 +53,7 @@ inv, err := fatturapa.Parse(xml) // FatturaPA 1.2 (Italy)
 inv, err := facturae.Parse(xml)  // Facturae 3.2, 3.2.1 or 3.2.2 (Spain)
 inv, err := ebinterface.Parse(xml) // ebInterface 4.3, 5.0, 6.0 or 6.1 (Austria)
 inv, err := finvoice.Parse(xml)    // Finvoice 3.0 or 2.01 (Finland)
+inv, err := earve.Parse(xml)       // e-arve 1.2 or 1.2.EN (Estonia); earve.ParseAll for a file of several invoices
 ```
 
 `zerechnung.DetectProfile(xml)` returns the profile a CII invoice declares in BT-24, without building the model.
@@ -70,7 +72,7 @@ inv, report, att, err := zerechnung.ReadAndCheck(pdf, &validate.Options{Auto: tr
 
 The invoice and the error are those of `Read`, the report and the attachment those of `Check`. A PDF without an invoice, encrypted, or whose XML cannot be read gives the error of `Read` and the report that says why; only a PDF that cannot be read at all gives no report. `Checker.ReadAndCheck` does the same with the font cache of a `Checker` (see [[Validating invoices|Validating-invoices#checking-many-pdfs]]).
 
-For an XML file, `validate.Parse(xml, opts)` gives the report of `validate.XML` and the invoice and error of the `Parse` function of its syntax (`cii`, `ubl`, `fatturapa`, `facturae`, `ebinterface` or `finvoice`; the first document of a FatturaPA or Facturae batch), or `validate.ErrNotInvoice` for another root element:
+For an XML file, `validate.Parse(xml, opts)` gives the report of `validate.XML` and the invoice and error of the `Parse` function of its syntax (`cii`, `ubl`, `fatturapa`, `facturae`, `ebinterface`, `finvoice` or `earve`; the first document of a FatturaPA or Facturae batch, the first invoice of an e-arve file), or `validate.ErrNotInvoice` for another root element:
 
 ```go
 inv, report, err := validate.Parse(xml, &validate.Options{Auto: true})
@@ -326,6 +328,25 @@ out, err := finvoice.Marshal(inv, &finvoice.MarshalOptions{Strict: true}) // *Lo
 - Finvoice lacks some data that EN 16931 requires. The rows made only of `SubInvoiceRow` (summaries of electricity invoices) are kept as extensions, which `Marshal` loses; a row that gives only amounts with VAT, as on consumer invoices, has no line net amount (BT-131); the codes of `DefinitionCode` are business sectors, not UNTDID 4451 subject codes (BR-CL-08). Without an account of the seller (BT-84), `Marshal` writes a payment instruction that the schema rejects.
 - TEAPPSXML 3.0, Finvoice 1.3 and 2.0 are not supported: `Parse` returns `finvoice.ErrNotFinvoice`. The SOAP and ebXML envelopes of the transmission and the rendering by the XSL style sheets are out of scope.
 - `validate.XML` and `zerechnung validate` check a Finvoice document against the XSD of its version (see [[Validating invoices|Validating-invoices#finvoice-documents]]), and `zerechnung json` reads it.
+
+## e-arve
+
+`earve.ParseAll` reads the invoices of an e-arve file, the Estonian national format of the standard EVS 923, in versions 1.2 and 1.2.EN of the description of ITL (Eesti Infotehnoloogia ja Telekommunikatsiooni Liit), into the same `invoice.Invoice` model; `earve.Parse` reads a file that holds a single invoice. `earve.Marshal` and `earve.MarshalAll` write version 1.2.EN, version 1.2 with the extension that carries the EN 16931 data ([PR #189](https://github.com/ritoon/zerechnung/pull/189)):
+
+```go
+invs, err := earve.ParseAll(xml)        // a header, one or more invoices and a footer (earve.Version gives the version)
+ublXML, err := ubl.Marshal(invs[0], nil) // the EN 16931 rules apply to the UBL or CII written from it
+out, err := earve.MarshalAll(invs, &earve.MarshalOptions{Strict: true}) // *LossError for what e-arve cannot carry
+```
+
+- The mapping to EN 16931 follows the syntax binding of ITL (*Electronic invoicing: Syntax binding for EE e-invoice v1.2.EN and EN*, August 2018), listed in the package documentation (section *Mapping*). The EN 16931 data that version 1.2 has no element for is in extension records (`Extension`, `Reference`, `ItemReserve`, `AdditionalInformation`) whose attribute `extensionId` names the block they hold in `CustomContent` (`InvoiceInformationEN`, `PartyEN`, `MailAddressEN`, `VATEN`, `AdditionEN`, `ItemEntryEN`...).
+- Where the binding says nothing, or gives a mapping the model cannot follow, the package decides and documents it (section *Choices*): `TaricCode` is read as an item classification (BT-158, list HS) and `EAN` as a GTIN (BT-157, scheme 0160); a remittance information (BT-83) of digits only is written as `PaymentRefId`, another as `PaymentDescription`; the bank accounts of a party (`AccountInfo`) are not payment instructions.
+- e-arve repeats several values: the invoice number, the registration codes, the name of the payer, the totals, the currency, the due date. `Marshal` writes them from the EN 16931 value, and reading keeps a repeated value that differs, in the national block or as an extension, so that nothing is lost.
+- What has no EN 16931 term goes to the national blocks `inv.Estonia` and `Party.Estonia`: the header of the file, the attributes of the invoice outside EN 16931, the factoring contract, the penalty rate, the attached file, the codes of a party in the systems of the parties, its department, its legal address and its bank accounts. `cii.Marshal` and `ubl.Marshal` report them as lost in strict mode.
+- A file of version 1.2.EN is written back as it was read, in the layout of `Marshal`; one of version 1.2 is written in 1.2.EN. Reading is tolerant: elements in any order, unknown elements and attributes kept as extensions, malformed values reported with their path and line.
+- A file of version 1.2 has no payment means code (BT-81), which the EN 16931 rules report once the invoice is written in UBL or CII.
+- The bank files of e-arve (the transport file of the banks and its responses), the operators and the XBRL GL VAT declaration planned for 2027 are out of scope.
+- `validate.XML` and `zerechnung validate` check an e-arve file against the schema 1.2.EN (see [[Validating invoices|Validating-invoices#e-arve-files-estonia]]); `validate.Parse` reads its first invoice, and `zerechnung json` all of them, as an array when there are several.
 
 ## ZUGFeRD 1.0
 

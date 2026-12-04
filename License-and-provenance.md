@@ -25,6 +25,7 @@ The validation rules are rewritten in Go from the official artefacts, which are 
 | XSD schema of the Croatian UBL extension `HRExtensionAggregateComponents-1` (package `UBL2.1 eRačun.zip` of the Porezna uprava, document 198), compiled into `internal/schema/ubl_tables_gen.go` | 2026-04-15 | no license stated |
 | ebInterface XML schemas 4.3, 5.0, 6.0 and 6.1 (AUSTRIAPRO, [austriapro/ebinterface-standards](https://github.com/austriapro/ebinterface-standards)), compiled into `internal/schema/ebinterface_tables_gen.go`; the official examples are not copied | commit `f7e4e4e` (6.1 of 2022-06-25) | no license stated in the repository |
 | Finvoice XML schemas 3.0 and 2.01 ([Finanssiala](https://www.finanssiala.fi/en/topics/finvoice-standard/), Finance Finland), compiled into `internal/schema/finvoice_tables_gen.go` and `finvoice201_tables_gen.go`; the official examples, of Finanssiala and of Energiateollisuus, are not copied | 3.0 modified 2020-12-17, 2.01 modified 2013-04-01 | "All materials on this page are freely usable" (Finanssiala); no licence stated for the examples of Energiateollisuus |
+| e-arve XML schema 1.2.EN ([ITL](https://www.itl.ee/en/estonian-ict-cluster/real-time-economy/e-invoice-specification), Eesti Infotehnoloogia ja Telekommunikatsiooni Liit), compiled into `internal/schema/earve_tables_gen.go`; the official examples (`EE_einvoice_1.2.zip`) are not copied, and the test files of the `earve` package are fictitious | 1.2.EN of 2018-08-28 | no licence stated |
 
 ## Test files
 
