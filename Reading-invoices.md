@@ -1,4 +1,4 @@
-How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML (the Danish OIOUBL and the UBL of the public solution of the Spanish AEAT included), FatturaPA XML, Facturae XML, ebInterface XML, Finvoice XML, TEAPPSXML XML, Estonian e-arve XML, Hungarian Online Számla invoice data and old ZUGFeRD 1.0 files, and the Spanish billing records and Basque TicketBAI files.
+How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML (the Danish OIOUBL and the UBL of the public solution of the Spanish AEAT included), FatturaPA XML, Facturae XML, ebInterface XML, Finvoice XML, TEAPPSXML XML, Estonian e-arve XML, Hungarian Online Számla invoice data, Slovenian e-SLOG XML and old ZUGFeRD 1.0 files, and the Spanish billing records and Basque TicketBAI files.
 
 ## Contents
 
@@ -15,6 +15,7 @@ How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL 
 - [TEAPPSXML](#teappsxml)
 - [e-arve](#e-arve)
 - [Online Számla (Hungary)](#online-számla-hungary)
+- [e-SLOG (Slovenia)](#e-slog-slovenia)
 - [ZUGFeRD 1.0](#zugferd-10)
 - [E-reporting reports (France)](#e-reporting-reports-france)
 - [CDAR statuses (France)](#cdar-statuses-france)
@@ -58,6 +59,7 @@ inv, err := finvoice.Parse(xml)    // Finvoice 3.0 or 2.01 (Finland)
 inv, err := teappsxml.Parse(xml)   // TEAPPSXML 3.0 (Finland); teappsxml.ParseAll for a batch of several invoices
 inv, err := earve.Parse(xml)       // e-arve 1.2 or 1.2.EN (Estonia); earve.ParseAll for a file of several invoices
 inv, err := onlineszamla.Parse(xml) // Online Számla 3.0 invoice data (Hungary); onlineszamla.ParseAll for data that modify several invoices
+inv, err := eslog.Parse(xml)       // e-SLOG 2.0 (Slovenia)
 ```
 
 `zerechnung.DetectProfile(xml)` returns the profile a CII invoice declares in BT-24, without building the model.
@@ -76,7 +78,7 @@ inv, report, att, err := zerechnung.ReadAndCheck(pdf, &validate.Options{Auto: tr
 
 The invoice and the error are those of `Read`, the report and the attachment those of `Check`. A PDF without an invoice, encrypted, or whose XML cannot be read gives the error of `Read` and the report that says why; only a PDF that cannot be read at all gives no report. `Checker.ReadAndCheck` does the same with the font cache of a `Checker` (see [[Validating invoices|Validating-invoices#checking-many-pdfs]]).
 
-For an XML file, `validate.Parse(xml, opts)` gives the report of `validate.XML` and the invoice and error of the `Parse` function of its syntax (`cii`, `ubl`, `fatturapa`, `facturae`, `ebinterface`, `finvoice`, `teappsxml`, `earve` or `onlineszamla`; the first document of a FatturaPA or Facturae batch, the first invoice of a TEAPPSXML batch or of an e-arve file or of invoice data that modify several invoices), or `validate.ErrNotInvoice` for another root element:
+For an XML file, `validate.Parse(xml, opts)` gives the report of `validate.XML` and the invoice and error of the `Parse` function of its syntax (`cii`, `ubl`, `fatturapa`, `facturae`, `ebinterface`, `finvoice`, `teappsxml`, `earve`, `onlineszamla` or `eslog`; the first document of a FatturaPA or Facturae batch, the first invoice of a TEAPPSXML batch or of an e-arve file or of invoice data that modify several invoices), or `validate.ErrNotInvoice` for another root element:
 
 ```go
 inv, report, err := validate.Parse(xml, &validate.Options{Auto: true})
@@ -386,6 +388,23 @@ out, err := onlineszamla.Marshal(invs[0], &onlineszamla.MarshalOptions{Strict: t
 - Written in UBL or CII, an invoice whose seller has no community VAT number breaks BR-CO-26, as Online Számla gives the Hungarian tax number of the seller (BT-32), and a line without unit price or quantity, which Online Számla admits, breaks BR-22, BR-23 or BR-26.
 - Nothing is sent to the NAV: its API (`manageInvoice`, authentication, signature), the technical annulment (`InvoiceAnnulment`) and the eÁFA are out of scope.
 - `validate.XML` and `zerechnung validate` check the invoice data against the schema 3.0 of the NAV (see [[Validating invoices|Validating-invoices#online-számla-invoice-data-hungary]]); `validate.Parse` reads the first invoice, and `zerechnung json` and `/v1/extract?format=json` of the server all of them, as an array when there are several ([PR #200](https://github.com/ritoon/zerechnung/pull/200)).
+
+## e-SLOG (Slovenia)
+
+`eslog.Parse` reads a Slovenian e-SLOG 2.0 invoice, the national standard of GZS (Gospodarska zbornica Slovenije, the Chamber of Commerce and Industry of Slovenia) and of its e-commerce section ePOS: the XML form of the EDIFACT message INVOIC D01B, root `Invoice` in the namespace `urn:eslog:2.00`, into the same `invoice.Invoice` model. `eslog.Marshal` writes an invoice as e-SLOG 2.0, so that an invoice read from UBL or CII can be sent in the Slovenian format ([PR #194](https://github.com/ritoon/zerechnung/pull/194)):
+
+```go
+inv, err := eslog.Parse(xml)          // *eslog.IssuesError lists the values that cannot be read
+ublXML, err := ubl.Marshal(inv, nil)  // the EN 16931 rules apply to the UBL or CII written from it
+out, err := eslog.Marshal(inv, &eslog.MarshalOptions{Strict: true}) // *LossError for what e-SLOG cannot carry
+```
+
+- e-SLOG names its elements after EDIFACT (segments `S_`, groups `G_SG`, composites `C_`, data elements `D_`), whose meaning is given by a qualifier. The mapping to EN 16931 follows annex A of part 2 of the documentation of August 2020, listed segment by segment in the package documentation (section *Mapping*); where the annex says nothing, or gives a mapping the model cannot follow, the package decides and says so (section *Choices*): free texts of five lines of 512 characters, the subjects that e-SLOG reserves (`AAB`, `REG`, `DOC`, `AGM`...) written as `GEN` for a note, the remittance information (BT-83) in `RFF PQ` or, longer than 70 characters, in `FTX PMD`, the exemption reasons (`FTX AGM`) given to the VAT breakdowns outside category S.
+- The national extensions of chapter 7 of part 1 go to the national blocks `inv.Slovenia` and `Line.Slovenia`: the receiving account of the buyer, its Slovenian tax number, the data of the fiscal verification of the invoice, the payment method and purpose, the line amounts with VAT and the reverse charge of article 76a of ZDDV-1. `cii.Marshal` and `ubl.Marshal` report them as lost in strict mode. The other segments and elements that the model does not carry are kept as extensions, and the signature `ds:Signature` is kept but not verified.
+- The business process (BT-23) is a code of at most 17 characters in e-SLOG: `Marshal` does not write a longer one, such as that of Peppol BIS, and reports it as lost. e-SLOG requires the specification identifier (BT-24), which `Marshal` derives from the profile of the invoice when it has none.
+- An invoice that `Marshal` wrote reads back and is written again identically. The two official examples of the documentation, written in UBL, break BR-CO-03 and BR-51: they give both the VAT point date and its code, and a full card number.
+- The response messages (delivery and content) that the implementing regulation of ZIERDED provides, still a draft, the other messages of e-SLOG, the code lists and the transmission through UJP, the providers of e-routes or Peppol are out of scope.
+- `validate.XML` and `zerechnung validate` check an e-SLOG invoice against the schema of GZS (see [[Validating invoices|Validating-invoices#e-slog-invoices-slovenia]]); `validate.Parse` and `zerechnung json` read it, and the server reads it with `/v1/extract?format=json`.
 
 ## ZUGFeRD 1.0
 
