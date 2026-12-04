@@ -366,7 +366,7 @@ out, err := earve.MarshalAll(invs, &earve.MarshalOptions{Strict: true}) // *Loss
 - A file of version 1.2.EN is written back as it was read, in the layout of `Marshal`; one of version 1.2 is written in 1.2.EN. Reading is tolerant: elements in any order, unknown elements and attributes kept as extensions, malformed values reported with their path and line.
 - A file of version 1.2 has no payment means code (BT-81), which the EN 16931 rules report once the invoice is written in UBL or CII.
 - The bank files of e-arve (the transport file of the banks and its responses), the operators and the XBRL GL VAT declaration planned for 2027 are out of scope.
-- `validate.XML` and `zerechnung validate` check an e-arve file against the schema 1.2.EN (see [[Validating invoices|Validating-invoices#e-arve-files-estonia]]); `validate.Parse` reads its first invoice, and `zerechnung json` all of them, as an array when there are several.
+- `validate.XML` and `zerechnung validate` check an e-arve file against the schema 1.2.EN (see [[Validating invoices|Validating-invoices#e-arve-files-estonia]]); `validate.Parse` reads its first invoice, and `zerechnung json` and `/v1/extract?format=json` of the server all of them, as an array when there are several ([PR #200](https://github.com/ritoon/zerechnung/pull/200)).
 
 ## Online Számla (Hungary)
 
@@ -385,7 +385,7 @@ out, err := onlineszamla.Marshal(invs[0], &onlineszamla.MarshalOptions{Strict: t
 - As the specification requires, `Marshal` writes neither the name nor the address of a buyer who is a private person. It writes a single invoice, in `invoiceMain/invoice`, or in a `batchInvoice` when the national block gives its index; it does not write a document that modifies several invoices.
 - Written in UBL or CII, an invoice whose seller has no community VAT number breaks BR-CO-26, as Online Számla gives the Hungarian tax number of the seller (BT-32), and a line without unit price or quantity, which Online Számla admits, breaks BR-22, BR-23 or BR-26.
 - Nothing is sent to the NAV: its API (`manageInvoice`, authentication, signature), the technical annulment (`InvoiceAnnulment`) and the eÁFA are out of scope.
-- `validate.XML` and `zerechnung validate` check the invoice data against the schema 3.0 of the NAV (see [[Validating invoices|Validating-invoices#online-számla-invoice-data-hungary]]); `validate.Parse` reads the first invoice, and `zerechnung json` all of them, as an array when there are several.
+- `validate.XML` and `zerechnung validate` check the invoice data against the schema 3.0 of the NAV (see [[Validating invoices|Validating-invoices#online-számla-invoice-data-hungary]]); `validate.Parse` reads the first invoice, and `zerechnung json` and `/v1/extract?format=json` of the server all of them, as an array when there are several ([PR #200](https://github.com/ritoon/zerechnung/pull/200)).
 
 ## ZUGFeRD 1.0
 
