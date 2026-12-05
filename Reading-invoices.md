@@ -1,4 +1,4 @@
-How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML (the Danish OIOUBL and the UBL of the public solution of the Spanish AEAT included), FatturaPA XML, Facturae XML, ebInterface XML, Finvoice XML, TEAPPSXML XML, Estonian e-arve XML, Hungarian Online Számla invoice data, Slovenian e-SLOG XML and old ZUGFeRD 1.0 files, and the Spanish billing records and Basque TicketBAI files.
+How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML (the Danish OIOUBL and the UBL of the public solution of the Spanish AEAT included), FatturaPA XML, Facturae XML, ebInterface XML, Finvoice XML, TEAPPSXML XML, Estonian e-arve XML, Hungarian Online Számla invoice data, Slovenian e-SLOG XML, the Polish KSeF invoices FA(3) and FA_RR(1) and old ZUGFeRD 1.0 files, and the Spanish billing records, Basque TicketBAI files and the QR codes of the KSeF.
 
 ## Contents
 
@@ -16,6 +16,7 @@ How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL 
 - [e-arve](#e-arve)
 - [Online Számla (Hungary)](#online-számla-hungary)
 - [e-SLOG (Slovenia)](#e-slog-slovenia)
+- [KSeF FA(3) and FA_RR(1) (Poland)](#ksef-fa3-and-fa_rr1-poland)
 - [ZUGFeRD 1.0](#zugferd-10)
 - [E-reporting reports (France)](#e-reporting-reports-france)
 - [CDAR statuses (France)](#cdar-statuses-france)
@@ -23,6 +24,7 @@ How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL 
 - [Swiss QR Code (Switzerland)](#swiss-qr-code-switzerland)
 - [VERI\*FACTU billing records and QR code (Spain)](#verifactu-billing-records-and-qr-code-spain)
 - [TicketBAI files, identifier and QR code (Basque Country)](#ticketbai-files-identifier-and-qr-code-basque-country)
+- [QR codes of the KSeF (Poland)](#qr-codes-of-the-ksef-poland)
 
 ## From a PDF
 
@@ -60,6 +62,7 @@ inv, err := teappsxml.Parse(xml)   // TEAPPSXML 3.0 (Finland); teappsxml.ParseAl
 inv, err := earve.Parse(xml)       // e-arve 1.2 or 1.2.EN (Estonia); earve.ParseAll for a file of several invoices
 inv, err := onlineszamla.Parse(xml) // Online Számla 3.0 invoice data (Hungary); onlineszamla.ParseAll for data that modify several invoices
 inv, err := eslog.Parse(xml)       // e-SLOG 2.0 (Slovenia)
+inv, err := ksef.Parse(xml)        // KSeF FA(3) or FA_RR(1) (Poland)
 ```
 
 `zerechnung.DetectProfile(xml)` returns the profile a CII invoice declares in BT-24, without building the model.
@@ -78,7 +81,7 @@ inv, report, att, err := zerechnung.ReadAndCheck(pdf, &validate.Options{Auto: tr
 
 The invoice and the error are those of `Read`, the report and the attachment those of `Check`. A PDF without an invoice, encrypted, or whose XML cannot be read gives the error of `Read` and the report that says why; only a PDF that cannot be read at all gives no report. `Checker.ReadAndCheck` does the same with the font cache of a `Checker` (see [[Validating invoices|Validating-invoices#checking-many-pdfs]]).
 
-For an XML file, `validate.Parse(xml, opts)` gives the report of `validate.XML` and the invoice and error of the `Parse` function of its syntax (`cii`, `ubl`, `fatturapa`, `facturae`, `ebinterface`, `finvoice`, `teappsxml`, `earve`, `onlineszamla` or `eslog`; the first document of a FatturaPA or Facturae batch, the first invoice of a TEAPPSXML batch or of an e-arve file or of invoice data that modify several invoices), or `validate.ErrNotInvoice` for another root element:
+For an XML file, `validate.Parse(xml, opts)` gives the report of `validate.XML` and the invoice and error of the `Parse` function of its syntax (`cii`, `ubl`, `fatturapa`, `facturae`, `ebinterface`, `finvoice`, `teappsxml`, `earve`, `onlineszamla`, `eslog` or `ksef`; the first document of a FatturaPA or Facturae batch, the first invoice of a TEAPPSXML batch or of an e-arve file or of invoice data that modify several invoices), or `validate.ErrNotInvoice` for another root element:
 
 ```go
 inv, report, err := validate.Parse(xml, &validate.Options{Auto: true})
@@ -406,6 +409,24 @@ out, err := eslog.Marshal(inv, &eslog.MarshalOptions{Strict: true}) // *LossErro
 - The response messages (delivery and content) that the implementing regulation of ZIERDED provides, still a draft, the other messages of e-SLOG, the code lists and the transmission through UJP, the providers of e-routes or Peppol are out of scope.
 - `validate.XML` and `zerechnung validate` check an e-SLOG invoice against the schema of GZS (see [[Validating invoices|Validating-invoices#e-slog-invoices-slovenia]]); `validate.Parse` and `zerechnung json` read it, and the server reads it with `/v1/extract?format=json`.
 
+## KSeF FA(3) and FA_RR(1) (Poland)
+
+`ksef.Parse` reads an invoice of the KSeF (Krajowy System e-Faktur), the Polish national system of e-invoices of the Ministry of Finance, into the same `invoice.Invoice` model: the structured invoice of the logical structure FA(3), the only one the KSeF accepts since 1 February 2026, and the VAT RR invoice of the logical structure FA_RR(1), which a VAT taxpayer issues for the agricultural products it buys from a flat-rate farmer. Both have the root `Faktura`, in the namespace of their structure; `ksef.Version` tells them apart. `ksef.Marshal` writes an invoice as FA(3), or as FA_RR(1) when its kind is `VAT_RR` or `KOR_VAT_RR`, so that an invoice read from UBL or CII can be issued in the KSeF ([PR #196](https://github.com/ritoon/zerechnung/pull/196), [PR #202](https://github.com/ritoon/zerechnung/pull/202)):
+
+```go
+inv, err := ksef.Parse(xml)          // *ksef.IssuesError lists the values that cannot be read
+fmt.Println(inv.Poland.Kind)         // VAT, KOR, ZAL, ROZ, UPR, KOR_ZAL, KOR_ROZ, VAT_RR or KOR_VAT_RR
+ublXML, err := ubl.Marshal(inv, nil) // the EN 16931 rules apply to the UBL or CII written from it
+out, err := ksef.Marshal(inv, &ksef.MarshalOptions{Strict: true}) // *LossError for what FA(3) or FA_RR(1) cannot carry
+```
+
+- The Ministry of Finance publishes no mapping between FA(3) and EN 16931: the package follows the information brochure on FA(3) for the meaning of each element and documents its mapping (section *Mapping*). VAT, ROZ (settlement of advances) and UPR (simplified) are 380, or 389 with the self-billing annotation (`P_17`); ZAL (advance) is 386; the corrections are 384, and `Marshal` writes a credit note as a correction (KOR) with negative quantities and amounts.
+- The Polish data go to the national blocks `inv.Poland` and `Line.Poland` and to the extensions, which `Marshal` writes back where the schema places them: the VAT groups of the totals, the GTU codes and procedures, the annotations `P_16` to `P_PMarzy`, the amounts in zlotys of an invoice in another currency, the KSeF number of a corrected invoice, the third parties and their roles. The examples of the ministry, read, written and read again, give the same invoice. `cii.Marshal` and `ubl.Marshal` report the national data as lost in strict mode.
+- A VAT RR invoice is read as a self-billed invoice (389, its correction `KOR_VAT_RR` 384) whose seller is the farmer (`Podmiot1`) and whose VAT is the flat-rate refund of 6.5 or 7 %, of category S. `Marshal` derives what the schema requires, among which the amount due in Polish words (`P_12_2`, such as « trzy tysiące czterdzieści dziewięć złotych 50/100 ») when the invoice does not carry it.
+- Written in UBL or CII, an invoice FA(3) whose seller has no VAT prefix breaks BR-CO-26, as FA(3) gives the VAT identifier of the seller only with its optional prefix, and an intra-Community supply breaks BR-IC-12, as FA(3) gives no country of delivery; a VAT RR invoice without the number of the farmer at the buyer (`NrKontrahenta`) breaks BR-CO-26, as the farmer has no VAT identifier.
+- The API of the KSeF (sessions, tokens, encryption, sending), the KSeF number that it assigns and the JPK files are out of scope.
+- `validate.XML` and `zerechnung validate` check an invoice of the KSeF against the schema of its structure, and an invoice FA(3) against the content rules of its brochure (see [[Validating invoices|Validating-invoices#ksef-invoices-poland]]); `validate.Parse` and `zerechnung json` read it. The HTTP server does not read it with `/v1/extract` yet.
+
 ## ZUGFeRD 1.0
 
 `cii.Parse` and `zerechnung.Read` also read the XML of ZUGFeRD 1.0 PDFs: `rsm:CrossIndustryDocument` (the 2013 CII syntax, older than D16B) and `rsm:Invoice` from the 2014 release candidate.
@@ -575,3 +596,26 @@ q, err := ticketbai.ParseQR(url)      // the URL of the territory, the identifie
 - `CRC8` computes the check digits of the identifier and of the QR code (annex V of the orders of the territories: polynomial 0x07). The QR code is the URL of the territory, in production or test (`Territory.URL`), and `QR.Symbol` encodes it at level M; the decoders gozxing and piglig read it back (`conformance/qr`).
 - The six official examples of Álava and Gipuzkoa (`FX_TBAI`) are read, checked and written back identical, the value of the signature excepted. The signatures of the examples of Álava verify; those of the examples of Gipuzkoa, indented and edited after signing, do not, and are read and checked only. The schemas of Bizkaia, identical, are on batuz.eus, which refuses automated downloads.
 - The package does not send the files to the provincial councils (the web services of Álava and Gipuzkoa, the LROE of Bizkaia, which wraps the files) and does not fill a file from an `invoice.Invoice`.
+
+## QR codes of the KSeF (Poland)
+
+The visualization of an invoice of the KSeF, a PDF or a print, carries QR codes whose addresses lead to the verification service of the KSeF, as the documentation of the ministry describes them (`kody-qr.md` of CIRFMF/ksef-docs). The code I lets anyone check that the invoice is in the KSeF and unchanged, and download it; an invoice issued offline also carries the code II, which lets anyone check that the issuer holds a KSeF certificate. The `ksef` package builds, reads and checks both ([PR #197](https://github.com/ritoon/zerechnung/pull/197)):
+
+```go
+q, err := ksef.NewInvoiceQR(xml)  // code I: NIP of the seller, issue date P_1, SHA-256 of the file as sent
+fmt.Println(q.String())           // https://qr.ksef.mf.gov.pl/invoice/{NIP}/{DD-MM-YYYY}/{hash}
+err = q.Verify(xml)               // same hash, NIP and date as the file
+sym, err := q.Symbol()            // level M; print the KSeF number, or ksef.LabelOffline, under it
+err = sym.SVG(w, nil)             // or sym.PNG
+
+c := q.CertificateQR(ksef.ContextNIP, nip, cert) // code II of an invoice issued offline
+err = c.Sign(key)                 // RSASSA-PSS or ECDSA P-256, by the key of the KSeF certificate
+err = c.Verify(cert)
+
+q, err = ksef.ParseInvoiceQR(address)     // *ksef.QRError names each field that is wrong
+c2, err := ksef.ParseCertificateQR(address)
+```
+
+- Set `Env` on a code for the demo or test environment of the KSeF; a parsed address keeps its environment.
+- `NewInvoiceQR` refuses a VAT RR invoice FA_RR(1): the documentation describes the code I with the issue date `P_1` of FA(3) only, which FA_RR(1) does not have.
+- What only the KSeF knows is not checked: that the invoice was received, that the certificate is a valid KSeF certificate and that its holder may issue in the context. Placing the symbols on the visualization is left to the software of the caller.
