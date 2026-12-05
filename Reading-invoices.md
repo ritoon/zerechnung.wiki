@@ -1,4 +1,4 @@
-How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML (the Danish OIOUBL and the UBL of the public solution of the Spanish AEAT included), FatturaPA XML, Facturae XML, ebInterface XML, Finvoice XML, TEAPPSXML XML, Estonian e-arve XML, Hungarian Online Számla invoice data, Slovenian e-SLOG XML, the Polish KSeF invoices FA(3) and FA_RR(1) and old ZUGFeRD 1.0 files, and the Spanish billing records, Basque TicketBAI files and the QR codes of the KSeF.
+How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL XML (the Danish OIOUBL and the UBL of the public solution of the Spanish AEAT included), FatturaPA XML, Facturae XML, ebInterface XML, Finvoice XML, TEAPPSXML XML, Estonian e-arve XML, Hungarian Online Számla invoice data, Slovenian e-SLOG XML, the Polish KSeF invoices FA(3) and FA_RR(1), Turkish UBL-TR XML and old ZUGFeRD 1.0 files, and the Spanish billing records, Basque TicketBAI files and the QR codes of the KSeF.
 
 ## Contents
 
@@ -17,6 +17,7 @@ How to read the invoices you receive with ZeRechnung: hybrid PDFs, CII XML, UBL 
 - [Online Számla (Hungary)](#online-számla-hungary)
 - [e-SLOG (Slovenia)](#e-slog-slovenia)
 - [KSeF FA(3) and FA_RR(1) (Poland)](#ksef-fa3-and-fa_rr1-poland)
+- [UBL-TR (Turkey)](#ubl-tr-turkey)
 - [ZUGFeRD 1.0](#zugferd-10)
 - [E-reporting reports (France)](#e-reporting-reports-france)
 - [CDAR statuses (France)](#cdar-statuses-france)
@@ -63,6 +64,7 @@ inv, err := earve.Parse(xml)       // e-arve 1.2 or 1.2.EN (Estonia); earve.Pars
 inv, err := onlineszamla.Parse(xml) // Online Számla 3.0 invoice data (Hungary); onlineszamla.ParseAll for data that modify several invoices
 inv, err := eslog.Parse(xml)       // e-SLOG 2.0 (Slovenia)
 inv, err := ksef.Parse(xml)        // KSeF FA(3) or FA_RR(1) (Poland)
+inv, err := ubltr.Parse(xml)       // UBL-TR 1.2.1 (Turkey, e-Fatura and e-Arşiv)
 ```
 
 `zerechnung.DetectProfile(xml)` returns the profile a CII invoice declares in BT-24, without building the model.
@@ -81,7 +83,7 @@ inv, report, att, err := zerechnung.ReadAndCheck(pdf, &validate.Options{Auto: tr
 
 The invoice and the error are those of `Read`, the report and the attachment those of `Check`. A PDF without an invoice, encrypted, or whose XML cannot be read gives the error of `Read` and the report that says why; only a PDF that cannot be read at all gives no report. `Checker.ReadAndCheck` does the same with the font cache of a `Checker` (see [[Validating invoices|Validating-invoices#checking-many-pdfs]]).
 
-For an XML file, `validate.Parse(xml, opts)` gives the report of `validate.XML` and the invoice and error of the `Parse` function of its syntax (`cii`, `ubl`, `fatturapa`, `facturae`, `ebinterface`, `finvoice`, `teappsxml`, `earve`, `onlineszamla`, `eslog` or `ksef`; the first document of a FatturaPA or Facturae batch, the first invoice of a TEAPPSXML batch or of an e-arve file or of invoice data that modify several invoices), or `validate.ErrNotInvoice` for another root element:
+For an XML file, `validate.Parse(xml, opts)` gives the report of `validate.XML` and the invoice and error of the `Parse` function of its syntax (`cii`, `ubl`, `ubltr`, `fatturapa`, `facturae`, `ebinterface`, `finvoice`, `teappsxml`, `earve`, `onlineszamla`, `eslog` or `ksef`; the first document of a FatturaPA or Facturae batch, the first invoice of a TEAPPSXML batch or of an e-arve file or of invoice data that modify several invoices), or `validate.ErrNotInvoice` for another root element:
 
 ```go
 inv, report, err := validate.Parse(xml, &validate.Options{Auto: true})
@@ -425,7 +427,46 @@ out, err := ksef.Marshal(inv, &ksef.MarshalOptions{Strict: true}) // *LossError 
 - A VAT RR invoice is read as a self-billed invoice (389, its correction `KOR_VAT_RR` 384) whose seller is the farmer (`Podmiot1`) and whose VAT is the flat-rate refund of 6.5 or 7 %, of category S. `Marshal` derives what the schema requires, among which the amount due in Polish words (`P_12_2`, such as « trzy tysiące czterdzieści dziewięć złotych 50/100 ») when the invoice does not carry it.
 - Written in UBL or CII, an invoice FA(3) whose seller has no VAT prefix breaks BR-CO-26, as FA(3) gives the VAT identifier of the seller only with its optional prefix, and an intra-Community supply breaks BR-IC-12, as FA(3) gives no country of delivery; a VAT RR invoice without the number of the farmer at the buyer (`NrKontrahenta`) breaks BR-CO-26, as the farmer has no VAT identifier.
 - The API of the KSeF (sessions, tokens, encryption, sending), the KSeF number that it assigns and the JPK files are out of scope.
-- `validate.XML` and `zerechnung validate` check an invoice of the KSeF against the schema of its structure, and an invoice FA(3) against the content rules of its brochure (see [[Validating invoices|Validating-invoices#ksef-invoices-poland]]); `validate.Parse` and `zerechnung json` read it. The HTTP server does not read it with `/v1/extract` yet.
+- `validate.XML` and `zerechnung validate` check an invoice of the KSeF against the schema of its structure, and an invoice FA(3) against the content rules of its brochure (see [[Validating invoices|Validating-invoices#ksef-invoices-poland]]); `validate.Parse` and `zerechnung json` read it, and so does `/v1/extract?format=json` of the HTTP server, which answers a JSON object, with the national block `Poland` ([PR #206](https://github.com/ritoon/zerechnung/pull/206)). The server writes neither FA(3) nor FA_RR(1) with `/v1/xml`, nor the QR codes of the KSeF.
+
+## UBL-TR (Turkey)
+
+`ubltr.Parse` reads a Turkish invoice in UBL-TR 1.2.1, the customization of UBL 2.1 of the Turkish Revenue Administration (Gelir İdaresi Başkanlığı, GİB) for the e-Fatura, the invoice exchanged between taxpayers registered with the GİB, and the e-Arşiv, the invoice to the other buyers, into the same `invoice.Invoice` model, with the EN 16931 profile. A UBL-TR invoice is a UBL 2.1 `Invoice` whose `cbc:CustomizationID` is `TR1.2`: `ubl.Parse` reads it too, as any UBL invoice, but `ubltr.Parse` reads it as UBL-TR understands it, and `validate.Parse`, `zerechnung json` and `zerechnung validate` recognise it and use it. `ubltr.Marshal` writes an invoice as UBL-TR, in the order of the schema, so that an invoice read from UBL or CII can be issued in Turkey once sealed ([PR #213](https://github.com/ritoon/zerechnung/pull/213)):
+
+```go
+inv, err := ubltr.Parse(xml)         // *ubltr.IssuesError lists the values that cannot be read
+ciiXML, err := cii.Marshal(inv, nil) // the EN 16931 rules apply to the UBL or CII written from it
+out, err := ubltr.Marshal(inv, &ubltr.MarshalOptions{Strict: true}) // *LossError for what UBL-TR cannot carry
+```
+
+- Where UBL-TR keeps the elements of UBL 2.1, the mapping follows the syntax binding of EN 16931 to UBL; the package documentation lists it (sections *Scenarios and types*, *Amounts* and *Mapping*), with what is lost each way. UBL-TR has no credit note: a return of goods is an invoice of type IADE, read as 381 (as are TEVKIFATIADE, YTBIADE and YTBTEVKIFATIADE), and the other types as 380. BT-32 is the identifier of scheme VKN (tax number) or TCKN (identity number), which every party has; the other identifiers (MERSISNO, TICARETSICILNO…) are the party identifiers (BT-29, BT-46), with their scheme. The VAT category, which UBL-TR does not give, is S for a subtotal with a rate or a tax, E otherwise.
+- The Turkish data go to the national blocks `inv.Turkey`, `Party.Turkey`, `Line.Turkey`, `VATBreakdown.Turkey`, `PaymentMeans.Turkey` and `AdditionalDocument.Turkey`: the scenario (`cbc:ProfileID`: TEMELFATURA, TICARIFATURA, EARSIVFATURA, IHRACAT…) and the type of invoice (SATIS, IADE, TEVKIFAT, ISTISNA…), the UUID (ETTN), the time of issue, the tax offices, the district and the building of the addresses, the taxes other than VAT (ÖTV, ÖİV…), the VAT withholdings, the exemption codes of the UBL-TR list (301, 351…, not VATEX codes) and the export delivery of the lines. The blocks keep only what `Marshal` cannot derive from the EN 16931 fields (the UUID, the type, the dates of the referenced documents…), so that an invoice is written back as it was read, in the layout of `Marshal`. `cii.Marshal` and `ubl.Marshal` report them as lost in strict mode, as `inv.NationalData()` lists them.
+- UBL-TR counts the other taxes in the total with taxes (BT-112) and deducts the withholdings from the amount due (BT-115), which EN 16931 does not foresee. Written in UBL or CII, an invoice with VAT withholding (TEVKIFAT) breaks BR-CO-16, a seller identified by its VKN or TCKN alone BR-CO-26, the schemes of the Turkish identifiers (MERSISNO…) BR-CL-10, and the XSLT style sheet that UBL-TR invoices attach BR-CL-24.
+- UBL-TR has no element for some EN 16931 terms, among which the VAT point date (BT-7, BT-8), the buyer reference (BT-10), the business process (BT-23), whose place the scenario takes, the payee (BG-10), the remittance information (BT-83), the payment cards (BG-18), the VATEX code (BT-121), the charges collected on behalf of a third party (BG-34) and the period of a line (BG-26): `ubltr.Marshal` drops them, or reports them in strict mode.
+- Reading is tolerant: values trimmed, elements in any order, a value that cannot be read reported with its path and line, the elements and attributes that the model does not carry kept as extensions, which `Invoice.Unmodeled` lists, those of the parties of the Turkish block included ([PR #214](https://github.com/ritoon/zerechnung/pull/214)). `ubltr.Marshal` drops, as `Unmodeled` reports, the identity document and the bank account of the traveller of a tax-free sale, the times of the invoice period and the serial numbers of an item (`cac:ItemInstance`): an invoice written back from one that carries them breaks the rules of the schematron that require them (`PassportIDCheck`, `EnerjiInvoicePeriodCheck`, `EnerjiItemInstanceSerialIDCheck`, `YatirimTesvikItemInstanceCheck`). [PR #217](https://github.com/ritoon/zerechnung/pull/217), in review, carries these data in the national block.
+- `cac:Signature`, which UBL-TR requires, is derived from the seller. `Marshal` writes the UBL extension that receives the signature empty, which the schema reports (XSD-MISSING) until the invoice is sealed (see below).
+- The 28 examples of invoices of the UBL-TR package of the GİB read without issue; `Marshal` writes them back into a document that is valid against the schema but for the signature and reads back to the same document, losing only the data that the model does not carry. The examples are not copied into the repository, as the GİB states no licence for them: the tests read them from `conformance/fetch.sh` (see [[Testing]]), and the three test invoices of the package are fictitious.
+- The transmission to the GİB or to the private integrators, the application responses, the e-İrsaliye (despatch advice) and the e-Defter are out of scope.
+- `validate.XML` and `zerechnung validate` check a UBL-TR invoice against the schema of the GİB, its schematron and its seal (see [[Validating invoices|Validating-invoices#ubl-tr-invoices-turkey]]). The HTTP server does not recognise UBL-TR yet: its `/v1/extract?format=json` reads the invoice as a UBL invoice, without its Turkish data ([PR #219](https://github.com/ritoon/zerechnung/pull/219), in review, adds it).
+
+### Sealed UBL-TR invoices
+
+An e-Fatura or e-Arşiv invoice carries the financial electronic seal (mali mühür) of the taxpayer, whose certificate Kamu SM issues with the tax number (VKN) of the taxpayer as the serial number of its subject, or of the private integrator that issues the invoice for it; a sole proprietor may sign it with its qualified electronic signature, whose certificate gives its identity number (TCKN). The seal is an enveloped XAdES-BES signature in the first UBL extension, which `cac:Signature` refers to by its Id ([PR #215](https://github.com/ritoon/zerechnung/pull/215)):
+
+```go
+sealed, err := ubltr.Sign(xml, &ubltr.SignOptions{Signer: key, Chain: []*x509.Certificate{sealCert, kamuSM}})
+
+sig, err := ubltr.ReadSignature(sealed) // ubltr.ErrNotSigned, or an error when the signature does not verify
+fmt.Println(sig.Certificate.Subject, sig.SigningTime, sig.SerialNumber) // the VKN of a seal, the TCKN of a signature
+
+report := ubltr.VerifySignature(sealed, &ubltr.VerifyOptions{Roots: kamuSMRoots, CRLs: crls, At: receivedAt})
+```
+
+`Sign` seals the invoice as the signed examples of the e-Fatura package show it and as the UBL-TR schematron requires: the `ds:Signature` in the first UBL extension, which must be empty, with the Id that `cac:Signature` refers to (`#Signature` in the invoices that `Marshal` writes), one reference to the whole document with the enveloped-signature transform as its only transform, a signed signing time and a signed reference to the signing certificate (`xades:SigningCertificate` of XAdES 1.3.2), the certificate chain in `ds:KeyInfo`, SHA-256 and RSA (PKCS#1 v1.5 or PSS) or ECDSA, never RSA-SHA1. No signature policy, timestamp or validation data is written, as the GİB requires none. The key is a `crypto.Signer`, so it can stay in a smart card, an HSM or a remote signing service. Any change to the sealed document breaks the seal, writing it again with `Marshal` included: seal the final document.
+
+`ReadSignature` checks the integrity of the signature and describes it: Id, signing certificate and the other certificates of `ds:KeyInfo`, signing time, signed property that names the certificate (`SigningCertificate` or `SigningCertificateV2`), serial number of the subject. `VerifySignature` checks the signed properties of XAdES-BES, the reference and the signer of `cac:Signature` and the certificate at reception, under the rules TR-SIG-01 to TR-SIG-11 (unsigned invoice, broken signature, signed properties and signing time, reference of `cac:Signature`, signer other than the VKN or TCKN of the certificate, validity, chain and revocation of the certificate, trust or revocation left unchecked, signed document that is not UBL-TR); TR-SIG-04, TR-SIG-05 and TR-SIG-09 are warnings (TR-SIG-05 because a private integrator may seal the invoices of its customers with its own seal), and TR-SIG-10 is an info. Nothing is fetched: trust and revocation are checked against the roots, CRLs and OCSP responses you give, and the certificate policies of Kamu SM, which tell a seal from a qualified electronic signature, are not checked. Both read the signatures of other tools: the canonicalizations of XML Signature, the enveloped-signature transform or its XPath forms, XAdES 1.3.2 or 1.2.2; SHA-1 is refused, but for the digest of the certificate.
+
+The canonicalization of `ds:SignedInfo` in its place in the document, with the namespaces it inherits, is that of the signing tool of the GİB: the signature values and the signed properties of the six signed invoices of the e-Fatura package verify, not their document digest, as the examples were edited after they were signed. `zerechnung validate` describes the seal of a UBL-TR invoice (`Signature:` line, `signature` field with `-json`), and `validate.XML` checks it as `VerifySignature` does (see [[Validating invoices|Validating-invoices#seal-mali-mühür]]).
 
 ## ZUGFeRD 1.0
 
