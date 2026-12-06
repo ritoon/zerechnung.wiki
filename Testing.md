@@ -97,7 +97,7 @@ conformance/signature.sh
 
 ## Benchmarks
 
-The benchmarks of the root package (`go test -run '^$' -bench .`) only need `testdata`, except `BenchmarkEmbed` and `BenchmarkEmbedClassic`: they read the host PDFs of [invoice-bench](https://github.com/ritoon/invoice-bench) from the folder `FX_BENCH_HOSTS` (`ecosystem/` in a clone of invoice-bench, after `./run.sh setup`), and are skipped without it. `BenchmarkEmbedSmall` embeds in `testdata/host.pdf` instead.
+The benchmarks of the root package (`go test -run '^$' -bench .`) only need `testdata`. `BenchmarkEmbed` and `BenchmarkEmbedClassic` embed the XML in `testdata/EN16931_Einfach_host.pdf` and `testdata/EN16931_Einfach_host_classic.pdf`, the host PDFs of [invoice-bench](https://github.com/ritoon/invoice-bench): `EN16931_Einfach.pdf` from the ZUGFeRD corpus without its invoice (PDF/A-3, 136 KB), with a cross-reference stream and object streams, and with a classic cross-reference table. `BenchmarkEmbedSmall` embeds in `testdata/host.pdf` (one page, 864 bytes).
 
 Some benchmarks follow one cost in particular:
 
@@ -110,4 +110,4 @@ Some benchmarks follow one cost in particular:
 | `BenchmarkInflateData` | `internal/pdf` | the Flate decoder in MB/s per kind of data: font programs, invoice XML, content streams, object streams, and with `FX_VERAPDF` the font programs of the veraPDF corpus |
 | `BenchmarkCommands` | `cmd/zerechnung` | the work of `validate`, `json` and `embed` on `testdata`, and with `FX_CORPUS` on the corpus: its CPU profile is `cmd/zerechnung/default.pgo` |
 
-The `zerechnung` command is built with that profile (profile-guided optimization): `go build` and `go install` use it on their own. [CONTRIBUTING.md](https://github.com/ritoon/zerechnung/blob/main/CONTRIBUTING.md#profil-pgo-de-la-commande) explains how to regenerate it when the code changes a lot. The comparison with the other libraries lives in invoice-bench: see [[Benchmarks]] and [[Benchmarks autres langages|Benchmarks-autres-langages]].
+The `zerechnung` command is built with that profile (profile-guided optimization): `go build` and `go install` use it on their own. [CONTRIBUTING.md](https://github.com/ritoon/zerechnung/blob/main/CONTRIBUTING.md#profil-pgo-de-la-commande) explains how to regenerate it when the code changes a lot. The comparison with the other libraries lives in [invoice-bench](https://github.com/ritoon/invoice-bench): the Go libraries in its [`go/`](https://github.com/ritoon/invoice-bench/tree/main/go) folder, those of the eight other languages in its [README](https://github.com/ritoon/invoice-bench#readme).

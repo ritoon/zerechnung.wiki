@@ -10,6 +10,7 @@ Guides
 - [[Coverage and accuracy|Coverage-and-accuracy]]
 - [[Testing]]
 - [[License and provenance|License-and-provenance]]
+- [Comparison with other libraries](https://github.com/ritoon/invoice-bench)
 
 By country
 
@@ -24,7 +25,5 @@ En français
 
 - [[Pourquoi ce projet|Pourquoi-ce-projet]]
 - [[Ce que valide ZeRechnung|Ce-que-valide-ZeRechnung]]
-- [[Benchmarks]]
-- [[Benchmarks : autres langages|Benchmarks-autres-langages]]
 - [[Grille de la norme|Grille-de-la-norme]]
 - [[Normes européennes par pays|Normes-européennes-par-pays]]

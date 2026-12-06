@@ -1,4 +1,4 @@
-> État des lieux au 16 novembre 2026. Les chiffres viennent de la recherche décrite dans [[Grille de la norme|Grille-de-la-norme]] et des mesures de [[Benchmarks]].
+> État des lieux au 16 novembre 2026, gardé tel quel : il explique la naissance du projet. Les chiffres viennent de la recherche et des mesures de la campagne du 22 novembre 2026, aujourd'hui dans le dépôt [ritoon/invoice-bench](https://github.com/ritoon/invoice-bench) : librairies recensées et matrice dans [`go/COVERAGE.md`](https://github.com/ritoon/invoice-bench/blob/main/go/COVERAGE.md), mesures dans [`go/results/`](https://github.com/ritoon/invoice-bench/tree/main/go/results). Ils ne sont pas remis à jour ici.
 
 ## En une phrase
 
